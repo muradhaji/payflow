@@ -1,5 +1,5 @@
 import { Types } from 'mongoose';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   api,
   createUser,
@@ -185,19 +185,25 @@ describe('POST /api/installments', () => {
     }
   );
 
-  // Known bug: a payment that is not an object (here null) is not checked,
-  // so reading its date fails and the error handler answers 500. The API
-  // keeps running. Should be 400; shared schemas in spec 004 fix it.
-  it('answers 500 UNKNOWN for a payment that is null (known bug)', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const res = await create(owner, {
-      ...valid,
-      monthlyPayments: [null, ...payments.slice(1)],
-    });
-    vi.restoreAllMocks();
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ message: 'UNKNOWN' });
-  });
+  // Was a known bug until spec 004: a null payment answered 500 UNKNOWN.
+  it.each([
+    ['null', null],
+    ['a number', 5],
+    ['a list', []],
+  ])(
+    'answers 400 MONTHLY_PAYMENT_INVALID with the index for a payment that is %s',
+    async (_case, payment) => {
+      const res = await create(owner, {
+        ...valid,
+        monthlyPayments: [payments[0], payment, ...payments.slice(2)],
+      });
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({
+        message: 'MONTHLY_PAYMENT_INVALID',
+        index: 1,
+      });
+    }
+  );
 });
 
 describe('GET /api/installments', () => {

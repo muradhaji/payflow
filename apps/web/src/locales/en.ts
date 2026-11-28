@@ -287,6 +287,8 @@ export const en = {
             'Payment amount must be a number.',
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_AMOUNT_POSITIVE]:
             `Payment amount must be greater than ${VALIDATION.INSTALLMENT.MONTHLY_PAYMENT_AMOUNT_MIN}.`,
+          [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_INVALID]:
+            'Payment details are invalid.',
         },
       },
     },
