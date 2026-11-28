@@ -8,7 +8,7 @@ import {
   type FieldError,
   type FieldErrors,
 } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import dayjs from 'dayjs';
 import { DatePickerInput } from '@mantine/dates';
@@ -40,9 +40,8 @@ import PageHeader from '../../common/PageHeader/PageHeader';
 import EmptyState from '../../common/EmptyState/EmptyState';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 
-import { VALIDATION } from '@payflow/schemas';
 import { DATE_FORMATS } from '../../../constants/format';
-import { installmentSchema } from '../../../constants/schema';
+import { installmentSchema, VALIDATION } from '@payflow/schemas';
 import type {
   InstallmentSchema,
   MonthlyPaymentSchema,
@@ -75,7 +74,7 @@ const AddInstallment = () => {
       monthCount: 1,
       monthlyPayments: [],
     },
-    resolver: yupResolver(installmentSchema),
+    resolver: zodResolver(installmentSchema),
   });
 
   const { fields, replace } = useFieldArray({
