@@ -14,14 +14,12 @@ import {
   PasswordInput,
 } from '@mantine/core';
 
-import type { DeleteCredentials } from '../../../types/auth';
-
 import { deleteAccountSchema, type DeleteAccountInput } from '@payflow/schemas';
 
 interface DeleteUserModal {
   opened: boolean;
   onClose: () => void;
-  onConfirm: (data: DeleteCredentials) => Promise<void>;
+  onConfirm: (data: DeleteAccountInput) => Promise<void>;
   confirmLoading: boolean;
 }
 

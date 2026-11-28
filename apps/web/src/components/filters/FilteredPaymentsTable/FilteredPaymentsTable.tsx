@@ -2,14 +2,14 @@ import { Table, Checkbox, Text, Accordion, Tooltip } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 
-import type { IMonthlyPayment } from '../../../types/installment';
 import {
   IconSquareRoundedChevronDown,
   IconCalendarDollar,
 } from '@tabler/icons-react';
+import type { MonthlyPayment } from '@payflow/schemas';
 
 interface PaymentListTableProps {
-  payments: IMonthlyPayment[];
+  payments: MonthlyPayment[];
   isSelected: (paymentId: string) => boolean;
   onToggle: (paymentId: string, paymentAmount: number) => void;
   onToggleAll: () => void;

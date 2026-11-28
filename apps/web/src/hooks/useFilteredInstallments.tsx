@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
+import type { Installment, MonthlyPayment } from '@payflow/schemas';
 
-import type { IInstallment, IMonthlyPayment } from '../types/installment';
-
-type PaymentFilterFn = (payment: IMonthlyPayment) => boolean;
+type PaymentFilterFn = (payment: MonthlyPayment) => boolean;
 
 export const useFilteredInstallments = (
-  installments: IInstallment[],
+  installments: Installment[],
   filterFn: PaymentFilterFn
-): IInstallment[] => {
+): Installment[] => {
   return useMemo(() => {
     return installments
       .map((installment) => {
@@ -20,6 +19,6 @@ export const useFilteredInstallments = (
           monthlyPayments: filteredPayments,
         };
       })
-      .filter(Boolean) as IInstallment[];
+      .filter(Boolean) as Installment[];
   }, [installments, filterFn]);
 };

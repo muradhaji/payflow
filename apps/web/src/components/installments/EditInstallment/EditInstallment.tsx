@@ -36,8 +36,8 @@ import { sumByKeyDecimal } from '../../../utils/math';
 import utilStyles from '../../../styles/utils.module.css';
 
 import type {
-  InstallmentSchema,
-  MonthlyPaymentSchema,
+  InstallmentFormValues,
+  MonthlyPaymentFormValues,
 } from '../../../types/installment';
 
 import {
@@ -95,7 +95,7 @@ const EditInstallment = () => {
     watch,
     trigger,
     formState: { errors },
-  } = useForm<InstallmentSchema>({
+  } = useForm<InstallmentFormValues>({
     resolver: zodResolver(editInstallmentSchema),
   });
 
@@ -138,49 +138,50 @@ const EditInstallment = () => {
     }
   }, [selectedInstallment, reset]);
 
-  const generateMonthlyPayments = useCallback((): MonthlyPaymentSchema[] => {
-    const paidPayments = monthlyPayments.filter((p) => p.paid);
-    const newMonthCount = monthCount - paidPayments.length;
-    const remainingAmount = +(
-      amount - sumByKeyDecimal(paidPayments, 'amount')
-    ).toFixed(2);
+  const generateMonthlyPayments =
+    useCallback((): MonthlyPaymentFormValues[] => {
+      const paidPayments = monthlyPayments.filter((p) => p.paid);
+      const newMonthCount = monthCount - paidPayments.length;
+      const remainingAmount = +(
+        amount - sumByKeyDecimal(paidPayments, 'amount')
+      ).toFixed(2);
 
-    if (
-      !amount ||
-      !monthCount ||
-      !startDate ||
-      newMonthCount <= 0 ||
-      remainingAmount <= 0
-    )
-      return paidPayments;
+      if (
+        !amount ||
+        !monthCount ||
+        !startDate ||
+        newMonthCount <= 0 ||
+        remainingAmount <= 0
+      )
+        return paidPayments;
 
-    const monthlyPaymentBaseDate = dayjs(
-      startDate,
-      DATE_FORMATS.START_DATE
-    ).add(paidPayments.length, 'month');
+      const monthlyPaymentBaseDate = dayjs(
+        startDate,
+        DATE_FORMATS.START_DATE
+      ).add(paidPayments.length, 'month');
 
-    const payments: MonthlyPaymentSchema[] = [];
-    const baseAmount =
-      Math.floor((remainingAmount * 100) / newMonthCount) / 100;
-    const remaining = +(remainingAmount - baseAmount * newMonthCount).toFixed(
-      2
-    );
+      const payments: MonthlyPaymentFormValues[] = [];
+      const baseAmount =
+        Math.floor((remainingAmount * 100) / newMonthCount) / 100;
+      const remaining = +(remainingAmount - baseAmount * newMonthCount).toFixed(
+        2
+      );
 
-    for (let i = 0; i < newMonthCount; i++) {
-      const date = monthlyPaymentBaseDate
-        .add(i, 'month')
-        .format(DATE_FORMATS.START_DATE);
-      let amount = baseAmount;
+      for (let i = 0; i < newMonthCount; i++) {
+        const date = monthlyPaymentBaseDate
+          .add(i, 'month')
+          .format(DATE_FORMATS.START_DATE);
+        let amount = baseAmount;
 
-      if (i === newMonthCount - 1) {
-        amount = +(amount + remaining).toFixed(2);
+        if (i === newMonthCount - 1) {
+          amount = +(amount + remaining).toFixed(2);
+        }
+
+        payments.push({ date, amount: +amount.toFixed(2), paid: false });
       }
 
-      payments.push({ date, amount: +amount.toFixed(2), paid: false });
-    }
-
-    return [...paidPayments, ...payments];
-  }, [amount, monthCount]);
+      return [...paidPayments, ...payments];
+    }, [amount, monthCount]);
 
   useEffect(() => {
     const newPayments = generateMonthlyPayments();
@@ -195,7 +196,9 @@ const EditInstallment = () => {
     trigger('monthlyPayments');
   }, [amount, monthCount, trigger]);
 
-  const onFormSubmit = async (newData: InstallmentSchema): Promise<void> => {
+  const onFormSubmit = async (
+    newData: InstallmentFormValues
+  ): Promise<void> => {
     if (!id) {
       return;
     }
@@ -228,7 +231,7 @@ const EditInstallment = () => {
     }
   };
 
-  const onFormError = (errors: FieldErrors<InstallmentSchema>) => {
+  const onFormError = (errors: FieldErrors<InstallmentFormValues>) => {
     if (errors.monthlyPayments?.root) {
       showNotification({
         message: t(

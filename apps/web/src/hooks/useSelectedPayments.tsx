@@ -1,13 +1,10 @@
 import { useState, useMemo, useCallback } from 'react';
 import { sumByKeyDecimal } from '../utils/math';
-import type {
-  IInstallment,
-  IMonthlyPayment,
-  IPaymentUpdate,
-} from '../types/installment';
+import type { IPaymentUpdate } from '../types/installment';
+import type { Installment, MonthlyPayment } from '@payflow/schemas';
 
 interface UseSelectedPaymentsProps {
-  installments: IInstallment[];
+  installments: Installment[];
 }
 
 export const useSelectedPayments = ({
@@ -45,7 +42,7 @@ export const useSelectedPayments = ({
         return [];
       }
 
-      const payments: IMonthlyPayment[] = installment.monthlyPayments;
+      const payments: MonthlyPayment[] = installment.monthlyPayments;
 
       return payments
         .filter((p) => !selectedPayments.some((sel) => sel.paymentId === p._id))

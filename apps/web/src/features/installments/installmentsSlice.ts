@@ -2,18 +2,17 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { AxiosError } from 'axios';
 
 import type {
-  IInstallment,
-  InstallmentSchema,
+  InstallmentFormValues,
   IPaymentUpdate,
 } from '../../types/installment';
 
 import api from '../../api';
 import { API_ENDPOINTS, THUNKS } from '../../constants/common';
-import { ERROR_MESSAGES } from '@payflow/schemas';
+import { ERROR_MESSAGES, type Installment } from '@payflow/schemas';
 import { installmentInitialState } from '../../constants/installment';
 
 export const fetchInstallments = createAsyncThunk<
-  IInstallment[],
+  Installment[],
   void,
   { rejectValue: string }
 >(THUNKS.INSTALLMENTS.FETCH_ALL, async (_, { rejectWithValue }) => {
@@ -29,8 +28,8 @@ export const fetchInstallments = createAsyncThunk<
 });
 
 export const addInstallment = createAsyncThunk<
-  IInstallment,
-  InstallmentSchema,
+  Installment,
+  InstallmentFormValues,
   { rejectValue: string }
 >(THUNKS.INSTALLMENTS.ADD, async (newInstallment, { rejectWithValue }) => {
   try {
@@ -45,8 +44,8 @@ export const addInstallment = createAsyncThunk<
 });
 
 export const updateInstallment = createAsyncThunk<
-  IInstallment,
-  { id: string; newData: InstallmentSchema },
+  Installment,
+  { id: string; newData: InstallmentFormValues },
   { rejectValue: string }
 >(THUNKS.INSTALLMENTS.UPDATE, async ({ id, newData }, { rejectWithValue }) => {
   try {
@@ -64,7 +63,7 @@ export const updateInstallment = createAsyncThunk<
 });
 
 export const getInstallmentById = createAsyncThunk<
-  IInstallment,
+  Installment,
   string,
   { rejectValue: string }
 >(THUNKS.INSTALLMENTS.GET_BY_ID, async (id, { rejectWithValue }) => {
@@ -97,7 +96,7 @@ export const deleteInstallment = createAsyncThunk<
 });
 
 export const completePayments = createAsyncThunk<
-  IInstallment[],
+  Installment[],
   IPaymentUpdate[],
   { rejectValue: string }
 >(
@@ -116,7 +115,7 @@ export const completePayments = createAsyncThunk<
 );
 
 export const cancelPayments = createAsyncThunk<
-  IInstallment[],
+  Installment[],
   IPaymentUpdate[],
   { rejectValue: string }
 >(
@@ -142,7 +141,7 @@ const installmentSlice = createSlice({
       state.installments = [];
     },
     updateInstallments: (state, action) => {
-      const updatedInstallments: IInstallment[] = action.payload;
+      const updatedInstallments: Installment[] = action.payload;
       state.installments = state.installments.map((item) => {
         const updated = updatedInstallments.find((u) => u._id === item._id);
         return updated ? updated : item;

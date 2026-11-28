@@ -6,10 +6,11 @@ import { Card, Group, Text, ActionIcon, Tooltip, Badge } from '@mantine/core';
 
 import FilteredPaymentsTable from '../FilteredPaymentsTable/FilteredPaymentsTable';
 
-import type { IInstallment, IPaymentUpdate } from '../../../types/installment';
+import type { IPaymentUpdate } from '../../../types/installment';
 
 import { sumByKeyDecimal } from '../../../utils/math';
 import { useThemeColors } from '../../../hooks/useThemeColors';
+import type { Installment } from '@payflow/schemas';
 
 const colorMap: Record<string, string> = {
   overdue: 'red.5',
@@ -18,7 +19,7 @@ const colorMap: Record<string, string> = {
   default: 'indigo.5',
 };
 
-interface FilteredPaymentsCardProps extends IInstallment {
+interface FilteredPaymentsCardProps extends Installment {
   isSelected: (paymentId: string) => boolean;
   togglePayment: (payment: IPaymentUpdate) => void;
   toggleAllPayments: (installmentId: string) => void;

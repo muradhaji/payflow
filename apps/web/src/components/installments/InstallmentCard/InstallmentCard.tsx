@@ -3,8 +3,6 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { IconCheck } from '@tabler/icons-react';
 
-import type { IInstallment } from '../../../types/installment';
-
 import {
   getMostFrequentAmount,
   roundToTwoDecimals,
@@ -14,9 +12,10 @@ import {
 import styles from './InstallmentCard.module.css';
 import utilStyles from '../../../styles/utils.module.css';
 import { useThemeColors } from '../../../hooks/useThemeColors';
+import type { Installment } from '@payflow/schemas';
 
 type InstallmentCardProps = {
-  installment: IInstallment;
+  installment: Installment;
   withLink?: boolean;
 };
 
