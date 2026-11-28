@@ -1,0 +1,59 @@
+import type { z } from 'zod';
+
+import type { deleteAccountSchema, loginSchema, signupSchema } from './auth.js';
+import type { installmentSchema, monthlyPaymentSchema } from './installment.js';
+import type { ERROR_MESSAGES, SUCCESS_MESSAGES } from './messages.js';
+
+// Request bodies, inferred from the schemas, so they never drift apart.
+
+export type SignupInput = z.infer<typeof signupSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
+export type MonthlyPaymentInput = z.infer<typeof monthlyPaymentSchema>;
+export type InstallmentInput = z.infer<typeof installmentSchema>;
+
+// Codes, as unions of their exact text (e.g. 'TITLE_REQUIRED').
+
+type ValuesOf<T> = T extends string
+  ? T
+  : { [K in keyof T]: ValuesOf<T[K]> }[keyof T];
+
+export type ErrorCode = ValuesOf<typeof ERROR_MESSAGES>;
+export type SuccessCode = ValuesOf<typeof SUCCESS_MESSAGES>;
+
+// Response bodies, as JSON: ids and dates are strings.
+
+// POST /api/auth/signup and /api/auth/login.
+export interface AuthResponse {
+  _id: string;
+  username: string;
+  token: string;
+}
+
+// Every error, and the answer of the delete routes.
+export interface MessageResponse {
+  message: string;
+  // Position of the item with the issue, e.g. the second monthly payment.
+  index?: number;
+}
+
+export interface MonthlyPayment {
+  _id: string;
+  date: string;
+  amount: number;
+  paid: boolean;
+  paidDate: string | null;
+}
+
+// GET, POST and PUT /api/installments, and the items of the list and toggle answers.
+export interface Installment {
+  _id: string;
+  user: string;
+  title: string;
+  amount: number;
+  monthCount: number;
+  startDate: string;
+  monthlyPayments: MonthlyPayment[];
+  createdAt: string;
+  updatedAt: string;
+}
