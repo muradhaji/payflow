@@ -17,7 +17,7 @@ import {
 
 import type { DeleteCredentials } from '../../../types/auth';
 
-import { ERROR_MESSAGES } from '../../../constants/messages';
+import { ERROR_MESSAGES } from '@payflow/schemas';
 
 interface DeleteUserModal {
   opened: boolean;

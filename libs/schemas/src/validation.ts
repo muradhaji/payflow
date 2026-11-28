@@ -12,4 +12,4 @@ export const VALIDATION = {
     MONTH_COUNT_MIN: 1,
     MONTHLY_PAYMENT_AMOUNT_MIN: 0,
   },
-};
+} as const;

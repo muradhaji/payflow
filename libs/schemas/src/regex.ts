@@ -7,4 +7,4 @@ export const REGEX = {
     START_DATE: /^\d{4}-\d{2}-\d{2}$/,
     MONTHLY_PAYMENT_DATE: /^\d{4}-\d{2}-\d{2}$/,
   },
-};
+} as const;

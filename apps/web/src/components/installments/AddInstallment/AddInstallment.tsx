@@ -40,7 +40,7 @@ import PageHeader from '../../common/PageHeader/PageHeader';
 import EmptyState from '../../common/EmptyState/EmptyState';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 
-import { VALIDATION } from '../../../constants/validation';
+import { VALIDATION } from '@payflow/schemas';
 import { DATE_FORMATS } from '../../../constants/format';
 import { installmentSchema } from '../../../constants/schema';
 import type {

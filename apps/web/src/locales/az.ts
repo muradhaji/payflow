@@ -1,5 +1,4 @@
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants/messages';
-import { VALIDATION } from '../constants/validation';
+import { ERROR_MESSAGES, SUCCESS_MESSAGES, VALIDATION } from '@payflow/schemas';
 
 export const az = {
   components: {

@@ -3,9 +3,7 @@ import { Request, Response, NextFunction } from 'express';
 
 import { User } from '../models/user.model';
 
-import { ERROR_MESSAGES } from '../constants/messages';
-import { VALIDATION } from '../constants/validation';
-import { REGEX } from '../constants/regex';
+import { ERROR_MESSAGES, VALIDATION, REGEX } from '@payflow/schemas';
 
 export const protect = async (
   req: Request,
