@@ -289,6 +289,8 @@ export const az = {
             'Ödəniş məbləği ədəd tipində olmalıdır.',
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_AMOUNT_POSITIVE]:
             `Ödəniş məbləği müsbət olmalıdır.`,
+          [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_INVALID]:
+            'Ödəniş məlumatı yanlışdır.',
         },
       },
     },

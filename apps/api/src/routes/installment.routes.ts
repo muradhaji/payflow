@@ -10,10 +10,9 @@ import {
 } from '../controllers/installment.controller';
 
 import { protect } from '../middleware/auth.middleware';
-import {
-  checkInstallmentExists,
-  installmentValidationMiddlewares,
-} from '../middleware/installment.middleware';
+import { checkInstallmentExists } from '../middleware/installment.middleware';
+import { validate } from '../middleware/validate.middleware';
+import { installmentSchema } from '@payflow/schemas';
 
 const router = express.Router();
 
@@ -73,7 +72,7 @@ const router = express.Router();
  *       400:
  *         description: Validation error
  */
-router.post('/', protect, installmentValidationMiddlewares, createInstallment);
+router.post('/', protect, validate(installmentSchema), createInstallment);
 
 /**
  * @swagger
@@ -202,7 +201,7 @@ router.put(
   '/:id',
   protect,
   checkInstallmentExists,
-  installmentValidationMiddlewares,
+  validate(installmentSchema),
   updateInstallment
 );
 
