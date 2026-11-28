@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -19,44 +19,23 @@ import {
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { signup } from '../../features/auth/authSlice';
 import { useThemeColors } from '../../hooks/useThemeColors';
-import { ERROR_MESSAGES, REGEX, VALIDATION } from '@payflow/schemas';
+import { ERROR_MESSAGES, signupSchema } from '@payflow/schemas';
 
-const SignupSchema = yup.object().shape({
-  username: yup
-    .string()
-    .required(ERROR_MESSAGES.AUTH.USERNAME_REQUIRED)
-    .min(
-      VALIDATION.AUTH.USERNAME_MIN_LENGTH,
-      ERROR_MESSAGES.AUTH.USERNAME_MIN_LENGTH
-    )
-    .max(
-      VALIDATION.AUTH.USERNAME_MAX_LENGTH,
-      ERROR_MESSAGES.AUTH.USERNAME_MAX_LENGTH
-    )
-    .matches(REGEX.AUTH.USERNAME, ERROR_MESSAGES.AUTH.USERNAME_INVALID),
-  password: yup
-    .string()
-    .required(ERROR_MESSAGES.AUTH.PASSWORD_REQUIRED)
-    .min(
-      VALIDATION.AUTH.PASSWORD_MIN_LENGTH,
-      ERROR_MESSAGES.AUTH.PASSWORD_MIN_LENGTH
-    )
-    .max(
-      VALIDATION.AUTH.PASSWORD_MAX_LENGTH,
-      ERROR_MESSAGES.AUTH.PASSWORD_MAX_LENGTH
-    )
-    .matches(REGEX.AUTH.PASSWORD, ERROR_MESSAGES.AUTH.PASSWORD_INVALID),
-  confirmPassword: yup
-    .string()
-    .required(ERROR_MESSAGES.AUTH.CONFIRM_PASSWORD_REQUIRED)
-    .oneOf([yup.ref('password')], ERROR_MESSAGES.AUTH.CONFIRM_PASSWORD_MATCH),
-});
+// The shared sign-up schema plus the form-only confirm field. The match check
+// also runs while other fields are invalid, so every error shows at once.
+const signupFormSchema = signupSchema
+  .extend({
+    confirmPassword: z
+      .string()
+      .min(1, ERROR_MESSAGES.AUTH.CONFIRM_PASSWORD_REQUIRED),
+  })
+  .refine((form) => form.password === form.confirmPassword, {
+    message: ERROR_MESSAGES.AUTH.CONFIRM_PASSWORD_MATCH,
+    path: ['confirmPassword'],
+    when: () => true,
+  });
 
-type SignupFormInputs = {
-  username: string;
-  password: string;
-  confirmPassword: string;
-};
+type SignupFormInputs = z.infer<typeof signupFormSchema>;
 
 const SignUp = () => {
   const dispatch = useAppDispatch();
@@ -72,7 +51,7 @@ const SignUp = () => {
     handleSubmit,
     formState: { errors: formErrors },
   } = useForm<SignupFormInputs>({
-    resolver: yupResolver(SignupSchema),
+    resolver: zodResolver(signupFormSchema),
   });
 
   const onSubmit = async (data: SignupFormInputs) => {

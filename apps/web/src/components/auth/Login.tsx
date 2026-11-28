@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -20,39 +19,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { login } from '../../features/auth/authSlice';
 import { useThemeColors } from '../../hooks/useThemeColors';
-import { ERROR_MESSAGES, REGEX, VALIDATION } from '@payflow/schemas';
-
-const LoginSchema = yup.object().shape({
-  username: yup
-    .string()
-    .required(ERROR_MESSAGES.AUTH.USERNAME_REQUIRED)
-    .min(
-      VALIDATION.AUTH.USERNAME_MIN_LENGTH,
-      ERROR_MESSAGES.AUTH.USERNAME_MIN_LENGTH
-    )
-    .max(
-      VALIDATION.AUTH.USERNAME_MAX_LENGTH,
-      ERROR_MESSAGES.AUTH.USERNAME_MAX_LENGTH
-    )
-    .matches(REGEX.AUTH.USERNAME, ERROR_MESSAGES.AUTH.USERNAME_INVALID),
-  password: yup
-    .string()
-    .required(ERROR_MESSAGES.AUTH.PASSWORD_REQUIRED)
-    .min(
-      VALIDATION.AUTH.PASSWORD_MIN_LENGTH,
-      ERROR_MESSAGES.AUTH.PASSWORD_MIN_LENGTH
-    )
-    .max(
-      VALIDATION.AUTH.PASSWORD_MAX_LENGTH,
-      ERROR_MESSAGES.AUTH.PASSWORD_MAX_LENGTH
-    )
-    .matches(REGEX.AUTH.PASSWORD, ERROR_MESSAGES.AUTH.PASSWORD_INVALID),
-});
-
-type LoginFormInputs = {
-  username: string;
-  password: string;
-};
+import { ERROR_MESSAGES, loginSchema, type LoginInput } from '@payflow/schemas';
 
 const Login = () => {
   const dispatch = useAppDispatch();
@@ -70,11 +37,11 @@ const Login = () => {
     register: formRegister,
     handleSubmit,
     formState: { errors: formErrors },
-  } = useForm<LoginFormInputs>({
-    resolver: yupResolver(LoginSchema),
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
   });
 
-  const onSubmit = async (data: LoginFormInputs) => {
+  const onSubmit = async (data: LoginInput) => {
     try {
       await dispatch(login(data)).unwrap();
       navigate('/payments', { replace: true });
