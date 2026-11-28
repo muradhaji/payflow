@@ -1,6 +1,6 @@
 # 004 — Shared schemas (Zod)
 
-**Status:** in progress · **Goal:** G2 · **Affects:** libs (new `@payflow/schemas`), api (validation), web (forms, types), infra (Nx, Render build filter) · **Stories:** none (no behavior change for users)
+**Status:** done (2026-11-29) · **Goal:** G2 · **Affects:** libs (new `@payflow/schemas`), api (validation), web (forms, types), infra (Nx, Render build filter) · **Stories:** none (no new behavior; a few error messages changed, listed in the Retro)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -22,12 +22,12 @@
 **Not included:** the payment toggle body and its `null` item bug ([005](../roadmap.md) reworks that route), dates and money representation ([006](../roadmap.md)), an API client for the web app ([007](../roadmap.md)), generating the Swagger docs from the schemas (roadmap "Later"), checking responses at runtime, an ESLint setup for the API or the library.
 
 ## Done when
-1. `npx nx build @payflow/api` and `npx nx build @payflow/web` build the library first and pass, from a clean checkout.
-2. `npx nx test @payflow/api` passes. The only test changed on purpose is the "known bug" null-payment test, which now expects `400 MONTHLY_PAYMENT_INVALID` with `index`.
-3. `grep -rn "yup" apps/web/src` and `grep -rn "VALIDATION = \|REGEX = \|_ERROR_MESSAGES = " apps` find nothing: the rules, limits and codes exist only in `libs/schemas`.
-4. The web app's sign-up, login, delete-account, add and edit forms show the same error messages as before for: empty fields, too short and too long values, invalid characters, a wrong payment total and a wrong payment count (manual check on the Vercel preview).
+1. ✅ `npx nx build @payflow/api` and `npx nx build @payflow/web` build the library first and pass, from a clean checkout (T1, with the exact Render and Vercel commands).
+2. ✅ `npx nx test @payflow/api` passes (137 tests). The "known bug" null-payment test now expects `400 MONTHLY_PAYMENT_INVALID` with `index` (T4); three tests for `0` were added when Murad chose to fix that quirk (T7).
+3. ✅ `grep -rn "yup" apps/web/src` and `grep -rn "VALIDATION = \|REGEX = \|_ERROR_MESSAGES = " apps` find nothing: the rules, limits and codes exist only in `libs/schemas`.
+4. ✅ The web app's sign-up, login, delete-account, add and edit forms show the same error messages as before for: empty fields, too short and too long values, invalid characters, a wrong payment total and a wrong payment count. Checked on the local dev server with the local API (T6, T7), and compared with the old yup forms through the same resolvers; the intended differences are in the Retro.
 5. ✅ A change in `libs/schemas` alone triggers both the Render deploy and the Vercel build; a change in `docs/` alone triggers neither (T9).
-6. After deploy, the [smoke test](../smoke-test.md) passes on production.
+6. ✅ After deploy, the [smoke test](../smoke-test.md) passes on production (2026-11-29; step 1 by Claude, steps 2–10 by Murad). The language switcher label looks odd, but that is older than this spec and is not counted against it.
 
 ## How
 - **Zod 4** for the schemas: it gives runtime checks and TypeScript types from one definition, and `@hookform/resolvers` (already in the web app) supports it. yup cannot be shared as easily with types, and the API has no schema library today.
@@ -56,4 +56,29 @@
 - [x] T7 Web: add and edit installment forms use the shared schemas (edit adds the paid-count rule); remove yup. Manual check of the error messages.
 - [x] T8 Web: import API types from the library; delete the copies in `apps/web/src/types/`.
 - [x] T9 Deploys: check a library-only change builds both apps and a docs-only change builds neither (the install commands need no change, shown in T1). (Checked on real merges: the T5 merge `ac8c2bf`, which changed only `libs/` and the spec, deployed the API on Render and built the web app on Vercel; the docs-only merge `67fa5b8` started no Render deploy, and Vercel answered "Canceled by Ignored Build Step".)
-- [ ] T10 Update [`architecture.md`](../architecture.md) (libs, build order, Known issues) and `roadmap.md`; run the smoke test after deploy; set status to `done`.
+- [x] T10 Update [`architecture.md`](../architecture.md) (libs, build order, Known issues) and `roadmap.md`; run the smoke test after deploy; set status to `done`.
+
+## Retro
+
+**Went well**
+- Each task compared the old code with the new one on many inputs before the commit: 96 auth inputs (T3), 174 installment inputs (T4), and the old yup forms against the new schemas through the same `@hookform/resolvers` (T7). Every difference was either intended or fixed before the merge.
+- "Test first" for both behavior changes: the null-payment test (T4) and the three `0` tests (T7) were changed or added first and seen failing.
+- One shared library made the API and the web app agree: a title with spaces around it, rejected by the API but accepted by the form before, is now rejected by both.
+- The `require(esm)` decision avoided a bundler for the API. It was proven in a clean folder (T1) and then on Render with the first real use (T2).
+
+**Changed on purpose** (all approved by Murad)
+- A monthly payment that is not an object answers `400 MONTHLY_PAYMENT_INVALID` with its `index` (was `500 UNKNOWN` for `null`, `…_DATE_REQUIRED` for other values).
+- An amount, month count or payment amount of `0` answers "too low" (`…_POSITIVE`, `MONTH_COUNT_MIN`) instead of "required", in the API and the forms.
+- With both a wrong payment count and an invalid payment, the API names the invalid payment first.
+- The forms: a wrong count shows "wrong number of payments" (was "total is wrong"), and an invalid payment amount shows only its inline error, without an extra "total" notice.
+
+**Surprises**
+- Zod skips object-level checks while any field has an issue; the forms need them to run early, so `fieldsValid` (Zod's `when` option) runs each check as soon as its own fields are valid. Running them early first crashed on a `null` body; the guard was added before the merge (T7).
+- The edit form sends `_id`, `paid` and `paidDate` with each payment, so the payment schema keeps extra fields (`looseObject`); stripping them would have reset paid payments.
+- Sign-up and login check their fields in two steps around a database lookup, so `validate` checks `req.body` without replacing it.
+- Reviewing T4 showed five old input quirks; one is a real bug (impossible dates like `2026-02-30` are accepted). They are tracked in [Known issues](../architecture.md#known-issues) for [006](../roadmap.md).
+- `.claude/` is not in `.gitignore`, although it holds local-only files (`launch.json`).
+
+**Next time**
+- Keep the old-vs-new comparison scripts as a habit for any validation change; they found every difference that the tests did not pin.
+- Next on the roadmap: [005](../roadmap.md) (payment state integrity), starting with the pinned toggle tests.
