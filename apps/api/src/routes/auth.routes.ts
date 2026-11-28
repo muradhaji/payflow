@@ -4,17 +4,29 @@ import { signup, login, deleteMe } from '../controllers/auth.controller';
 
 import {
   protect,
-  validateUsername,
-  validatePassword,
   checkDuplicateUsername,
   checkUserExists,
 } from '../middleware/auth.middleware';
+import { validate } from '../middleware/validate.middleware';
 import {
   loginLimiter,
   signupLimiter,
 } from '../middleware/rateLimit.middleware';
+import {
+  signupSchema,
+  loginSchema,
+  deleteAccountSchema,
+} from '@payflow/schemas';
 
 const router = express.Router();
+
+// Username and password are checked in two steps around the database lookup,
+// so the error order stays as before (e.g. a taken username wins over a weak
+// password, and an unknown user answers INVALID_CREDENTIALS).
+const signupUsername = validate(signupSchema.pick({ username: true }));
+const signupPassword = validate(signupSchema.pick({ password: true }));
+const loginUsername = validate(loginSchema.pick({ username: true }));
+const loginPassword = validate(loginSchema.pick({ password: true }));
 
 /**
  * @swagger
@@ -52,9 +64,9 @@ const router = express.Router();
 router.post(
   '/signup',
   signupLimiter,
-  validateUsername,
+  signupUsername,
   checkDuplicateUsername,
-  validatePassword,
+  signupPassword,
   signup
 );
 
@@ -100,9 +112,9 @@ router.post(
 router.post(
   '/login',
   loginLimiter,
-  validateUsername,
+  loginUsername,
   checkUserExists,
-  validatePassword,
+  loginPassword,
   login
 );
 
@@ -133,6 +145,6 @@ router.post(
  *       401:
  *         description: Password incorrect / Unauthorized
  */
-router.delete('/me', protect, deleteMe);
+router.delete('/me', protect, validate(deleteAccountSchema), deleteMe);
 
 export default router;
