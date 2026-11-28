@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 
 import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -17,7 +16,7 @@ import {
 
 import type { DeleteCredentials } from '../../../types/auth';
 
-import { ERROR_MESSAGES } from '@payflow/schemas';
+import { deleteAccountSchema, type DeleteAccountInput } from '@payflow/schemas';
 
 interface DeleteUserModal {
   opened: boolean;
@@ -39,14 +38,8 @@ const DeleteUserModal = ({
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm<{
-    password: string;
-  }>({
-    resolver: yupResolver(
-      yup.object({
-        password: yup.string().required(ERROR_MESSAGES.AUTH.PASSWORD_REQUIRED),
-      })
-    ),
+  } = useForm<DeleteAccountInput>({
+    resolver: zodResolver(deleteAccountSchema),
     defaultValues: {
       password: '',
     },

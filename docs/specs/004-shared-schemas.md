@@ -52,7 +52,7 @@
 - [x] T3 Library + API: auth schemas (sign-up, login username, login password, delete account) and one `validate(schema)` middleware that answers the first issue as `{ message }`. Replace the auth validators. Tests pass unchanged.
 - [x] T4 Library + API: installment schemas (create and update, with the count and total checks). Change the null-payment test first, add `MONTHLY_PAYMENT_INVALID` (library and web i18n), replace the installment validators. Tests pass.
 - [x] T5 Library: response types (auth response, installment, monthly payment, message body) and request types inferred from the schemas.
-- [ ] T6 Web: sign-up, login and delete-account forms use the shared schemas with `zodResolver`. Manual check of the error messages.
+- [x] T6 Web: sign-up, login and delete-account forms use the shared schemas with `zodResolver`. Manual check of the error messages.
 - [ ] T7 Web: add and edit installment forms use the shared schemas (edit adds the paid-count rule); remove yup. Manual check of the error messages.
 - [ ] T8 Web: import API types from the library; delete the copies in `apps/web/src/types/`.
 - [ ] T9 Deploys: check a library-only change builds both apps and a docs-only change builds neither (the install commands need no change, shown in T1).

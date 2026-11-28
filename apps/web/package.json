@@ -10,13 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@payflow/schemas": "*",
     "@hookform/resolvers": "^5.9.2",
     "@mantine/core": "^8.2.4",
     "@mantine/dates": "^8.3.18",
     "@mantine/hooks": "^8.2.4",
     "@mantine/modals": "^8.3.18",
     "@mantine/notifications": "^8.3.18",
+    "@payflow/schemas": "*",
     "@reduxjs/toolkit": "^2.15.0",
     "@tabler/icons-react": "^3.52.0",
     "axios": "^1.21.1",
@@ -30,7 +30,8 @@
     "react-redux": "^9.3.1",
     "react-router-dom": "^7.18.6",
     "redux-persist": "^6.0.0",
-    "yup": "^1.7.1"
+    "yup": "^1.7.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.28.0",
