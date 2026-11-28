@@ -26,7 +26,7 @@
 2. `npx nx test @payflow/api` passes. The only test changed on purpose is the "known bug" null-payment test, which now expects `400 MONTHLY_PAYMENT_INVALID` with `index`.
 3. `grep -rn "yup" apps/web/src` and `grep -rn "VALIDATION = \|REGEX = \|_ERROR_MESSAGES = " apps` find nothing: the rules, limits and codes exist only in `libs/schemas`.
 4. The web app's sign-up, login, delete-account, add and edit forms show the same error messages as before for: empty fields, too short and too long values, invalid characters, a wrong payment total and a wrong payment count (manual check on the Vercel preview).
-5. A change in `libs/schemas` alone triggers both the Render deploy and the Vercel build; a change in `docs/` alone triggers neither.
+5. ✅ A change in `libs/schemas` alone triggers both the Render deploy and the Vercel build; a change in `docs/` alone triggers neither (T9).
 6. After deploy, the [smoke test](../smoke-test.md) passes on production.
 
 ## How
@@ -55,5 +55,5 @@
 - [x] T6 Web: sign-up, login and delete-account forms use the shared schemas with `zodResolver`. Manual check of the error messages.
 - [x] T7 Web: add and edit installment forms use the shared schemas (edit adds the paid-count rule); remove yup. Manual check of the error messages.
 - [x] T8 Web: import API types from the library; delete the copies in `apps/web/src/types/`.
-- [ ] T9 Deploys: check a library-only change builds both apps and a docs-only change builds neither (the install commands need no change, shown in T1).
+- [x] T9 Deploys: check a library-only change builds both apps and a docs-only change builds neither (the install commands need no change, shown in T1). (Checked on real merges: the T5 merge `ac8c2bf`, which changed only `libs/` and the spec, deployed the API on Render and built the web app on Vercel; the docs-only merge `67fa5b8` started no Render deploy, and Vercel answered "Canceled by Ignored Build Step".)
 - [ ] T10 Update [`architecture.md`](../architecture.md) (libs, build order, Known issues) and `roadmap.md`; run the smoke test after deploy; set status to `done`.
