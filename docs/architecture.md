@@ -129,6 +129,12 @@ Still open (details in the [assessment findings](archive/assessment-2026-11.md#4
 - [M1/M2](archive/assessment-2026-11.md#4-findings): dates and money representation.
 - The API has no lint setup (no ESLint config or `lint` script), so `nx affected -t lint` checks only the web app.
 - `npm audit`: 4 moderate findings in `i18next` and `swagger-jsdoc` (and their dependencies); fixes need major upgrades.
+- **Installment input quirks.** Old behavior that [spec 004](specs/004-shared-schemas.md) kept on purpose, so the shared schemas changed nothing for users:
+  1. **Impossible dates are accepted.** A start or payment date like `2026-02-30` passes the check and is saved as 2 March (`2026-04-31` as 1 May), because JavaScript's `Date.parse` rolls the extra days over. A typo silently becomes another date. For [006](roadmap.md).
+  2. **Money is compared as floating-point numbers.** The payment total must match the amount to 2 decimals, computed with JavaScript numbers. It works today, but floats are fragile for money (see [M2](archive/assessment-2026-11.md#4-findings)). For [006](roadmap.md).
+  3. **The title is saved with its spaces.** Its length is checked after trimming, but `"  Phone  "` is stored as sent. For [006](roadmap.md) or a later fix.
+  4. **The month count may be a fraction.** `monthCount: 1.5` passes its own check, then always fails as `MONTHLY_PAYMENTS_COUNT_MISMATCH`, a confusing message. For [006](roadmap.md) or a later fix.
+  5. **A falsy value counts as missing.** An amount or month count of `0` answers `…_REQUIRED`, not `…_POSITIVE` / `…_MIN`. Both are `400`; kept on purpose, no fix planned.
 - **Atlas Network Access allows all IP addresses (`0.0.0.0/0`).** Three things connect from changing IPs: local development, GitHub Actions runners (the API tests from [spec 003](specs/003-api-contract-tests.md)), and Render (the free plan has no single fixed outbound IP). The protection today is the database users: password, TLS, and each user limited to its own database. Ways to close it later:
   1. **Allow the runner's IP only during CI:** a CI step adds the runner's IP through the Atlas Admin API before the tests and removes it afterwards. Needs an Atlas API key as a second GitHub secret. Works on the free cluster. Best fit for PayFlow.
   2. **Self-hosted runner** with a fixed IP: allow only that IP. Costs a machine to maintain.
