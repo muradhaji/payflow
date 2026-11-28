@@ -20,9 +20,11 @@ import {
 } from '../../../features/auth/authSlice';
 import { persistor } from '../../../app/store';
 
-import type { DeleteCredentials } from '../../../types/auth';
-
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '@payflow/schemas';
+import {
+  ERROR_MESSAGES,
+  SUCCESS_MESSAGES,
+  type DeleteAccountInput,
+} from '@payflow/schemas';
 
 function Header() {
   const { t } = useTranslation();
@@ -31,7 +33,7 @@ function Header() {
   const dispatch = useAppDispatch();
   const { modalOpened, loading } = useAppSelector((state) => state.auth.delete);
 
-  const handleDelete = async (data: DeleteCredentials) => {
+  const handleDelete = async (data: DeleteAccountInput) => {
     const result = await dispatch(deleteMe(data));
 
     if (deleteMe.fulfilled.match(result)) {

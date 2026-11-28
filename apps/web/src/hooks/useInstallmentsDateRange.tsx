@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import dayjs from 'dayjs';
-
-import type { IInstallment } from '../types/installment';
+import type { Installment } from '@payflow/schemas';
 
 export const useInstallmenstsDateRange = (
-  installments: IInstallment[]
+  installments: Installment[]
 ): [Date | null, Date | null] => {
   return useMemo(() => {
     const allDates = installments.flatMap((i) =>

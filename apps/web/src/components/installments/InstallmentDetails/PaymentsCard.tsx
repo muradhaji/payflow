@@ -23,11 +23,7 @@ import { showNotification } from '@mantine/notifications';
 
 import { type ReactNode } from 'react';
 import type { AsyncThunk } from '@reduxjs/toolkit';
-import type {
-  IPaymentUpdate,
-  IMonthlyPayment,
-  IInstallment,
-} from '../../../types/installment';
+import type { IPaymentUpdate } from '../../../types/installment';
 
 import PaymentItem from '../PaymentItem/PaymentItem';
 import EmptyState from '../../common/EmptyState/EmptyState';
@@ -36,6 +32,7 @@ import { useSelectedPayments } from '../../../hooks/useSelectedPayments';
 
 import utilStyles from '../../../styles/utils.module.css';
 import { useTranslation } from 'react-i18next';
+import type { MonthlyPayment, Installment } from '@payflow/schemas';
 
 interface PaymentsCardProps {
   title: string;
@@ -52,9 +49,9 @@ interface PaymentsCardProps {
     success: string;
     error: string;
   };
-  filterCondition: (payment: IMonthlyPayment) => boolean;
+  filterCondition: (payment: MonthlyPayment) => boolean;
   onSubmitThunk: AsyncThunk<
-    IInstallment[],
+    Installment[],
     IPaymentUpdate[],
     { rejectValue: string }
   >;

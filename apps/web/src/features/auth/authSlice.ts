@@ -1,57 +1,52 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../api';
 import { AxiosError } from 'axios';
-import { ERROR_MESSAGES } from '@payflow/schemas';
-import type {
-  AuthResponse,
-  AuthCredentials,
-  DeleteCredentials,
-  DeleteResponse,
-} from '../../types/auth';
+import {
+  ERROR_MESSAGES,
+  type AuthResponse,
+  type LoginInput,
+  type SignupInput,
+  type DeleteAccountInput,
+  type MessageResponse,
+} from '@payflow/schemas';
 import { authInitialState } from '../../constants/auth';
 import { API_ENDPOINTS, STORAGE_KEYS, THUNKS } from '../../constants/common';
 
 export const login = createAsyncThunk<
   AuthResponse,
-  AuthCredentials,
+  LoginInput,
   { rejectValue: string }
->(
-  THUNKS.AUTH.LOGIN,
-  async (credentials: AuthCredentials, { rejectWithValue }) => {
-    try {
-      const response = await api.post(API_ENDPOINTS.AUTH.LOGIN, credentials);
-      return response.data;
-    } catch (error: unknown) {
-      const axiosErr = error as AxiosError<{ message: string }>;
-      return rejectWithValue(
-        axiosErr.response?.data?.message || ERROR_MESSAGES.UNKNOWN
-      );
-    }
+>(THUNKS.AUTH.LOGIN, async (credentials: LoginInput, { rejectWithValue }) => {
+  try {
+    const response = await api.post(API_ENDPOINTS.AUTH.LOGIN, credentials);
+    return response.data;
+  } catch (error: unknown) {
+    const axiosErr = error as AxiosError<{ message: string }>;
+    return rejectWithValue(
+      axiosErr.response?.data?.message || ERROR_MESSAGES.UNKNOWN
+    );
   }
-);
+});
 
 export const signup = createAsyncThunk<
   AuthResponse,
-  AuthCredentials,
+  SignupInput,
   { rejectValue: string }
->(
-  THUNKS.AUTH.SIGNUP,
-  async (credentials: AuthCredentials, { rejectWithValue }) => {
-    try {
-      const response = await api.post(API_ENDPOINTS.AUTH.SIGNUP, credentials);
-      return response.data;
-    } catch (error: unknown) {
-      const axiosErr = error as AxiosError<{ message: string }>;
-      return rejectWithValue(
-        axiosErr.response?.data?.message || ERROR_MESSAGES.UNKNOWN
-      );
-    }
+>(THUNKS.AUTH.SIGNUP, async (credentials: SignupInput, { rejectWithValue }) => {
+  try {
+    const response = await api.post(API_ENDPOINTS.AUTH.SIGNUP, credentials);
+    return response.data;
+  } catch (error: unknown) {
+    const axiosErr = error as AxiosError<{ message: string }>;
+    return rejectWithValue(
+      axiosErr.response?.data?.message || ERROR_MESSAGES.UNKNOWN
+    );
   }
-);
+});
 
 export const deleteMe = createAsyncThunk<
-  DeleteResponse,
-  DeleteCredentials,
+  MessageResponse,
+  DeleteAccountInput,
   { rejectValue: string }
 >(THUNKS.AUTH.DELETE_ME, async (credentials, { rejectWithValue }) => {
   try {

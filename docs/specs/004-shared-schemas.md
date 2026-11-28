@@ -54,6 +54,6 @@
 - [x] T5 Library: response types (auth response, installment, monthly payment, message body) and request types inferred from the schemas.
 - [x] T6 Web: sign-up, login and delete-account forms use the shared schemas with `zodResolver`. Manual check of the error messages.
 - [x] T7 Web: add and edit installment forms use the shared schemas (edit adds the paid-count rule); remove yup. Manual check of the error messages.
-- [ ] T8 Web: import API types from the library; delete the copies in `apps/web/src/types/`.
+- [x] T8 Web: import API types from the library; delete the copies in `apps/web/src/types/`.
 - [ ] T9 Deploys: check a library-only change builds both apps and a docs-only change builds neither (the install commands need no change, shown in T1).
 - [ ] T10 Update [`architecture.md`](../architecture.md) (libs, build order, Known issues) and `roadmap.md`; run the smoke test after deploy; set status to `done`.

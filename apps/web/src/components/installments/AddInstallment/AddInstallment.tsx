@@ -43,8 +43,8 @@ import { useThemeColors } from '../../../hooks/useThemeColors';
 import { DATE_FORMATS } from '../../../constants/format';
 import { installmentSchema, VALIDATION } from '@payflow/schemas';
 import type {
-  InstallmentSchema,
-  MonthlyPaymentSchema,
+  InstallmentFormValues,
+  MonthlyPaymentFormValues,
 } from '../../../types/installment';
 
 const AddInstallment = () => {
@@ -64,7 +64,7 @@ const AddInstallment = () => {
     control,
     watch,
     formState: { errors },
-  } = useForm<InstallmentSchema>({
+  } = useForm<InstallmentFormValues>({
     reValidateMode: 'onChange',
     defaultValues: {
       startDate: dayjs()
@@ -87,33 +87,34 @@ const AddInstallment = () => {
   const startDate = watch('startDate');
   const monthlyPayments = watch('monthlyPayments');
 
-  const generateMonthlyPayments = useCallback((): MonthlyPaymentSchema[] => {
-    if (!amount || !monthCount || !startDate) return [];
+  const generateMonthlyPayments =
+    useCallback((): MonthlyPaymentFormValues[] => {
+      if (!amount || !monthCount || !startDate) return [];
 
-    const base = dayjs(startDate, DATE_FORMATS.START_DATE);
-    const payments: MonthlyPaymentSchema[] = [];
-    const baseAmount = Math.floor((amount * 100) / monthCount) / 100;
-    const remaining = +(amount - baseAmount * monthCount).toFixed(2);
+      const base = dayjs(startDate, DATE_FORMATS.START_DATE);
+      const payments: MonthlyPaymentFormValues[] = [];
+      const baseAmount = Math.floor((amount * 100) / monthCount) / 100;
+      const remaining = +(amount - baseAmount * monthCount).toFixed(2);
 
-    for (let i = 0; i < monthCount; i++) {
-      const date = base.add(i, 'month').format(DATE_FORMATS.START_DATE);
-      let amount = baseAmount;
+      for (let i = 0; i < monthCount; i++) {
+        const date = base.add(i, 'month').format(DATE_FORMATS.START_DATE);
+        let amount = baseAmount;
 
-      if (i === monthCount - 1) {
-        amount = +(amount + remaining).toFixed(2);
+        if (i === monthCount - 1) {
+          amount = +(amount + remaining).toFixed(2);
+        }
+
+        payments.push({ date, amount: +amount.toFixed(2) });
       }
 
-      payments.push({ date, amount: +amount.toFixed(2) });
-    }
-
-    return payments;
-  }, [amount, monthCount, startDate]);
+      return payments;
+    }, [amount, monthCount, startDate]);
 
   useEffect(() => {
     replace(generateMonthlyPayments());
   }, [amount, monthCount, startDate, replace, generateMonthlyPayments]);
 
-  const onFormSubmit = async (data: InstallmentSchema): Promise<void> => {
+  const onFormSubmit = async (data: InstallmentFormValues): Promise<void> => {
     try {
       const resultAction = await dispatch(addInstallment(data));
 
@@ -142,7 +143,7 @@ const AddInstallment = () => {
     }
   };
 
-  const onFormError = (errors: FieldErrors<InstallmentSchema>) => {
+  const onFormError = (errors: FieldErrors<InstallmentFormValues>) => {
     if (errors.monthlyPayments?.root) {
       showNotification({
         message: t(
