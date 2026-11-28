@@ -9,7 +9,7 @@ import type {
 
 import api from '../../api';
 import { API_ENDPOINTS, THUNKS } from '../../constants/common';
-import { ERROR_MESSAGES } from '../../constants/messages';
+import { ERROR_MESSAGES } from '@payflow/schemas';
 import { installmentInitialState } from '../../constants/installment';
 
 export const fetchInstallments = createAsyncThunk<

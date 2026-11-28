@@ -1,8 +1,6 @@
 import * as yup from 'yup';
 
-import { ERROR_MESSAGES } from './messages';
-import { VALIDATION } from './validation';
-import { REGEX } from './regex';
+import { ERROR_MESSAGES, VALIDATION, REGEX } from '@payflow/schemas';
 
 import { sumByKeyDecimal } from '../utils/math';
 import type { InstallmentSchema } from '../types/installment';

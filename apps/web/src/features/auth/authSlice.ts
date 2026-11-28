@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../api';
 import { AxiosError } from 'axios';
-import { ERROR_MESSAGES } from '../../constants/messages';
+import { ERROR_MESSAGES } from '@payflow/schemas';
 import type {
   AuthResponse,
   AuthCredentials,

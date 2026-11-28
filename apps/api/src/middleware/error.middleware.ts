@@ -1,6 +1,6 @@
 import { ErrorRequestHandler } from 'express';
 
-import { ERROR_MESSAGES } from '../constants/messages';
+import { ERROR_MESSAGES } from '@payflow/schemas';
 
 // Last middleware: answers every error that reaches it, so the API keeps running.
 // Client errors that already carry a 4xx status (e.g. invalid JSON) keep it.

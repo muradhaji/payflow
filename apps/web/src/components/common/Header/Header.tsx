@@ -22,7 +22,7 @@ import { persistor } from '../../../app/store';
 
 import type { DeleteCredentials } from '../../../types/auth';
 
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '../../../constants/messages';
+import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '@payflow/schemas';
 
 function Header() {
   const { t } = useTranslation();

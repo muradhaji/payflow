@@ -1,6 +1,6 @@
 import { rateLimit, Options } from 'express-rate-limit';
 
-import { ERROR_MESSAGES } from '../constants/messages';
+import { ERROR_MESSAGES } from '@payflow/schemas';
 
 // At most 10 counted requests per IP in 15 minutes, then 429.
 // Counts are kept in memory, which works for one server (Render).

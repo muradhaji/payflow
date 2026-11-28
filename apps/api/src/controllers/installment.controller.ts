@@ -5,7 +5,7 @@ import {
   Installment,
   IPaymentUpdate,
 } from '../models/installment.model';
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants/messages';
+import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '@payflow/schemas';
 
 export const createInstallment = async (
   req: Request,

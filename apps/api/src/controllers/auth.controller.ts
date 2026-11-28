@@ -6,7 +6,7 @@ import { Installment } from '../models/installment.model';
 
 import { generateToken } from '../utils/generateToken';
 
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants/messages';
+import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '@payflow/schemas';
 
 export const signup = async (req: Request, res: Response): Promise<void> => {
   const { username, password } = req.body;

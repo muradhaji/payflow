@@ -52,7 +52,7 @@ import { useThemeColors } from '../../../hooks/useThemeColors';
 
 import { installmentSchema } from '../../../constants/schema';
 import { DATE_FORMATS } from '../../../constants/format';
-import { VALIDATION } from '../../../constants/validation';
+import { VALIDATION } from '@payflow/schemas';
 
 const EditInstallment = () => {
   const dispatch = useAppDispatch();

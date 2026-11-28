@@ -20,9 +20,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { login } from '../../features/auth/authSlice';
 import { useThemeColors } from '../../hooks/useThemeColors';
-import { ERROR_MESSAGES } from '../../constants/messages';
-import { REGEX } from '../../constants/regex';
-import { VALIDATION } from '../../constants/validation';
+import { ERROR_MESSAGES, REGEX, VALIDATION } from '@payflow/schemas';
 
 const LoginSchema = yup.object().shape({
   username: yup
