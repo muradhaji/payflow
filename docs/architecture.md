@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-11-27 (end of [spec 003](specs/003-api-contract-tests.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-11-29 (end of [spec 004](specs/004-shared-schemas.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -14,7 +14,8 @@ One Nx monorepo, `muradhaji/payflow`, using npm workspaces. Nx runs and caches e
 apps/
   web/    @payflow/web   React web app        (was muradhaji/payflow-frontend, archived)
   api/    @payflow/api   Express API          (was muradhaji/payflow-backend, archived)
-libs/     shared code (none yet)
+libs/
+  schemas/ @payflow/schemas  shared Zod schemas, error codes and types (used by web and api)
 docs/     product docs, specs, roadmap, this file
 render.yaml                 API deploy config
 .github/workflows/ci.yml    CI
@@ -22,13 +23,14 @@ render.yaml                 API deploy config
 
 - **One lockfile** at the root. Dependencies use `^` ranges, updated within their major versions in [002/T2](specs/002-backend-hardening.md#tasks).
 - **Node 22**, pinned in `.nvmrc` and `engines`.
-- **Root scripts:** `npm run dev`, `npm run build` and `npm run lint` run across all apps.
+- **Root scripts:** `npm run dev`, `npm run build` and `npm run lint` run across all projects.
+- **Build order:** in `nx.json`, `build`, `dev` and `test` depend on `^build`, so Nx builds `@payflow/schemas` (and caches it) before any app that uses it.
 
 ## Apps
 
 | | Web (`apps/web`) | API (`apps/api`) |
 |---|---|---|
-| Stack | React 19, Vite 6, Mantine 8, Redux Toolkit + redux-persist, axios, react-hook-form + yup, i18next, dayjs | Node, Express 5, Mongoose 8 (MongoDB Atlas), bcryptjs, jsonwebtoken, Swagger (`swagger-jsdoc`, `swagger-ui-express`), `helmet`, `express-rate-limit` |
+| Stack | React 19, Vite 6, Mantine 8, Redux Toolkit + redux-persist, axios, react-hook-form + Zod (`zodResolver`), i18next, dayjs | Node, Express 5, Mongoose 8 (MongoDB Atlas), bcryptjs, jsonwebtoken, Swagger (`swagger-jsdoc`, `swagger-ui-express`), `helmet`, `express-rate-limit`; request validation with the shared Zod schemas |
 | Language | TypeScript (strict), ESM | TypeScript (strict), compiled to CommonJS with `tsc` |
 | Config | `VITE_API_BASE_URL` (baked into the build) | `PORT`, `MONGO_URI`, `JWT_SECRET`; `MONGO_URI_TEST` for the tests only |
 | Tests / lint | ESLint only, no tests | Vitest + supertest contract tests ([below](#api-tests-spec-003)), no lint |
@@ -99,10 +101,21 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 
 Errors are returned as `{ message: ERROR_CODE }`. The web app translates the codes with i18n. JWTs are HS256 and valid for 30 days, stored in `localStorage`.
 
+## Shared schemas (spec 004)
+
+`libs/schemas` (`@payflow/schemas`) holds every rule both apps need, once. How it was built: [spec 004](specs/004-shared-schemas.md#how).
+
+- **Contents:** the error and success codes (`messages.ts`), limits (`validation.ts`) and regexes (`regex.ts`); Zod schemas for every request body the API validates (`auth.ts`: sign-up, login, delete account; `installment.ts`: create and update); and types (`types.ts`): request types inferred from the schemas, the codes as unions, and the JSON response shapes.
+- **Build:** `tsc` to ESM and `.d.ts` files in `libs/schemas/dist`; `zod` is its only dependency. The web app (Vite) imports it as ESM. The API compiles to CommonJS and loads it through Node 22's `require(esm)`. Moving the API to native ESM is on the roadmap under "Later".
+- **API:** one `validate(schema)` middleware (`middleware/validate.middleware.ts`) checks `req.body` and answers the **first** issue as `400 { message: CODE }`, plus `{ index }` for an issue inside a list (e.g. the second monthly payment). Sign-up and login check the username and the password in two steps around the database lookup (`.pick()`), so a taken username or an unknown user is reported before the password. The middleware does not replace `req.body`; the schemas change no values.
+- **Web:** the forms use the schemas with `zodResolver`. Sign-up adds the form-only confirm field, and the edit form adds "the month count cannot go below the number of paid payments". API types come from the library; `apps/web/src/types/` keeps only the web's own types (Redux state, form values, the toggle item).
+- **Rules:** every Zod message is an error code from `messages.ts`. A new code also needs its translations in `apps/web/src/locales/`. Checks that compare fields run as soon as the fields they read are valid (`fieldsValid`), so forms show every error at once, while the API still answers field issues first.
+- **Deploys:** a change in `libs/` alone redeploys the API (`libs/**` in `render.yaml`) and rebuilds the web app (`nx-ignore` follows the Nx graph); a docs-only change does neither (checked in [004/T9](specs/004-shared-schemas.md#tasks)).
+
 ## API safety (spec 002)
 
 - **Errors** ([002/T3](specs/002-backend-hardening.md#tasks), [002/T4](specs/002-backend-hardening.md#tasks)): Express 5 passes errors from `async` handlers to one error handler (`middleware/error.middleware.ts`), which answers `500 UNKNOWN` and logs the error. A duplicate username at the database answers `400 USERNAME_EXISTS`. A request without a JSON body gets `req.body = {}`.
-- **Input guards** ([002/T4](specs/002-backend-hardening.md#tasks)): username and password must be strings; invalid ids answer `404`.
+- **Input guards** ([002/T4](specs/002-backend-hardening.md#tasks)): username and password must be strings; invalid ids answer `404`. Full request validation moved to the shared schemas in [spec 004](specs/004-shared-schemas.md) ([above](#shared-schemas-spec-004)).
 - **Login** ([002/T5](specs/002-backend-hardening.md#tasks)): unknown user and wrong password both answer `401 INVALID_CREDENTIALS`.
 - **Rate limit** ([002/T6](specs/002-backend-hardening.md#tasks)): login (failed attempts only) and sign-up (all attempts): 10 per IP in 15 minutes, then `429 TOO_MANY_REQUESTS`. Counts are kept in memory, which fits one server. `trust proxy` is set to 1 for Render's proxy.
 - **CORS** ([002/T7](specs/002-backend-hardening.md#tasks)): browsers may call the API only from `CORS_ORIGINS` (exact origins), origins matching `CORS_ORIGIN_PATTERN` (Vercel previews), and the API's own origin (Swagger). Values are in `render.yaml`; local default is `http://localhost:5173`. How it works, with diagrams: [`cors.md`](cors.md).
@@ -127,7 +140,7 @@ Still open (details in the [assessment findings](archive/assessment-2026-11.md#4
 
 - [H2/H3](archive/assessment-2026-11.md#4-findings): payment state is client-controlled, and toggling it is not idempotent. Also, a `null` item in the toggle request answers `500 UNKNOWN` instead of `400` (found in [003/T7](specs/003-api-contract-tests.md#tasks)). [005](roadmap.md) reworks this route.
 - [M1/M2](archive/assessment-2026-11.md#4-findings): dates and money representation.
-- The API has no lint setup (no ESLint config or `lint` script), so `nx affected -t lint` checks only the web app.
+- The API and `libs/schemas` have no lint setup (no ESLint config or `lint` script), so `nx affected -t lint` checks only the web app.
 - `npm audit`: 4 moderate findings in `i18next` and `swagger-jsdoc` (and their dependencies); fixes need major upgrades.
 - **Installment input quirks.** Old behavior that [spec 004](specs/004-shared-schemas.md) kept on purpose:
   1. **Impossible dates are accepted.** A start or payment date like `2026-02-30` passes the check and is saved as 2 March (`2026-04-31` as 1 May), because JavaScript's `Date.parse` rolls the extra days over. A typo silently becomes another date. For [006](roadmap.md).
@@ -141,4 +154,4 @@ Still open (details in the [assessment findings](archive/assessment-2026-11.md#4
 
   Any of these goes together with allowing only Render's published outbound IP ranges for production, and the developer's current IP (the Atlas "Add current IP address" button) for local development.
 
-Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests.
+Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low".
