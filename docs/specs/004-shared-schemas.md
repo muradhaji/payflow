@@ -49,7 +49,7 @@
 ## Tasks
 - [x] T1 Library: create `libs/schemas` (package, `tsconfig`, `build` and `dev` scripts, one placeholder export), `^build` in `nx.json`, `libs/**` in `render.yaml`. Prove the API (CommonJS) and the web app both import it, locally and with the Render and Vercel install commands in a clean folder. (Node 22: the compiled API `require`s the ESM library; both install commands install `zod` without changes.)
 - [x] T2 Library: move the error codes, limits and regexes into the library; the API and the web app import them and delete their copies. No behavior change; tests pass.
-- [ ] T3 Library + API: auth schemas (sign-up, login username, login password, delete account) and one `validate(schema)` middleware that answers the first issue as `{ message }`. Replace the auth validators. Tests pass unchanged.
+- [x] T3 Library + API: auth schemas (sign-up, login username, login password, delete account) and one `validate(schema)` middleware that answers the first issue as `{ message }`. Replace the auth validators. Tests pass unchanged.
 - [ ] T4 Library + API: installment schemas (create and update, with the count and total checks). Change the null-payment test first, add `MONTHLY_PAYMENT_INVALID` (library and web i18n), replace the installment validators, controllers use the parsed data. Tests pass.
 - [ ] T5 Library: response types (auth response, installment, monthly payment, message body) and request types inferred from the schemas.
 - [ ] T6 Web: sign-up, login and delete-account forms use the shared schemas with `zodResolver`. Manual check of the error messages.

@@ -3,7 +3,7 @@ import { Request, Response, NextFunction } from 'express';
 
 import { User } from '../models/user.model';
 
-import { ERROR_MESSAGES, VALIDATION, REGEX } from '@payflow/schemas';
+import { ERROR_MESSAGES } from '@payflow/schemas';
 
 export const protect = async (
   req: Request,
@@ -44,82 +44,6 @@ export const protect = async (
     console.error('Auth middleware error:', error);
     res.status(401).json({ message: ERROR_MESSAGES.AUTH.TOKEN_INVALID });
   }
-};
-
-export const validateUsername = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const { username } = req.body;
-
-  if (!username) {
-    res.status(400).json({
-      message: ERROR_MESSAGES.AUTH.USERNAME_REQUIRED,
-    });
-    return;
-  }
-
-  if (typeof username !== 'string') {
-    res.status(400).json({ message: ERROR_MESSAGES.AUTH.USERNAME_INVALID });
-    return;
-  }
-
-  if (username.length < VALIDATION.AUTH.USERNAME_MIN_LENGTH) {
-    res.status(400).json({ message: ERROR_MESSAGES.AUTH.USERNAME_MIN_LENGTH });
-    return;
-  }
-
-  if (username.length > VALIDATION.AUTH.USERNAME_MAX_LENGTH) {
-    res.status(400).json({ message: ERROR_MESSAGES.AUTH.USERNAME_MAX_LENGTH });
-    return;
-  }
-
-  if (!REGEX.AUTH.USERNAME.test(username)) {
-    res.status(400).json({
-      message: ERROR_MESSAGES.AUTH.USERNAME_INVALID,
-    });
-    return;
-  }
-
-  next();
-};
-
-export const validatePassword = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const { password } = req.body;
-
-  if (!password) {
-    res.status(400).json({ message: ERROR_MESSAGES.AUTH.PASSWORD_REQUIRED });
-    return;
-  }
-
-  if (typeof password !== 'string') {
-    res.status(400).json({ message: ERROR_MESSAGES.AUTH.PASSWORD_INVALID });
-    return;
-  }
-
-  if (password.length < VALIDATION.AUTH.PASSWORD_MIN_LENGTH) {
-    res.status(400).json({ message: ERROR_MESSAGES.AUTH.PASSWORD_MIN_LENGTH });
-    return;
-  }
-
-  if (password.length > VALIDATION.AUTH.PASSWORD_MAX_LENGTH) {
-    res.status(400).json({ message: ERROR_MESSAGES.AUTH.PASSWORD_MAX_LENGTH });
-    return;
-  }
-
-  if (!REGEX.AUTH.PASSWORD.test(password)) {
-    res.status(400).json({
-      message: ERROR_MESSAGES.AUTH.PASSWORD_INVALID,
-    });
-    return;
-  }
-
-  next();
 };
 
 export const checkDuplicateUsername = async (
