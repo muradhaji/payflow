@@ -45,10 +45,10 @@ As a user, I can delete an installment with all its payments.
 | Dates | Format `YYYY-MM-DD` |
 | Monthly payments | Count equals the number of months, and the sum equals the total |
 
-- **(bug)** The server checks the title length after trimming spaces, but saves the title with the spaces. The app does not trim at all.
+- **(bug)** The title length is checked after trimming spaces (in the app and on the server), but the title is saved with the spaces.
 - **(bug)** The server accepts impossible dates: `2024-02-31` is saved as 2 March.
 - **(bug)** Dates are stored with a time. In time zones west of UTC they can show one day earlier.
-- **(bug)** The server accepts amounts with more than 2 decimals, and it adds up payments slightly differently from the app, so in rare cases the app accepts a schedule that the server rejects.
+- **(bug)** The server accepts amounts with more than 2 decimals; the app's fields allow only 2. The app and the server check the payment total the same way, since [spec 004](../specs/004-shared-schemas.md).
 
 ## Screens
 | Screen | Route | Title shown in the app |

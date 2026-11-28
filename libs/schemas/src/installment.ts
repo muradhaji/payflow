@@ -6,9 +6,9 @@ import { VALIDATION } from './validation.js';
 
 // Every message is an error code (see messages.ts). The API answers the first
 // issue, so the checks are listed in the order they should be reported.
-// A missing, null, empty, 0 or other "falsy" value counts as missing.
+// A missing, null or empty value counts as missing; 0 counts as too low.
 
-// Error for a value of the wrong type: "missing" if it is falsy.
+// Error for a value of the wrong type: "missing" if it is falsy (e.g. '').
 const typeError = (required: string, wrongType: string) => ({
   error: (issue: { input?: unknown }) => (issue.input ? wrongType : required),
 });
@@ -40,17 +40,22 @@ const date = (
       invalid
     );
 
-// A number above `min`; 0 counts as missing.
+// A number above `min`.
 const amount = (
   required: string,
   wrongType: string,
   min: number,
   tooLow: string
-) =>
-  z
-    .number(typeError(required, wrongType))
-    .refine((value) => value !== 0, required)
-    .gt(min, tooLow);
+) => z.number(typeError(required, wrongType)).gt(min, tooLow);
+
+// For a check that compares fields: run it once these fields have no issues
+// (and the value itself is an object: a root issue has an empty path).
+export const fieldsValid =
+  (...fields: string[]) =>
+  (payload: { issues: { path?: PropertyKey[] }[] }) =>
+    !payload.issues.some(
+      (issue) => !issue.path?.length || fields.includes(String(issue.path[0]))
+    );
 
 // Extra fields (_id, paid, paidDate from the edit form) are kept as sent:
 // payment state is spec 005's topic.
@@ -84,7 +89,6 @@ export const installmentSchema = z
     ),
     monthCount: z
       .number(typeError(E.MONTH_COUNT_REQUIRED, E.MONTH_COUNT_NUMBER))
-      .refine((value) => value !== 0, E.MONTH_COUNT_REQUIRED)
       .min(VALIDATION.INSTALLMENT.MONTH_COUNT_MIN, E.MONTH_COUNT_MIN),
     startDate: date(
       REGEX.INSTALLMENT.START_DATE,
@@ -97,26 +101,26 @@ export const installmentSchema = z
       typeError(E.MONTHLY_PAYMENTS_REQUIRED, E.MONTHLY_PAYMENTS_ARRAY)
     ),
   })
-  // Runs only when every field above is valid.
-  .superRefine((installment, ctx) => {
-    const { monthlyPayments, monthCount } = installment;
-
-    if (monthlyPayments.length !== monthCount) {
-      ctx.addIssue({
-        code: 'custom',
-        message: E.MONTHLY_PAYMENTS_COUNT_MISMATCH,
-        path: ['monthlyPayments'],
-      });
-      return;
+  // The checks that compare fields. Each runs as soon as the fields it reads
+  // are valid, even if others are not, so a form can show every error at once.
+  // The API answers the first issue, and field issues always come first. The
+  // total is skipped while the count is wrong (its issue is on monthlyPayments).
+  .refine(
+    ({ monthlyPayments, monthCount }) => monthlyPayments.length === monthCount,
+    {
+      message: E.MONTHLY_PAYMENTS_COUNT_MISMATCH,
+      path: ['monthlyPayments'],
+      when: fieldsValid('monthCount', 'monthlyPayments'),
     }
-
-    const total = monthlyPayments.reduce((sum, p) => sum + p.amount, 0);
-
-    if (+total.toFixed(2) !== +installment.amount.toFixed(2)) {
-      ctx.addIssue({
-        code: 'custom',
-        message: E.MONTHLY_PAYMENTS_TOTAL_MISMATCH,
-        path: ['monthlyPayments'],
-      });
+  )
+  .refine(
+    ({ monthlyPayments, amount }) => {
+      const total = monthlyPayments.reduce((sum, p) => sum + p.amount, 0);
+      return +total.toFixed(2) === +amount.toFixed(2);
+    },
+    {
+      message: E.MONTHLY_PAYMENTS_TOTAL_MISMATCH,
+      path: ['monthlyPayments'],
+      when: fieldsValid('amount', 'monthlyPayments'),
     }
-  });
+  );

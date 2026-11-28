@@ -10,7 +10,7 @@ import {
   type FieldErrors,
   type FieldError,
 } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
   TextInput,
@@ -50,9 +50,29 @@ import PageHeader from '../../common/PageHeader/PageHeader';
 import EmptyState from '../../common/EmptyState/EmptyState';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 
-import { installmentSchema } from '../../../constants/schema';
 import { DATE_FORMATS } from '../../../constants/format';
-import { VALIDATION } from '@payflow/schemas';
+import {
+  ERROR_MESSAGES,
+  fieldsValid,
+  installmentSchema,
+  VALIDATION,
+} from '@payflow/schemas';
+
+// Edit only: payments already paid stay, so the month count cannot go below
+// their number. The API does not check this (payment state is spec 005).
+// Runs even when the payment count or total is wrong, so both errors show.
+const editInstallmentSchema = installmentSchema.refine(
+  ({ monthCount, monthlyPayments }) =>
+    monthCount >= monthlyPayments.filter((payment) => payment?.paid).length,
+  {
+    message: ERROR_MESSAGES.INSTALLMENT.MONTH_COUNT_MIN,
+    path: ['monthCount'],
+    when: (payload) =>
+      Array.isArray(
+        (payload.value as { monthlyPayments?: unknown })?.monthlyPayments
+      ) && fieldsValid('monthCount')(payload),
+  }
+);
 
 const EditInstallment = () => {
   const dispatch = useAppDispatch();
@@ -76,7 +96,7 @@ const EditInstallment = () => {
     trigger,
     formState: { errors },
   } = useForm<InstallmentSchema>({
-    resolver: yupResolver(installmentSchema),
+    resolver: zodResolver(editInstallmentSchema),
   });
 
   const { fields: monthlyPayments, replace } = useFieldArray({

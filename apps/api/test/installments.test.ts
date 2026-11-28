@@ -88,6 +88,7 @@ describe('POST /api/installments', () => {
     ['no amount', { ...valid, amount: undefined }, 'AMOUNT_REQUIRED'],
     ['an amount as text', { ...valid, amount: '300' }, 'AMOUNT_NUMBER'],
     ['a negative amount', { ...valid, amount: -300 }, 'AMOUNT_POSITIVE'],
+    ['an amount of 0', { ...valid, amount: 0 }, 'AMOUNT_POSITIVE'],
     [
       'no month count',
       { ...valid, monthCount: undefined },
@@ -99,6 +100,7 @@ describe('POST /api/installments', () => {
       'MONTH_COUNT_NUMBER',
     ],
     ['a negative month count', { ...valid, monthCount: -1 }, 'MONTH_COUNT_MIN'],
+    ['a month count of 0', { ...valid, monthCount: 0 }, 'MONTH_COUNT_MIN'],
     [
       'no start date',
       { ...valid, startDate: undefined },
@@ -174,6 +176,11 @@ describe('POST /api/installments', () => {
     [
       'a negative amount',
       withPayment(1, { amount: -100 }),
+      'MONTHLY_PAYMENT_AMOUNT_POSITIVE',
+    ],
+    [
+      'an amount of 0',
+      withPayment(1, { amount: 0 }),
       'MONTHLY_PAYMENT_AMOUNT_POSITIVE',
     ],
   ])(
