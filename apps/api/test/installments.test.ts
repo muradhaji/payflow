@@ -285,7 +285,10 @@ describe('PUT /api/installments/:id', () => {
       ],
     };
 
-    const res = await update(owner, created.body._id, changed);
+    const res = await update(owner, created.body._id, {
+      ...changed,
+      version: created.body.__v,
+    });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
@@ -344,7 +347,11 @@ describe('PUT /api/installments/:id with paid payments', () => {
     ...payment,
     date: payment.date.slice(0, 10),
   });
-  const editBody = (installment: { monthlyPayments: Payment[] }) => ({
+  const editBody = (installment: {
+    monthlyPayments: Payment[];
+    __v: number;
+  }) => ({
+    version: installment.__v,
     title: 'Phone edited',
     amount: 400,
     monthCount: 3,
@@ -393,6 +400,7 @@ describe('PUT /api/installments/:id with paid payments', () => {
     const installment = (await create(owner)).body;
     const body = {
       ...installmentPayload(),
+      version: installment.__v,
       monthlyPayments: installment.monthlyPayments.map(asSent),
     };
 

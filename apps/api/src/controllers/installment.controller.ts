@@ -117,8 +117,9 @@ export const updateInstallment = async (
 
   const installment = req.installment!;
 
-  // The version (__v) the client last saw; optional until 005/T9.
-  if (version !== undefined && version !== installment.__v) {
+  // The version (__v) the client last saw. Missing counts as stale: the
+  // client must reload before it can save.
+  if (version !== installment.__v) {
     res
       .status(409)
       .json({ message: ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED });
