@@ -1,6 +1,6 @@
 # 005 — Payment state integrity
 
-**Status:** draft · **Goal:** G2 · **Affects:** api (payment routes, create/update), libs (schemas), web (complete/cancel, edit form) · **Stories:** changes [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid), [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment)
+**Status:** in progress · **Goal:** G2 · **Affects:** api (payment routes, create/update), libs (schemas), web (complete/cancel, edit form) · **Stories:** changes [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid), [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -46,7 +46,7 @@
 - **Rollback:** each step is its own pull request. If one breaks production, redeploy the previous Render deploy or promote the previous Vercel deployment, and revert the merge. Steps (1) and (2) can be rolled back alone, because `toggle` still exists until step (3).
 
 ## Tasks
-- [ ] T1 Library: schema and types for the payments route body (`paid`, `payments`), and the new codes with translations.
+- [x] T1 Library: schema and types for the payments route body (`paid`, `payments`), and the new codes with translations.
 - [ ] T2 API: `PATCH /api/installments/payments` (set state, server paid date, all or nothing, `404 PAYMENT_NOT_FOUND`), with tests written first and Swagger docs. `toggle` stays.
 - [ ] T3 Web: **COMPLETE** and **CANCEL** call the new route; a missing payment shows an error. Manual check.
 - [ ] T4 API: remove `toggle`, its tests and the `null`-item known issue.

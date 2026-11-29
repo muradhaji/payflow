@@ -440,6 +440,20 @@ export const en = {
     [ERROR_MESSAGES.TOO_MANY_REQUESTS]:
       'Too many attempts. Please try again in a few minutes.',
 
+    [ERROR_MESSAGES.INSTALLMENT.UPDATE_PAYMENTS_ARRAY]:
+      'Select at least one payment.',
+    [ERROR_MESSAGES.INSTALLMENT.PAID_REQUIRED]: 'Paid status is required.',
+    [ERROR_MESSAGES.INSTALLMENT.PAID_BOOLEAN]:
+      'Paid status must be true or false.',
+    [ERROR_MESSAGES.INSTALLMENT.PAYMENT_ITEM_INVALID]:
+      'A selected payment is invalid.',
+    [ERROR_MESSAGES.INSTALLMENT.PAYMENT_NOT_FOUND]:
+      'Some selected payments no longer exist. Reload the page and try again.',
+    [ERROR_MESSAGES.INSTALLMENT.PAID_PAYMENT_LOCKED]:
+      'Paid payments cannot be changed.',
+    [ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED]:
+      'This payment was changed elsewhere. Reload the page and try again.',
+
     [ERROR_MESSAGES.UNKNOWN]:
       'An unknown error occurred. Please try again later.',
   },
