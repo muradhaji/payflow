@@ -49,22 +49,26 @@ export const addInstallment = createAsyncThunk<
 
 export const updateInstallment = createAsyncThunk<
   Installment,
-  { id: string; newData: InstallmentFormValues },
+  // version: the __v of the installment the form was loaded from.
+  { id: string; newData: InstallmentFormValues; version: number },
   { rejectValue: string }
->(THUNKS.INSTALLMENTS.UPDATE, async ({ id, newData }, { rejectWithValue }) => {
-  try {
-    const res = await api.put(
-      `${API_ENDPOINTS.INSTALLMENTS.ROOT}/${id}`,
-      newData
-    );
-    return res.data;
-  } catch (err: unknown) {
-    const axiosErr = err as AxiosError<{ message: string }>;
-    return rejectWithValue(
-      axiosErr.response?.data?.message || ERROR_MESSAGES.UNKNOWN
-    );
+>(
+  THUNKS.INSTALLMENTS.UPDATE,
+  async ({ id, newData, version }, { rejectWithValue }) => {
+    try {
+      const res = await api.put(`${API_ENDPOINTS.INSTALLMENTS.ROOT}/${id}`, {
+        ...newData,
+        version,
+      });
+      return res.data;
+    } catch (err: unknown) {
+      const axiosErr = err as AxiosError<{ message: string }>;
+      return rejectWithValue(
+        axiosErr.response?.data?.message || ERROR_MESSAGES.UNKNOWN
+      );
+    }
   }
-});
+);
 
 export const getInstallmentById = createAsyncThunk<
   Installment,

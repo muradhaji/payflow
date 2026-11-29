@@ -57,6 +57,7 @@ import {
   installmentSchema,
   VALIDATION,
 } from '@payflow/schemas';
+import { apiErrorMessage } from '../../../utils/apiError';
 
 // Edit only: payments already paid stay, so the month count cannot go below
 // their number. The API does not check this (payment state is spec 005).
@@ -199,12 +200,14 @@ const EditInstallment = () => {
   const onFormSubmit = async (
     newData: InstallmentFormValues
   ): Promise<void> => {
-    if (!id) {
+    if (!id || !selectedInstallment) {
       return;
     }
 
     try {
-      const resultAction = await dispatch(updateInstallment({ id, newData }));
+      const resultAction = await dispatch(
+        updateInstallment({ id, newData, version: selectedInstallment.__v })
+      );
 
       if (updateInstallment.fulfilled.match(resultAction)) {
         showNotification({
@@ -215,7 +218,11 @@ const EditInstallment = () => {
         navigate(`/payments/details/${id}`);
       } else {
         showNotification({
-          message: t('notifications.api.installment.edit.error'),
+          message: apiErrorMessage(
+            t,
+            resultAction.payload,
+            t('notifications.api.installment.edit.error')
+          ),
           color: 'red',
           icon: <IconX />,
         });

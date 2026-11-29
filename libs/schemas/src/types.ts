@@ -58,4 +58,7 @@ export interface Installment {
   monthlyPayments: MonthlyPayment[];
   createdAt: string;
   updatedAt: string;
+  // Version: increased by every save. Sent back as `version` on update, so
+  // the API can answer 409 INSTALLMENT_CHANGED if it changed meanwhile.
+  __v: number;
 }
