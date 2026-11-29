@@ -138,7 +138,7 @@ Contract tests in `apps/api/test/` check the status code, error code and respons
 
 Still open (details in the [assessment findings](archive/assessment-2026-11.md#4-findings); the [roadmap](roadmap.md) says which spec addresses each):
 
-- [H2](archive/assessment-2026-11.md#4-findings): update still stores `paid` and `paidDate` as the client sends them, and nothing stops two edits from overwriting each other. [005](specs/005-payment-state.md) T6–T9 fix this. (Create ignores them since [005/T5](specs/005-payment-state.md#tasks).) ([H3](archive/assessment-2026-11.md#4-findings), the toggle that flipped payments, and its `null`-item `500` are fixed: [005/T2–T4](specs/005-payment-state.md#tasks).)
+- [H2](archive/assessment-2026-11.md#4-findings): nothing stops two edits from overwriting each other. [005](specs/005-payment-state.md) T7–T9 fix this. (Create and update no longer take `paid` or `paidDate` from the client: [005/T5–T6](specs/005-payment-state.md#tasks).) ([H3](archive/assessment-2026-11.md#4-findings), the toggle that flipped payments, and its `null`-item `500` are fixed: [005/T2–T4](specs/005-payment-state.md#tasks).)
 - [M1/M2](archive/assessment-2026-11.md#4-findings): dates and money representation.
 - The API and `libs/schemas` have no lint setup (no ESLint config or `lint` script), so `nx affected -t lint` checks only the web app.
 - `npm audit`: 4 moderate findings in `i18next` and `swagger-jsdoc` (and their dependencies); fixes need major upgrades.
