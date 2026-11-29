@@ -63,6 +63,29 @@ describe('POST /api/installments', () => {
     expect(res.body).toEqual(installmentShape(owner));
   });
 
+  // Spec 005: the server owns the paid state, so a new installment always
+  // starts with every payment unpaid, whatever the request says.
+  it('ignores paid, paidDate and _id sent with the payments: every payment starts unpaid', async () => {
+    const body = installmentPayload();
+    const sentIds = body.monthlyPayments.map(() =>
+      new Types.ObjectId().toString()
+    );
+    const res = await create(owner, {
+      ...body,
+      monthlyPayments: body.monthlyPayments.map((payment, i) => ({
+        ...payment,
+        _id: sentIds[i],
+        paid: true,
+        paidDate: '2020-01-01',
+      })),
+    });
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual(installmentShape(owner));
+    for (const payment of res.body.monthlyPayments) {
+      expect(sentIds).not.toContain(payment._id);
+    }
+  });
+
   const valid = installmentPayload();
   const payments = valid.monthlyPayments;
   const withPayment = (index: number, change: object) => ({
