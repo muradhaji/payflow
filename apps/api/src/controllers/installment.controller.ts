@@ -5,7 +5,11 @@ import {
   Installment,
   IPaymentUpdate,
 } from '../models/installment.model';
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '@payflow/schemas';
+import {
+  ERROR_MESSAGES,
+  SUCCESS_MESSAGES,
+  type SetPaymentsPaidInput,
+} from '@payflow/schemas';
 
 export const createInstallment = async (
   req: Request,
@@ -137,6 +141,53 @@ export const togglePaymentStatus = async (
     console.error('Toggle payments error:', error);
     res.status(500).json({ message: ERROR_MESSAGES.UNKNOWN });
   }
+};
+
+// Sets the paid state of the named payments (spec 005). Safe to repeat: a
+// payment that is already paid keeps its paid date. All or nothing: every
+// payment is checked before anything is saved.
+export const setPaymentsPaid = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const { paid, payments } = req.body as SetPaymentsPaidInput;
+
+  const installmentIds = [...new Set(payments.map((p) => p.installmentId))];
+  const installments = await Installment.find({
+    _id: { $in: installmentIds },
+    user: req.user!._id,
+  });
+  const byId = new Map(installments.map((i) => [i._id.toString(), i]));
+
+  const found = payments.every(({ installmentId, paymentId }) =>
+    byId
+      .get(installmentId)
+      ?.monthlyPayments.some((p) => p._id?.toString() === paymentId)
+  );
+
+  if (!found) {
+    res
+      .status(404)
+      .json({ message: ERROR_MESSAGES.INSTALLMENT.PAYMENT_NOT_FOUND });
+    return;
+  }
+
+  const now = new Date();
+
+  for (const { installmentId, paymentId } of payments) {
+    const payment = byId
+      .get(installmentId)!
+      .monthlyPayments.find((p) => p._id?.toString() === paymentId)!;
+
+    if (paid && !payment.paid) payment.paidDate = now;
+    if (!paid) payment.paidDate = null;
+    payment.paid = paid;
+  }
+
+  const changed = installmentIds.map((id) => byId.get(id)!);
+  await Promise.all(changed.map((installment) => installment.save()));
+
+  res.status(200).json(changed);
 };
 
 export const deleteInstallment = async (
