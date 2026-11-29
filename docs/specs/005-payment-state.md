@@ -48,7 +48,7 @@
 ## Tasks
 - [x] T1 Library: schema and types for the payments route body (`paid`, `payments`), and the new codes with translations.
 - [x] T2 API: `PATCH /api/installments/payments` (set state, server paid date, all or nothing, `404 PAYMENT_NOT_FOUND`), with tests written first and Swagger docs. `toggle` stays.
-- [ ] T3 Web: **COMPLETE** and **CANCEL** call the new route; a missing payment shows an error. Manual check.
+- [x] T3 Web: **COMPLETE** and **CANCEL** call the new route; a missing payment shows an error. Manual check.
 - [ ] T4 API: remove `toggle`, its tests and the `null`-item known issue.
 - [ ] T5 API: create ignores `paid` and `paidDate`; every payment starts unpaid. Tests first.
 - [ ] T6 API: update keeps paid payments as stored (`400 PAID_PAYMENT_LOCKED`). Tests first.

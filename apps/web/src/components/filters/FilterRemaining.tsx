@@ -36,6 +36,7 @@ import {
   updateInstallments,
 } from '../../features/installments/installmentsSlice';
 import { useThemeColors } from '../../hooks/useThemeColors';
+import { apiErrorMessage } from '../../utils/apiError';
 
 const FilterRemaining = () => {
   const dispatch = useAppDispatch();
@@ -78,7 +79,11 @@ const FilterRemaining = () => {
         dispatch(updateInstallments(response.payload));
       } else {
         showNotification({
-          message: t('notifications.api.completePayments.error'),
+          message: apiErrorMessage(
+            t,
+            response.payload,
+            t('notifications.api.completePayments.error')
+          ),
           color: 'red',
           icon: <IconX />,
         });
