@@ -442,6 +442,20 @@ export const az = {
     [ERROR_MESSAGES.TOO_MANY_REQUESTS]:
       'Çox sayda cəhd edildi. Bir neçə dəqiqədən sonra yenidən cəhd edin.',
 
+    [ERROR_MESSAGES.INSTALLMENT.UPDATE_PAYMENTS_ARRAY]:
+      'Ən azı bir ödəniş seçin.',
+    [ERROR_MESSAGES.INSTALLMENT.PAID_REQUIRED]: 'Ödəniş statusu mütləqdir.',
+    [ERROR_MESSAGES.INSTALLMENT.PAID_BOOLEAN]:
+      'Ödəniş statusu doğru və ya yanlış olmalıdır.',
+    [ERROR_MESSAGES.INSTALLMENT.PAYMENT_ITEM_INVALID]:
+      'Seçilmiş ödənişlərdən biri yanlışdır.',
+    [ERROR_MESSAGES.INSTALLMENT.PAYMENT_NOT_FOUND]:
+      'Seçilmiş ödənişlərdən bəziləri artıq mövcud deyil. Səhifəni yeniləyib yenidən cəhd edin.',
+    [ERROR_MESSAGES.INSTALLMENT.PAID_PAYMENT_LOCKED]:
+      'Ödənilmiş ödənişlər dəyişdirilə bilməz.',
+    [ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED]:
+      'Bu ödəniş başqa yerdə dəyişdirilib. Səhifəni yeniləyib yenidən cəhd edin.',
+
     [ERROR_MESSAGES.UNKNOWN]:
       'Naməlum bir xəta baş verdi. Daha sonra yenidən cəhd edin.',
   },

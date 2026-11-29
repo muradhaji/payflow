@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import type { deleteAccountSchema, loginSchema, signupSchema } from './auth.js';
 import type { installmentSchema, monthlyPaymentSchema } from './installment.js';
+import type { setPaymentsPaidSchema } from './payments.js';
 import type { ERROR_MESSAGES, SUCCESS_MESSAGES } from './messages.js';
 
 // Request bodies, inferred from the schemas, so they never drift apart.
@@ -11,6 +12,7 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type MonthlyPaymentInput = z.infer<typeof monthlyPaymentSchema>;
 export type InstallmentInput = z.infer<typeof installmentSchema>;
+export type SetPaymentsPaidInput = z.infer<typeof setPaymentsPaidSchema>;
 
 // Codes, as unions of their exact text (e.g. 'TITLE_REQUIRED').
 
