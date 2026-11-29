@@ -33,6 +33,7 @@ import { useSelectedPayments } from '../../../hooks/useSelectedPayments';
 import utilStyles from '../../../styles/utils.module.css';
 import { useTranslation } from 'react-i18next';
 import type { MonthlyPayment, Installment } from '@payflow/schemas';
+import { apiErrorMessage } from '../../../utils/apiError';
 
 interface PaymentsCardProps {
   title: string;
@@ -100,7 +101,11 @@ const PaymentsCard = ({
         dispatch(setSelectedInstallment(response.payload[0]));
       } else {
         showNotification({
-          message: notificationMessages.error,
+          message: apiErrorMessage(
+            t,
+            response.payload,
+            notificationMessages.error
+          ),
           color: 'red',
           icon: <IconX />,
         });

@@ -34,6 +34,7 @@ import {
   cancelPayments,
   updateInstallments,
 } from '../../features/installments/installmentsSlice';
+import { apiErrorMessage } from '../../utils/apiError';
 
 const FilterPaid = () => {
   const dispatch = useAppDispatch();
@@ -75,7 +76,11 @@ const FilterPaid = () => {
         dispatch(updateInstallments(response.payload));
       } else {
         showNotification({
-          message: t('notifications.api.cancelPayments.error'),
+          message: apiErrorMessage(
+            t,
+            response.payload,
+            t('notifications.api.cancelPayments.error')
+          ),
           color: 'red',
           icon: <IconX />,
         });

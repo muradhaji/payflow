@@ -43,6 +43,7 @@ import { useInstallmenstsDateRange } from '../../hooks/useInstallmentsDateRange'
 import { useSelectedPayments } from '../../hooks/useSelectedPayments';
 import { useFilteredInstallments } from '../../hooks/useFilteredInstallments';
 import { useThemeColors } from '../../hooks/useThemeColors';
+import { apiErrorMessage } from '../../utils/apiError';
 
 const FilterCurrent = () => {
   const dispatch = useAppDispatch();
@@ -97,7 +98,11 @@ const FilterCurrent = () => {
         dispatch(updateInstallments(response.payload));
       } else {
         showNotification({
-          message: t('notifications.api.completePayments.error'),
+          message: apiErrorMessage(
+            t,
+            response.payload,
+            t('notifications.api.completePayments.error')
+          ),
           color: 'red',
           icon: <IconX />,
         });

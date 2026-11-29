@@ -38,6 +38,7 @@ import {
 import { useSelectedPayments } from '../../hooks/useSelectedPayments';
 import { useFilteredInstallments } from '../../hooks/useFilteredInstallments';
 import { useThemeColors } from '../../hooks/useThemeColors';
+import { apiErrorMessage } from '../../utils/apiError';
 
 const FilterOverdue = () => {
   const dispatch = useAppDispatch();
@@ -81,7 +82,11 @@ const FilterOverdue = () => {
         dispatch(updateInstallments(response.payload));
       } else {
         showNotification({
-          message: t('notifications.api.completePayments.error'),
+          message: apiErrorMessage(
+            t,
+            response.payload,
+            t('notifications.api.completePayments.error')
+          ),
           color: 'red',
           icon: <IconX />,
         });

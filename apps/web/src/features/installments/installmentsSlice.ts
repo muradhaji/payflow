@@ -8,7 +8,11 @@ import type {
 
 import api from '../../api';
 import { API_ENDPOINTS, THUNKS } from '../../constants/common';
-import { ERROR_MESSAGES, type Installment } from '@payflow/schemas';
+import {
+  ERROR_MESSAGES,
+  type Installment,
+  type SetPaymentsPaidInput,
+} from '@payflow/schemas';
 import { installmentInitialState } from '../../constants/installment';
 
 export const fetchInstallments = createAsyncThunk<
@@ -95,6 +99,18 @@ export const deleteInstallment = createAsyncThunk<
   }
 });
 
+// Body of PATCH /api/installments/payments: the wanted state, and only the ids.
+const toSetPaymentsPaidBody = (
+  payments: IPaymentUpdate[],
+  paid: boolean
+): SetPaymentsPaidInput => ({
+  paid,
+  payments: payments.map(({ installmentId, paymentId }) => ({
+    installmentId,
+    paymentId,
+  })),
+});
+
 export const completePayments = createAsyncThunk<
   Installment[],
   IPaymentUpdate[],
@@ -103,7 +119,10 @@ export const completePayments = createAsyncThunk<
   THUNKS.INSTALLMENTS.COMPLETE_PAYMENTS,
   async (payments, { rejectWithValue }) => {
     try {
-      const res = await api.post(API_ENDPOINTS.INSTALLMENTS.TOGGLE, payments);
+      const res = await api.patch(
+        API_ENDPOINTS.INSTALLMENTS.PAYMENTS,
+        toSetPaymentsPaidBody(payments, true)
+      );
       return res.data;
     } catch (err: unknown) {
       const axiosErr = err as AxiosError<{ message: string }>;
@@ -122,7 +141,10 @@ export const cancelPayments = createAsyncThunk<
   THUNKS.INSTALLMENTS.CANCEL_PAYMENTS,
   async (payments, { rejectWithValue }) => {
     try {
-      const res = await api.post(API_ENDPOINTS.INSTALLMENTS.TOGGLE, payments);
+      const res = await api.patch(
+        API_ENDPOINTS.INSTALLMENTS.PAYMENTS,
+        toSetPaymentsPaidBody(payments, false)
+      );
       return res.data;
     } catch (err: unknown) {
       const axiosErr = err as AxiosError<{ message: string }>;

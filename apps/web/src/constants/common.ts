@@ -27,6 +27,6 @@ export const API_ENDPOINTS = {
   },
   INSTALLMENTS: {
     ROOT: '/api/installments',
-    TOGGLE: '/api/installments/toggle',
+    PAYMENTS: '/api/installments/payments',
   },
 };
