@@ -94,7 +94,7 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 | POST | `/api/auth/signup`, `/api/auth/login` | – |
 | DELETE | `/api/auth/me` | Bearer JWT |
 | GET, POST | `/api/installments` | Bearer JWT |
-| POST | `/api/installments/toggle` | Bearer JWT |
+| PATCH | `/api/installments/payments` (set paid state) | Bearer JWT |
 | GET, PUT, DELETE | `/api/installments/:id` | Bearer JWT |
 
 **API docs:** Swagger UI at [`/api-docs`](https://payflow-api-gpwu.onrender.com/api-docs), built at startup from JSDoc comments in `src/routes/*.ts`.
@@ -138,7 +138,7 @@ Contract tests in `apps/api/test/` check the status code, error code and respons
 
 Still open (details in the [assessment findings](archive/assessment-2026-11.md#4-findings); the [roadmap](roadmap.md) says which spec addresses each):
 
-- [H2/H3](archive/assessment-2026-11.md#4-findings): payment state is client-controlled, and toggling it is not idempotent. Also, a `null` item in the toggle request answers `500 UNKNOWN` instead of `400` (found in [003/T7](specs/003-api-contract-tests.md#tasks)). [005](specs/005-payment-state.md) reworks this route.
+- [H2](archive/assessment-2026-11.md#4-findings): create and update still store `paid` and `paidDate` as the client sends them, and nothing stops two edits from overwriting each other. [005](specs/005-payment-state.md) T5–T9 fix this. ([H3](archive/assessment-2026-11.md#4-findings), the toggle that flipped payments, and its `null`-item `500` are fixed: [005/T2–T4](specs/005-payment-state.md#tasks).)
 - [M1/M2](archive/assessment-2026-11.md#4-findings): dates and money representation.
 - The API and `libs/schemas` have no lint setup (no ESLint config or `lint` script), so `nx affected -t lint` checks only the web app.
 - `npm audit`: 4 moderate findings in `i18next` and `swagger-jsdoc` (and their dependencies); fixes need major upgrades.

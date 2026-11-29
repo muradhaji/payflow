@@ -225,6 +225,18 @@ describe('PATCH /api/installments/payments', () => {
     }
   );
 
+  it('has replaced POST /api/installments/toggle, which answers 404', async () => {
+    const installment = await createInstallment(owner);
+
+    const res = await api()
+      .post('/api/installments/toggle')
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send([ref(installment, installment.monthlyPayments[0]._id)]);
+
+    expect(res.status).toBe(404);
+    expect(await getInstallment(owner, installment._id)).toEqual(installment);
+  });
+
   it('answers 401 TOKEN_NOT_PROVIDED without a token', async () => {
     const res = await api()
       .patch('/api/installments/payments')

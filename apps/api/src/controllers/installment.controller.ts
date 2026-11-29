@@ -1,10 +1,6 @@
 import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
-import {
-  IInstallment,
-  Installment,
-  IPaymentUpdate,
-} from '../models/installment.model';
+import { IInstallment, Installment } from '../models/installment.model';
 import {
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
@@ -82,63 +78,6 @@ export const updateInstallment = async (
     res.status(200).json(installment);
   } catch (error) {
     console.error('Update installment error:', error);
-    res.status(500).json({ message: ERROR_MESSAGES.UNKNOWN });
-  }
-};
-
-export const togglePaymentStatus = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-  try {
-    const payments = req.body as IPaymentUpdate[];
-
-    if (!Array.isArray(payments) || payments.length === 0) {
-      res
-        .status(400)
-        .json({ message: ERROR_MESSAGES.INSTALLMENT.UPDATE_PAYMENTS_ARRAY });
-      return;
-    }
-
-    const responseInstallments: IInstallment[] = [];
-
-    const paymentsByInstallment = payments.reduce(
-      (acc, payment) => {
-        if (!acc[payment.installmentId]) {
-          acc[payment.installmentId] = [];
-        }
-        acc[payment.installmentId].push(payment.paymentId);
-        return acc;
-      },
-      {} as Record<string, string[]>
-    );
-
-    for (const [installmentId, paymentIds] of Object.entries(
-      paymentsByInstallment
-    )) {
-      if (!isValidObjectId(installmentId)) continue;
-
-      const installment = await Installment.findOne({
-        _id: installmentId,
-        user: req.user?._id,
-      });
-
-      if (!installment) continue;
-
-      for (const monthlyPayment of installment.monthlyPayments) {
-        if (paymentIds.includes(monthlyPayment._id?.toString() ?? '')) {
-          monthlyPayment.paid = !monthlyPayment.paid;
-          monthlyPayment.paidDate = monthlyPayment.paid ? new Date() : null;
-        }
-      }
-
-      await installment.save();
-      responseInstallments.push(installment);
-    }
-
-    res.status(200).json(responseInstallments);
-  } catch (error) {
-    console.error('Toggle payments error:', error);
     res.status(500).json({ message: ERROR_MESSAGES.UNKNOWN });
   }
 };

@@ -5,7 +5,6 @@ import {
   deleteInstallment,
   getInstallmentById,
   getInstallments,
-  togglePaymentStatus,
   updateInstallment,
   setPaymentsPaid,
 } from '../controllers/installment.controller';
@@ -74,40 +73,6 @@ const router = express.Router();
  *         description: Validation error
  */
 router.post('/', protect, validate(installmentSchema), createInstallment);
-
-/**
- * @swagger
- * /installments/toggle:
- *   post:
- *     summary: Toggle payment status of monthly payments
- *     tags: [Installments]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: array
- *             items:
- *               type: object
- *               required:
- *                 - installmentId
- *                 - paymentId
- *               properties:
- *                 installmentId:
- *                   type: string
- *                 paymentId:
- *                   type: string
- *     responses:
- *       200:
- *         description: Payments toggled successfully
- *       400:
- *         description: Invalid request
- *       404:
- *         description: Installment not found
- */
-router.post('/toggle', protect, togglePaymentStatus);
 
 /**
  * @swagger

@@ -11,7 +11,7 @@ const protectedRoutes = [
   ['DELETE', '/api/auth/me'],
   ['GET', '/api/installments'],
   ['POST', '/api/installments'],
-  ['POST', '/api/installments/toggle'],
+  ['PATCH', '/api/installments/payments'],
   ['GET', `/api/installments/${someId}`],
   ['PUT', `/api/installments/${someId}`],
   ['DELETE', `/api/installments/${someId}`],
@@ -22,6 +22,7 @@ function send(method: string, path: string, authorization?: string) {
     GET: () => api().get(path),
     POST: () => api().post(path),
     PUT: () => api().put(path),
+    PATCH: () => api().patch(path),
     DELETE: () => api().delete(path),
   }[method]!();
   return authorization ? req.set('Authorization', authorization) : req;
