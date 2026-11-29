@@ -4,6 +4,7 @@ import { IInstallment, Installment } from '../models/installment.model';
 import {
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
+  type MonthlyPaymentInput,
   type SetPaymentsPaidInput,
 } from '@payflow/schemas';
 
@@ -14,13 +15,17 @@ export const createInstallment = async (
   try {
     const { title, amount, monthCount, startDate, monthlyPayments } = req.body;
 
+    // The server owns the paid state (spec 005): every payment starts
+    // unpaid with a new id, whatever the request sends besides date and amount.
     const installment = await Installment.create({
       user: req.user!._id,
       title,
       amount,
       monthCount,
       startDate,
-      monthlyPayments,
+      monthlyPayments: (monthlyPayments as MonthlyPaymentInput[]).map(
+        ({ date, amount }) => ({ date, amount })
+      ),
     });
 
     res.status(201).json(installment);

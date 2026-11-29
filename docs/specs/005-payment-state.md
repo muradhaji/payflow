@@ -50,7 +50,7 @@
 - [x] T2 API: `PATCH /api/installments/payments` (set state, server paid date, all or nothing, `404 PAYMENT_NOT_FOUND`), with tests written first and Swagger docs. `toggle` stays.
 - [x] T3 Web: **COMPLETE** and **CANCEL** call the new route; a missing payment shows an error. Manual check.
 - [x] T4 API: remove `toggle`, its tests and the `null`-item known issue.
-- [ ] T5 API: create ignores `paid` and `paidDate`; every payment starts unpaid. Tests first.
+- [x] T5 API: create ignores `paid` and `paidDate`; every payment starts unpaid. Tests first.
 - [ ] T6 API: update keeps paid payments as stored (`400 PAID_PAYMENT_LOCKED`). Tests first.
 - [ ] T7 API: `optimisticConcurrency`, optional `version` on update, `409 INSTALLMENT_CHANGED` (also for a lost race). Tests first.
 - [ ] T8 Web: the edit form sends `version` and shows a message on `409` and `400 PAID_PAYMENT_LOCKED`. Manual check.
