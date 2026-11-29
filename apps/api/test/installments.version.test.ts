@@ -59,7 +59,9 @@ describe('installment version', () => {
   it('increases the version on every update and payment change', async () => {
     const installment = await create();
 
-    const updated = (await update(installment._id, edited)).body;
+    const updated = (
+      await update(installment._id, { ...edited, version: installment.__v })
+    ).body;
     const paid = (await payFirst(updated)).body[0];
 
     expect(updated.__v).toBeGreaterThan(installment.__v);
@@ -101,11 +103,14 @@ describe('installment version', () => {
     expect(res.body).toEqual({ message: 'INSTALLMENT_CHANGED' });
   });
 
-  // Optional until the web app sends it (005/T9 makes it required).
-  it('still accepts an update without a version', async () => {
+  // Required since 005/T9: a client that does not send the version (e.g. a
+  // browser tab with an older app) is told to reload, like a stale one.
+  it('answers 409 INSTALLMENT_CHANGED for an update without a version, and changes nothing', async () => {
     const installment = await create();
     const res = await update(installment._id, edited);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ message: 'INSTALLMENT_CHANGED' });
+    expect(await get(installment._id)).toEqual(installment);
   });
 
   it('rejects the second of two saves made from the same loaded installment', async () => {
