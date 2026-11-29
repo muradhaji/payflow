@@ -308,6 +308,155 @@ describe('PUT /api/installments/:id', () => {
   });
 });
 
+// Spec 005: the server owns the paid state. On update, paid payments must
+// come back unchanged (same _id, date and amount), none may be left out, and
+// no payment can become paid; their paid state and paid date stay as stored.
+describe('PUT /api/installments/:id with paid payments', () => {
+  type Payment = {
+    _id: string;
+    date: string;
+    amount: number;
+    paid: boolean;
+    paidDate: string | null;
+  };
+
+  // An installment of 3 x 100 whose first payment is paid.
+  async function withFirstPaid() {
+    const created = (await create(owner)).body;
+    const paidRes = await api()
+      .patch('/api/installments/payments')
+      .set('Authorization', auth(owner))
+      .send({
+        paid: true,
+        payments: [
+          {
+            installmentId: created._id,
+            paymentId: created.monthlyPayments[0]._id,
+          },
+        ],
+      });
+    return paidRes.body[0];
+  }
+
+  // What the edit form sends: the paid payment as loaded (date as
+  // YYYY-MM-DD), then the rebuilt unpaid payments.
+  const asSent = (payment: Payment) => ({
+    ...payment,
+    date: payment.date.slice(0, 10),
+  });
+  const editBody = (installment: { monthlyPayments: Payment[] }) => ({
+    title: 'Phone edited',
+    amount: 400,
+    monthCount: 3,
+    startDate: '2026-01-15',
+    monthlyPayments: [
+      asSent(installment.monthlyPayments[0]),
+      { date: '2026-02-15', amount: 150, paid: false },
+      { date: '2026-03-15', amount: 150, paid: false },
+    ],
+  });
+
+  it('keeps the paid payment as stored and replaces the unpaid ones', async () => {
+    const installment = await withFirstPaid();
+    const paid = installment.monthlyPayments[0];
+
+    const res = await update(owner, installment._id, editBody(installment));
+
+    expect(res.status).toBe(200);
+    expect(res.body.title).toBe('Phone edited');
+    expect(res.body.monthlyPayments[0]).toEqual(paid);
+    expect(
+      res.body.monthlyPayments
+        .slice(1)
+        .map((p: Payment) => [p.amount, p.paid, p.paidDate])
+    ).toEqual([
+      [150, false, null],
+      [150, false, null],
+    ]);
+  });
+
+  it('ignores a paid date sent for a paid payment', async () => {
+    const installment = await withFirstPaid();
+    const body = editBody(installment);
+    body.monthlyPayments[0] = {
+      ...body.monthlyPayments[0],
+      paidDate: '2020-01-01T00:00:00.000Z',
+    };
+
+    const res = await update(owner, installment._id, body);
+
+    expect(res.status).toBe(200);
+    expect(res.body.monthlyPayments[0]).toEqual(installment.monthlyPayments[0]);
+  });
+
+  it('keeps the id of an unpaid payment that is sent back', async () => {
+    const installment = (await create(owner)).body;
+    const body = {
+      ...installmentPayload(),
+      monthlyPayments: installment.monthlyPayments.map(asSent),
+    };
+
+    const res = await update(owner, installment._id, body);
+
+    expect(res.status).toBe(200);
+    expect(res.body.monthlyPayments.map((p: Payment) => p._id)).toEqual(
+      installment.monthlyPayments.map((p: Payment) => p._id)
+    );
+  });
+
+  it.each([
+    [
+      'a paid payment with another amount',
+      (body: ReturnType<typeof editBody>) => {
+        body.amount = 350;
+        body.monthlyPayments[0] = { ...body.monthlyPayments[0], amount: 50 };
+      },
+    ],
+    [
+      'a paid payment with another date',
+      (body: ReturnType<typeof editBody>) => {
+        body.monthlyPayments[0] = {
+          ...body.monthlyPayments[0],
+          date: '2026-01-20',
+        };
+      },
+    ],
+    [
+      'a paid payment marked unpaid',
+      (body: ReturnType<typeof editBody>) => {
+        body.monthlyPayments[0] = { ...body.monthlyPayments[0], paid: false };
+      },
+    ],
+    [
+      'a paid payment left out',
+      (body: ReturnType<typeof editBody>) => {
+        body.monthCount = 2;
+        body.amount = 300;
+        body.monthlyPayments = body.monthlyPayments.slice(1);
+      },
+    ],
+    [
+      'a new payment marked paid',
+      (body: ReturnType<typeof editBody>) => {
+        body.monthlyPayments[1] = { ...body.monthlyPayments[1], paid: true };
+      },
+    ],
+  ])(
+    'answers 400 PAID_PAYMENT_LOCKED for %s, and changes nothing',
+    async (_case, change) => {
+      const installment = await withFirstPaid();
+      const body = editBody(installment);
+      change(body);
+
+      const res = await update(owner, installment._id, body);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: 'PAID_PAYMENT_LOCKED' });
+      expect((await get(owner, installment._id)).body).toEqual(installment);
+    }
+  );
+});
+
 describe('DELETE /api/installments/:id', () => {
   it('answers 200 INSTALLMENT_DELETED, and the installment is gone', async () => {
     const created = await create(owner);

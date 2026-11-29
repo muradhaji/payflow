@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
-import { isValidObjectId } from 'mongoose';
-import { IInstallment, Installment } from '../models/installment.model';
+import { IMonthlyPayment, Installment } from '../models/installment.model';
 import {
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
@@ -63,28 +62,78 @@ export const getInstallmentById = async (
   }
 };
 
+type SentPayment = MonthlyPaymentInput & { _id?: unknown; paid?: unknown };
+
+const sameDay = (stored: Date, sent: string) =>
+  stored.toISOString().slice(0, 10) === sent.slice(0, 10);
+
+// The new schedule of an update, or null if it would change a paid payment
+// (spec 005). Paid payments must come back by _id with the same date and
+// amount, none may be left out, and no payment can become paid. The server
+// keeps their paid state and paid date as stored; unpaid payments are taken
+// as sent (keeping their _id if it is one of the stored unpaid payments).
+function nextSchedule(
+  stored: IMonthlyPayment[],
+  sent: SentPayment[]
+): IMonthlyPayment[] | null {
+  const byId = new Map(stored.map((p) => [p._id!.toString(), p]));
+  const next: IMonthlyPayment[] = [];
+
+  for (const payment of sent) {
+    const match =
+      typeof payment._id === 'string' ? byId.get(payment._id) : undefined;
+
+    if (match?.paid) {
+      const unchanged =
+        payment.paid !== false &&
+        sameDay(match.date, payment.date) &&
+        +payment.amount.toFixed(2) === +match.amount.toFixed(2);
+      if (!unchanged) return null;
+      next.push(match);
+    } else {
+      if (payment.paid === true) return null;
+      next.push({
+        ...(match ? { _id: match._id } : {}),
+        date: new Date(payment.date),
+        amount: payment.amount,
+        paid: false,
+        paidDate: null,
+      });
+    }
+  }
+
+  const keptPaid = next.filter((p) => p.paid).length;
+  if (keptPaid !== stored.filter((p) => p.paid).length) return null;
+
+  return next;
+}
+
 export const updateInstallment = async (
   req: Request,
   res: Response
 ): Promise<void> => {
-  try {
-    const { title, amount, startDate, monthCount, monthlyPayments } = req.body;
+  const { title, amount, startDate, monthCount, monthlyPayments } = req.body;
 
-    const installment = req.installment!;
+  const installment = req.installment!;
 
-    installment.title = title;
-    installment.amount = amount;
-    installment.monthCount = monthCount;
-    installment.startDate = startDate;
-    installment.monthlyPayments = monthlyPayments;
+  const schedule = nextSchedule(installment.monthlyPayments, monthlyPayments);
 
-    await installment.save();
-
-    res.status(200).json(installment);
-  } catch (error) {
-    console.error('Update installment error:', error);
-    res.status(500).json({ message: ERROR_MESSAGES.UNKNOWN });
+  if (!schedule) {
+    res
+      .status(400)
+      .json({ message: ERROR_MESSAGES.INSTALLMENT.PAID_PAYMENT_LOCKED });
+    return;
   }
+
+  installment.title = title;
+  installment.amount = amount;
+  installment.monthCount = monthCount;
+  installment.startDate = startDate;
+  installment.monthlyPayments = schedule;
+
+  await installment.save();
+
+  res.status(200).json(installment);
 };
 
 // Sets the paid state of the named payments (spec 005). Safe to repeat: a
