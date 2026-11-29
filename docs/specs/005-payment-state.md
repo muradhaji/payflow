@@ -1,6 +1,6 @@
 # 005 — Payment state integrity
 
-**Status:** in progress · **Goal:** G2 · **Affects:** api (payment routes, create/update), libs (schemas), web (complete/cancel, edit form) · **Stories:** changes [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid), [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment)
+**Status:** done (2026-11-30) · **Goal:** G2 · **Affects:** api (payment routes, create/update), libs (schemas), web (complete/cancel, edit form) · **Stories:** changes [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid), [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -26,14 +26,14 @@
 **Not included:** the edit form's rebuild that assumes the paid payments are the earliest months ([US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) bug), choosing a paid date other than today ([US-PAY-03](../product/payments.md#us-pay-03-see-when-i-paid) rule), the card header checkbox bug ([payments](../product/payments.md#known-bugs)), dates and money ([006](../roadmap.md)), an API client for the web app ([007](../roadmap.md)).
 
 ## Done when
-1. Sending the same `PATCH /api/installments/payments` request twice leaves the same state as sending it once (test).
-2. A paid date is set by the server and never taken from a request: create, update and the payments route ignore `paid` and `paidDate` from the client (tests).
-3. An update that changes, removes or adds a paid payment answers `400 PAID_PAYMENT_LOCKED` and changes nothing (tests).
-4. An update with an old `version` answers `409 INSTALLMENT_CHANGED` and changes nothing (test).
-5. A missing payment answers `404 PAYMENT_NOT_FOUND`, a `null` item answers `400`, and nothing is changed in either case (tests).
-6. `POST /api/installments/toggle` answers `404` (route removed), and the web app no longer calls it.
-7. In the web app: **COMPLETE** and **CANCEL** work, double-clicking **COMPLETE** does not undo it, and editing an installment with paid payments still works (manual check).
-8. After deploy, the [smoke test](../smoke-test.md) passes on production.
+1. ✅ Sending the same `PATCH /api/installments/payments` request twice leaves the same state as sending it once (test).
+2. ✅ A paid date is set by the server and never taken from a request: create, update and the payments route ignore `paid` and `paidDate` from the client (tests).
+3. ✅ An update that changes, removes or adds a paid payment answers `400 PAID_PAYMENT_LOCKED` and changes nothing (tests).
+4. ✅ An update with an old `version` answers `409 INSTALLMENT_CHANGED` and changes nothing (test).
+5. ✅ A missing payment answers `404 PAYMENT_NOT_FOUND`, a `null` item answers `400`, and nothing is changed in either case (tests).
+6. ✅ `POST /api/installments/toggle` answers `404` (route removed, checked on production), and the web app no longer calls it (checked in the live bundle).
+7. ✅ In the web app: **COMPLETE** and **CANCEL** work, double-clicking **COMPLETE** does not undo it, and editing an installment with paid payments still works (manual check on the local dev server, T3 and T8).
+8. ✅ After deploy, the [smoke test](../smoke-test.md) passes on production (2026-11-30; step 1 by Claude, steps 2–10 by Murad).
 
 ## How
 - **Why `PATCH` with `paid` in the body:** the request says the wanted state, not an action, so retries are harmless ([H3](../archive/assessment-2026-11.md#4-findings) suggests exactly this). One route with a flag keeps one code path for **COMPLETE** and **CANCEL**.
@@ -55,4 +55,27 @@
 - [x] T7 API: `optimisticConcurrency`, optional `version` on update, `409 INSTALLMENT_CHANGED` (also for a lost race). Tests first.
 - [x] T8 Web: the edit form sends `version` and shows a message on `409` and `400 PAID_PAYMENT_LOCKED`. Manual check.
 - [x] T9 API: `version` becomes required on update. Tests. (A missing `version` answers `409 INSTALLMENT_CHANGED`, like a stale one, so an old browser tab is told to reload.)
-- [ ] T10 Update the feature files in `product/` (US-PAY-01, US-PAY-02, US-INST-04), [`architecture.md`](../architecture.md) and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T10 Update the feature files in `product/` (US-PAY-01, US-PAY-02, US-INST-04), [`architecture.md`](../architecture.md) and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- The rollout in small steps (new route, web switch, removal; then optional `version`, web, required) meant production never broke: every API step was live before the web step that needed it, checked on GitHub's deployment statuses and in the live web bundle.
+- Tests first again: every behavior change began with a failing test (T2, T4, T5, T6, T7, T9). Tests that already passed before a change (the edit form's round trip, unpaid ids, a current version) were kept to pin what must not break.
+- T6–T9 ran in auto mode at Murad's request: each step merged after green CI, and the web steps waited for the API deploys.
+
+**Changed on purpose**
+- **COMPLETE** and **CANCEL** set the state; repeating them changes nothing, and an already paid payment keeps its first paid date.
+- A missing payment now shows "Some selected payments no longer exist. Reload the page and try again." and changes nothing (before: skipped silently, with a success message).
+- The server ignores `paid`, `paidDate` and `_id` on create, and locks paid payments on update (`400 PAID_PAYMENT_LOCKED`).
+- An edit saved after a change made elsewhere answers "This payment was changed elsewhere. Reload the page and try again." A save without a `version` gets the same answer (T9, decided by Claude in auto mode: no new code was needed, and it tells an old tab what to do).
+
+**Surprises**
+- GitHub auto-merge is turned off for the repository, so each PR was merged by hand after its CI run.
+- Removing `toggle` left two unused imports in the controller; the API has no lint setup, so nothing caught it until T6.
+- With `optimisticConcurrency`, every save increases `__v`, so the web app has to send the `__v` of the installment its form loaded, not a counter of its own.
+- Paid dates are compared by calendar day in UTC. In a time zone west of UTC the edit form would send a paid date one day early (known issue M1) and get `PAID_PAYMENT_LOCKED`; this is for [006](../roadmap.md).
+
+**Next time**
+- Ask for GitHub auto-merge to be enabled if auto mode is used again, so merging does not need a watch on CI.
+- Next on the roadmap: [006](../roadmap.md) (dates and money), which also covers the input quirks in [Known issues](../architecture.md#known-issues).
