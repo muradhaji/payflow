@@ -7,12 +7,13 @@ import {
   getInstallments,
   togglePaymentStatus,
   updateInstallment,
+  setPaymentsPaid,
 } from '../controllers/installment.controller';
 
 import { protect } from '../middleware/auth.middleware';
 import { checkInstallmentExists } from '../middleware/installment.middleware';
 import { validate } from '../middleware/validate.middleware';
-import { installmentSchema } from '@payflow/schemas';
+import { installmentSchema, setPaymentsPaidSchema } from '@payflow/schemas';
 
 const router = express.Router();
 
@@ -107,6 +108,58 @@ router.post('/', protect, validate(installmentSchema), createInstallment);
  *         description: Installment not found
  */
 router.post('/toggle', protect, togglePaymentStatus);
+
+/**
+ * @swagger
+ * /installments/payments:
+ *   patch:
+ *     summary: Set the paid state of monthly payments
+ *     description: >-
+ *       Sets (does not flip) the paid state, so the same request twice gives
+ *       the same result. The server sets the paid date; a payment that is
+ *       already paid keeps it. If any named payment is missing, nothing changes.
+ *     tags: [Installments]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - paid
+ *               - payments
+ *             properties:
+ *               paid:
+ *                 type: boolean
+ *               payments:
+ *                 type: array
+ *                 minItems: 1
+ *                 items:
+ *                   type: object
+ *                   required:
+ *                     - installmentId
+ *                     - paymentId
+ *                   properties:
+ *                     installmentId:
+ *                       type: string
+ *                     paymentId:
+ *                       type: string
+ *     responses:
+ *       200:
+ *         description: The changed installments
+ *       400:
+ *         description: Invalid body (PAID_REQUIRED, PAID_BOOLEAN, UPDATE_PAYMENTS_ARRAY, PAYMENT_ITEM_INVALID with index)
+ *       404:
+ *         description: A named payment does not exist (PAYMENT_NOT_FOUND); nothing changed
+ */
+router.patch(
+  '/payments',
+  protect,
+  validate(setPaymentsPaidSchema),
+  setPaymentsPaid
+);
 
 /**
  * @swagger
