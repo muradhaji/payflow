@@ -17,6 +17,15 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     return;
   }
 
+  // Two saves of the same loaded installment: the second one loses
+  // (optimisticConcurrency on the installment model).
+  if (err?.name === 'VersionError') {
+    res
+      .status(409)
+      .json({ message: ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED });
+    return;
+  }
+
   const status =
     typeof err?.status === 'number' && err.status >= 400 && err.status < 500
       ? err.status

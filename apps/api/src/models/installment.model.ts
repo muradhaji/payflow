@@ -17,6 +17,8 @@ export interface IInstallment extends Document {
   monthlyPayments: IMonthlyPayment[];
   createdAt: Date;
   updatedAt: Date;
+  // Version, increased by every save (optimisticConcurrency).
+  __v: number;
 }
 
 const monthlyPaymentSchema = new Schema<IMonthlyPayment>({
@@ -35,7 +37,9 @@ const installmentSchema = new Schema<IInstallment>(
     startDate: { type: Date, required: true },
     monthlyPayments: [monthlyPaymentSchema],
   },
-  { timestamps: true }
+  // Every save checks and increases __v, so two saves of the same loaded
+  // installment cannot overwrite each other (spec 005).
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 export const Installment = mongoose.model<IInstallment>(

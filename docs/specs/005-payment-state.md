@@ -52,7 +52,7 @@
 - [x] T4 API: remove `toggle`, its tests and the `null`-item known issue.
 - [x] T5 API: create ignores `paid` and `paidDate`; every payment starts unpaid. Tests first.
 - [x] T6 API: update keeps paid payments as stored (`400 PAID_PAYMENT_LOCKED`). Tests first.
-- [ ] T7 API: `optimisticConcurrency`, optional `version` on update, `409 INSTALLMENT_CHANGED` (also for a lost race). Tests first.
+- [x] T7 API: `optimisticConcurrency`, optional `version` on update, `409 INSTALLMENT_CHANGED` (also for a lost race). Tests first.
 - [ ] T8 Web: the edit form sends `version` and shows a message on `409` and `400 PAID_PAYMENT_LOCKED`. Manual check.
 - [ ] T9 API: `version` becomes required on update. Tests.
 - [ ] T10 Update the feature files in `product/` (US-PAY-01, US-PAY-02, US-INST-04), [`architecture.md`](../architecture.md) and `roadmap.md`; run the smoke test; set status to `done`.

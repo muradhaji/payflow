@@ -112,9 +112,18 @@ export const updateInstallment = async (
   req: Request,
   res: Response
 ): Promise<void> => {
-  const { title, amount, startDate, monthCount, monthlyPayments } = req.body;
+  const { title, amount, startDate, monthCount, monthlyPayments, version } =
+    req.body;
 
   const installment = req.installment!;
+
+  // The version (__v) the client last saw; optional until 005/T9.
+  if (version !== undefined && version !== installment.__v) {
+    res
+      .status(409)
+      .json({ message: ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED });
+    return;
+  }
 
   const schedule = nextSchedule(installment.monthlyPayments, monthlyPayments);
 
