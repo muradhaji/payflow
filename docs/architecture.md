@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-11-30 (end of [spec 005](specs/005-payment-state.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-12-02 (end of [spec 006](specs/006-dates-and-money.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -84,8 +84,8 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 ## Entities
 
 - **User**: `username` (unique, 6–20 chars, `[a-z0-9]`), `password` (bcrypt hash).
-- **Installment**: `user`, `title` (3–50), `amount`, `monthCount`, `startDate`, `monthlyPayments[]`, timestamps.
-- **MonthlyPayment** (embedded): `date`, `amount`, `paid`, `paidDate`.
+- **Installment**: `user`, `title` (3–50, saved trimmed), `amount` (AZN, at most 2 decimals), `monthCount` (whole number), `startDate` (`YYYY-MM-DD` string), `monthlyPayments[]`, timestamps.
+- **MonthlyPayment** (embedded): `date` (`YYYY-MM-DD` string), `amount` (AZN, at most 2 decimals), `paid`, `paidDate` (a moment in time, set by the server).
 
 ## API
 
@@ -111,6 +111,14 @@ Errors are returned as `{ message: ERROR_CODE }`. The web app translates the cod
 - **Web:** the forms use the schemas with `zodResolver`. Sign-up adds the form-only confirm field, and the edit form adds "the month count cannot go below the number of paid payments". API types come from the library; `apps/web/src/types/` keeps only the web's own types (Redux state, form values, the toggle item).
 - **Rules:** every Zod message is an error code from `messages.ts`. A new code also needs its translations in `apps/web/src/locales/`. Checks that compare fields run as soon as the fields they read are valid (`fieldsValid`), so forms show every error at once, while the API still answers field issues first.
 - **Deploys:** a change in `libs/` alone redeploys the API (`libs/**` in `render.yaml`) and rebuilds the web app (`nx-ignore` follows the Nx graph); a docs-only change does neither (checked in [004/T9](specs/004-shared-schemas.md#tasks)).
+
+## Dates and money (spec 006)
+
+How it was built: [spec 006](specs/006-dates-and-money.md#how).
+
+- **Calendar dates** (`startDate`, each payment's `date`) are plain `YYYY-MM-DD` strings in requests, in the database and in responses; only real days are accepted (Zod's `z.iso.date()`). The web app reads them with `dayjs('2026-10-01')`, a local calendar day, so every time zone shows the same day and month. Moments in time (`paidDate`, `createdAt`, `updatedAt`) stay `Date` values.
+- **Money** stays in AZN as numbers with at most 2 decimals (`…_DECIMALS`). All money arithmetic, in the API and the web app, goes through `libs/schemas/src/money.ts`: `toQepiks`, `fromQepiks`, `hasAtMostTwoDecimals`, `sumAmounts` (adds up in whole qəpiks) and `splitAmount` (even split rounded down to the qəpik, leftover to the last payment).
+- **Data migration:** dates saved before spec 006 were converted once with `apps/api/scripts/migrate-006-dates.ts` (dry run, backup, apply, verify, restore) on all three databases (2026-12-02).
 
 ## Payment state (spec 005)
 
@@ -147,14 +155,8 @@ Contract tests in `apps/api/test/` check the status code, error code and respons
 
 Still open (details in the [assessment findings](archive/assessment-2026-11.md#4-findings); the [roadmap](roadmap.md) says which spec addresses each):
 
-- [M1/M2](archive/assessment-2026-11.md#4-findings): dates and money representation.
 - The API and `libs/schemas` have no lint setup (no ESLint config or `lint` script), so `nx affected -t lint` checks only the web app.
 - `npm audit`: 4 moderate findings in `i18next` and `swagger-jsdoc` (and their dependencies); fixes need major upgrades.
-- **Installment input quirks.** Old behavior that [spec 004](specs/004-shared-schemas.md) kept on purpose:
-  1. **Impossible dates are accepted.** A start or payment date like `2026-02-30` passes the check and is saved as 2 March (`2026-04-31` as 1 May), because JavaScript's `Date.parse` rolls the extra days over. A typo silently becomes another date. For [006](specs/006-dates-and-money.md). Fixed in [006/T1](specs/006-dates-and-money.md#tasks).
-  2. **Money is compared as floating-point numbers.** The payment total must match the amount to 2 decimals, computed with JavaScript numbers. It works today, but floats are fragile for money (see [M2](archive/assessment-2026-11.md#4-findings)). For [006](specs/006-dates-and-money.md). Fixed in [006/T2](specs/006-dates-and-money.md#tasks).
-  3. **The title is saved with its spaces.** Its length is checked after trimming, but `"  Phone  "` is stored as sent. For [006](specs/006-dates-and-money.md) or a later fix. Fixed in [006/T4](specs/006-dates-and-money.md#tasks).
-  4. **The month count may be a fraction.** `monthCount: 1.5` passes its own check, then always fails as `MONTHLY_PAYMENTS_COUNT_MISMATCH`, a confusing message. For [006](specs/006-dates-and-money.md) or a later fix. Fixed in [006/T1](specs/006-dates-and-money.md#tasks).
 - **Atlas Network Access allows all IP addresses (`0.0.0.0/0`).** Three things connect from changing IPs: local development, GitHub Actions runners (the API tests from [spec 003](specs/003-api-contract-tests.md)), and Render (the free plan has no single fixed outbound IP). The protection today is the database users: password, TLS, and each user limited to its own database. Ways to close it later:
   1. **Allow the runner's IP only during CI:** a CI step adds the runner's IP through the Atlas Admin API before the tests and removes it afterwards. Needs an Atlas API key as a second GitHub secret. Works on the free cluster. Best fit for PayFlow.
   2. **Self-hosted runner** with a fixed IP: allow only that IP. Costs a machine to maintain.
@@ -162,4 +164,4 @@ Still open (details in the [assessment findings](archive/assessment-2026-11.md#4
 
   Any of these goes together with allowing only Render's published outbound IP ranges for production, and the developer's current IP (the Atlas "Add current IP address" button) for local development.
 
-Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`.
+Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`. Fixed in [spec 006](specs/006-dates-and-money.md): [M1, M2](archive/assessment-2026-11.md#4-findings) (calendar dates stored as moments, float money) and the installment input quirks (impossible dates, float totals, untrimmed titles, fractional month counts).

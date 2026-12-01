@@ -1,6 +1,6 @@
 # 006 — Dates and money
 
-**Status:** in progress · **Goal:** G2 · **Affects:** libs (schemas, money helpers), api (dates, title, data migration), web (sums, dates), infra (one-off migration of `payflow-dev`, `payflow-test`, `payflow-prod`) · **Stories:** changes [US-INST-01](../product/installments.md#us-inst-01-add-an-installment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) (rules only)
+**Status:** done (2026-12-02) · **Goal:** G2 · **Affects:** libs (schemas, money helpers), api (dates, title, data migration), web (sums, dates), infra (one-off migration of `payflow-dev`, `payflow-test`, `payflow-prod`) · **Stories:** changes [US-INST-01](../product/installments.md#us-inst-01-add-an-installment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) (rules only)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -20,13 +20,13 @@
 **Not included:** storing money as whole qəpiks in the database and on the wire (see How), currencies other than AZN, choosing a paid date other than today, the edit form's rebuild that assumes paid payments are the earliest months, the language switcher label.
 
 ## Done when
-1. `2026-02-30`, `2026-04-31` and `2026-02-29` (not a leap year) answer `400 START_DATE_INVALID` / `MONTHLY_PAYMENT_DATE_INVALID` (tests).
-2. Every installment response returns `startDate` and each `date` as `YYYY-MM-DD` (tests), and the database stores them as strings (checked by the migration script's verify step on all three databases).
-3. With the computer's time zone set west of UTC (e.g. `America/New_York`), the app shows the same dates and month filters as in Baku, and editing an installment with paid payments works (manual check).
-4. `0.001` or `100.005` as an amount answers `400 …_DECIMALS`; payment totals are compared in qəpiks by the shared function, and the web app uses the same function (tests; `grep` finds no other summing helper in `apps/web/src`).
-5. A title sent as `"  Phone  "` is saved as `"Phone"`, and `monthCount: 1.5` answers `400 MONTH_COUNT_INTEGER` (tests).
-6. The input quirks 1–4 are gone from [Known issues](../architecture.md#known-issues).
-7. After deploy and the migration, the [smoke test](../smoke-test.md) passes on production.
+1. ✅ `2026-02-30`, `2026-04-31` and `2026-02-29` (not a leap year) answer `400 START_DATE_INVALID` / `MONTHLY_PAYMENT_DATE_INVALID` (tests).
+2. ✅ Every installment response returns `startDate` and each `date` as `YYYY-MM-DD` (tests), and the database stores them as strings (checked by the migration script's verify step on all three databases).
+3. ✅ With the computer's time zone set west of UTC (e.g. `America/New_York`), the app shows the same dates and month filters as in Baku, and editing an installment with paid payments works (manual check by Murad on production, 2026-12-02; see also T6).
+4. ✅ `0.001` or `100.005` as an amount answers `400 …_DECIMALS`; payment totals are compared in qəpiks by the shared function, and the web app uses the same function (tests; `grep` finds no other summing helper in `apps/web/src`).
+5. ✅ A title sent as `"  Phone  "` is saved as `"Phone"`, and `monthCount: 1.5` answers `400 MONTH_COUNT_INTEGER` (tests).
+6. ✅ The input quirks 1–4 are gone from [Known issues](../architecture.md#known-issues).
+7. ✅ After deploy and the migration, the [smoke test](../smoke-test.md) passes on production (2026-12-02; step 1 by Claude, steps 2–10 by Murad).
 
 ## How
 - **Dates as strings, not moments:** a payment's date is a day on the calendar, not a moment, so it is stored and sent as text. Comparing and sorting `YYYY-MM-DD` strings works as text, and the web app's `dayjs('2026-10-01')` already reads a plain date as a local calendar day, so the filters and formatting need no time-zone code. Zod 4's `z.iso.date()` checks that the day exists, including leap years.
@@ -56,4 +56,30 @@
   3. `… --db payflow-prod --verify`
   Rollback, while the API still reads both formats (before T9): `… --db payflow-prod --restore ~/payflow-prod-before-006.json`.
 - [x] T9 API: drop the code that reads stored `Date` values; the Mongoose schema stores dates as strings.
-- [ ] T10 Update the feature files in `product/` (rules and bugs of US-INST-01/04), [`architecture.md`](../architecture.md) (Known issues, M1/M2) and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T10 Update the feature files in `product/` (rules and bugs of US-INST-01/04), [`architecture.md`](../architecture.md) (Known issues, M1/M2) and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- Tests first again for every API change (T1, T2, T4, T5); tests that already passed (a leap day, cents that add up) were kept to pin what must not break.
+- The migration was rehearsed end to end before production: a full dry run → apply → verify → restore → apply cycle on seeded data in `payflow-test`, then `payflow-dev`. On `payflow-prod`, an extra read-only check confirmed all 116 calendar dates were at exactly midnight UTC before applying, so no day could shift.
+- The rollout kept production working at every step: the API read both formats (T5) before the data changed (T8), and dropped the old format only after every database verified (T9).
+- T1–T7 and T9 ran in auto mode at Murad's request: one PR at a time, merged only after green checks.
+
+**Changed on purpose**
+- Impossible dates (`2026-02-30`) and fractional month counts answer `400` (`…_DATE_INVALID`, `MONTH_COUNT_INTEGER`).
+- Amounts with more than 2 decimals answer `400 …_DECIMALS`; totals are compared in qəpiks. Money stays in AZN with 2-decimal precision (Murad's decision).
+- Titles are saved trimmed.
+- The API returns `startDate` and payment dates as `YYYY-MM-DD` instead of an ISO moment.
+- The add and edit forms split amounts with the shared `splitAmount`, which fixes an uneven split (e.g. 0.57 ₼ over 3 months was 0.18, 0.18, 0.21; now 0.19 each).
+
+**Surprises**
+- The schedule split had a float bug no test or user had noticed: 341 of 40,012 amount/month pairs split unevenly (totals were always right). The old-vs-new comparison found it.
+- A Mongoose `String` path turns a stored `Date` into text like "Thu Jan 15 2026 …", so the "read both" step needed `Mixed` paths and a `toJSON` transform until the migration was done.
+- The browser pane's time zone cannot be changed, so the west-of-UTC check (T6) ran the web app's own dayjs operations in Node under six time zones; the real-browser check is part of the smoke test.
+- Murad put the production connection string in `apps/api/.env` so Claude could run T8 with his go-ahead.
+
+**Next time**
+- Keep old-vs-new comparisons for any change to money or date logic.
+- Remove `MONGO_URI_PROD` from `apps/api/.env` once it is no longer needed, or rotate the password.
+- Next on the roadmap: [007](../roadmap.md) (API client lib and data fetching for the web app).

@@ -40,16 +40,13 @@ As a user, I can delete an installment with all its payments.
 ## Rules
 | Field | Rule |
 |---|---|
-| Title | 3–50 characters |
-| Total amount | More than 0, at most 2 decimals in the form, in AZN (₼) only |
+| Title | 3–50 characters, counted and saved without the spaces around it |
+| Total amount | More than 0, at most 2 decimals, in AZN (₼) only |
 | Number of months | Whole number, at least 1, no upper limit |
-| Dates | Format `YYYY-MM-DD` |
-| Monthly payments | Count equals the number of months, and the sum equals the total |
+| Dates | A real calendar day as `YYYY-MM-DD` (`2026-02-30` is rejected); shown as the same day in every time zone |
+| Monthly payments | Count equals the number of months, each amount has at most 2 decimals, and the sum equals the total (added up in qəpiks) |
 
-- **(bug)** The title length is checked after trimming spaces (in the app and on the server), but the title is saved with the spaces.
-- **(bug)** The server accepts impossible dates: `2024-02-31` is saved as 2 March.
-- **(bug)** Dates are stored with a time. In time zones west of UTC they can show one day earlier.
-- **(bug)** The server accepts amounts with more than 2 decimals; the app's fields allow only 2. The app and the server check the payment total the same way, since [spec 004](../specs/004-shared-schemas.md).
+Since [spec 006](../specs/006-dates-and-money.md), the app and the server check all of these the same way.
 
 ## Screens
 | Screen | Route | Title shown in the app |
