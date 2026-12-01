@@ -23,7 +23,7 @@
 - **No lost updates:** an update must send the installment's `version` (Mongoose's `__v`) as the client last saw it. If the installment changed in between, the API answers `409 INSTALLMENT_CHANGED` and changes nothing; the web app asks the user to reload.
 - **The web app** uses the new route for **COMPLETE** (`paid: true`) and **CANCEL** (`paid: false`), shows an error when a payment is missing, and sends `version` when saving an edit.
 
-**Not included:** the edit form's rebuild that assumes the paid payments are the earliest months ([US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) bug), choosing a paid date other than today ([US-PAY-03](../product/payments.md#us-pay-03-see-when-i-paid) rule), the card header checkbox bug ([payments](../product/payments.md#known-bugs)), dates and money ([006](../roadmap.md)), an API client for the web app ([007](../roadmap.md)).
+**Not included:** the edit form's rebuild that assumes the paid payments are the earliest months ([US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) bug), choosing a paid date other than today ([US-PAY-03](../product/payments.md#us-pay-03-see-when-i-paid) rule), the card header checkbox bug ([payments](../product/payments.md#known-bugs)), dates and money ([006](006-dates-and-money.md)), an API client for the web app ([007](../roadmap.md)).
 
 ## Done when
 1. ✅ Sending the same `PATCH /api/installments/payments` request twice leaves the same state as sending it once (test).
@@ -74,8 +74,8 @@
 - GitHub auto-merge is turned off for the repository, so each PR was merged by hand after its CI run.
 - Removing `toggle` left two unused imports in the controller; the API has no lint setup, so nothing caught it until T6.
 - With `optimisticConcurrency`, every save increases `__v`, so the web app has to send the `__v` of the installment its form loaded, not a counter of its own.
-- Paid dates are compared by calendar day in UTC. In a time zone west of UTC the edit form would send a paid date one day early (known issue M1) and get `PAID_PAYMENT_LOCKED`; this is for [006](../roadmap.md).
+- Paid dates are compared by calendar day in UTC. In a time zone west of UTC the edit form would send a paid date one day early (known issue M1) and get `PAID_PAYMENT_LOCKED`; this is for [006](006-dates-and-money.md).
 
 **Next time**
 - Ask for GitHub auto-merge to be enabled if auto mode is used again, so merging does not need a watch on CI.
-- Next on the roadmap: [006](../roadmap.md) (dates and money), which also covers the input quirks in [Known issues](../architecture.md#known-issues).
+- Next on the roadmap: [006](006-dates-and-money.md) (dates and money), which also covers the input quirks in [Known issues](../architecture.md#known-issues).

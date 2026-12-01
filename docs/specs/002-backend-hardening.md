@@ -17,7 +17,7 @@ The API in production has known safety problems (details in the [assessment find
 - Only PayFlow's own web addresses (production, previews, localhost) may call the API, and responses carry standard security headers.
 - One Prettier config for the repo, matching today's style (single quotes), checked in CI.
 
-**Not included:** shared schemas and full validation ([004](004-shared-schemas.md)), payment toggle fix ([005](005-payment-state.md)), dates and money ([006](../roadmap.md)), tests ([003](003-api-contract-tests.md)), staging.
+**Not included:** shared schemas and full validation ([004](004-shared-schemas.md)), payment toggle fix ([005](005-payment-state.md)), dates and money ([006](006-dates-and-money.md)), tests ([003](003-api-contract-tests.md)), staging.
 
 ## Done when
 1. ✅ These requests get an error response and the API keeps running:

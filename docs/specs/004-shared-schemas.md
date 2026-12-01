@@ -19,7 +19,7 @@
 - The **web app** validates its forms with the same schemas (react-hook-form + `zodResolver`) and imports its API types from the library. yup is removed.
 - **Bug fixed:** a monthly payment that is not an object answers `400 MONTHLY_PAYMENT_INVALID` with its `index`, like the other payment errors. Before, `null` answered `500 UNKNOWN`, and a number, text or list answered `MONTHLY_PAYMENT_DATE_REQUIRED`.
 
-**Not included:** the payment toggle body and its `null` item bug ([005](005-payment-state.md) reworks that route), dates and money representation ([006](../roadmap.md)), an API client for the web app ([007](../roadmap.md)), generating the Swagger docs from the schemas (roadmap "Later"), checking responses at runtime, an ESLint setup for the API or the library.
+**Not included:** the payment toggle body and its `null` item bug ([005](005-payment-state.md) reworks that route), dates and money representation ([006](006-dates-and-money.md)), an API client for the web app ([007](../roadmap.md)), generating the Swagger docs from the schemas (roadmap "Later"), checking responses at runtime, an ESLint setup for the API or the library.
 
 ## Done when
 1. ✅ `npx nx build @payflow/api` and `npx nx build @payflow/web` build the library first and pass, from a clean checkout (T1, with the exact Render and Vercel commands).
@@ -76,7 +76,7 @@
 - Zod skips object-level checks while any field has an issue; the forms need them to run early, so `fieldsValid` (Zod's `when` option) runs each check as soon as its own fields are valid. Running them early first crashed on a `null` body; the guard was added before the merge (T7).
 - The edit form sends `_id`, `paid` and `paidDate` with each payment, so the payment schema keeps extra fields (`looseObject`); stripping them would have reset paid payments.
 - Sign-up and login check their fields in two steps around a database lookup, so `validate` checks `req.body` without replacing it.
-- Reviewing T4 showed five old input quirks; one is a real bug (impossible dates like `2026-02-30` are accepted). They are tracked in [Known issues](../architecture.md#known-issues) for [006](../roadmap.md).
+- Reviewing T4 showed five old input quirks; one is a real bug (impossible dates like `2026-02-30` are accepted). They are tracked in [Known issues](../architecture.md#known-issues) for [006](006-dates-and-money.md).
 - `.claude/` is not in `.gitignore`, although it holds local-only files (`launch.json`).
 
 **Next time**
