@@ -18,7 +18,7 @@ export const createInstallment = async (
     // unpaid with a new id, whatever the request sends besides date and amount.
     const installment = await Installment.create({
       user: req.user!._id,
-      title,
+      title: title.trim(),
       amount,
       monthCount,
       startDate,
@@ -135,7 +135,7 @@ export const updateInstallment = async (
     return;
   }
 
-  installment.title = title;
+  installment.title = title.trim();
   installment.amount = amount;
   installment.monthCount = monthCount;
   installment.startDate = startDate;
