@@ -12,25 +12,25 @@
 
 ## What
 - **Calendar dates are plain `YYYY-MM-DD` strings** everywhere: in requests, in the database and in responses, for `startDate` and each payment's `date`. Only real dates are accepted (`2026-02-30` → `400 …_DATE_INVALID`). The paid date (`paidDate`) and the timestamps stay moments in time, because they record when something happened.
-- **Money has at most 2 decimals.** An amount with more answers `400 AMOUNT_DECIMALS` (or `MONTHLY_PAYMENT_AMOUNT_DECIMALS`, with the payment's index). Totals are added up in whole qəpiks by **one shared function** in `@payflow/schemas`, used by the API's total check and the web app. Amounts stay numbers in AZN (e.g. `33.33`) on the wire and in the database.
+- **Money has at most 2 decimals.** An amount with more answers `400 AMOUNT_DECIMALS` (or `MONTHLY_PAYMENT_AMOUNT_DECIMALS`, with the payment's index). Totals are added up in whole minor units by **one shared function** in `@payflow/schemas`, used by the API's total check and the web app. Amounts stay numbers in AZN (e.g. `33.33`) on the wire and in the database.
 - **The title is saved trimmed:** `"  Phone  "` is saved as `"Phone"`.
 - **The month count must be a whole number** (`1.5` → `400 MONTH_COUNT_INTEGER`).
 - **Existing data is migrated** once: every stored `startDate` and payment `date` becomes its `YYYY-MM-DD` string (the UTC calendar day it was saved as). A script does this with a dry run and a backup, first on `payflow-dev` and `payflow-test`, then (by Murad) on `payflow-prod`.
 
-**Not included:** storing money as whole qəpiks in the database and on the wire (see How), currencies other than AZN, choosing a paid date other than today, the edit form's rebuild that assumes paid payments are the earliest months, the language switcher label.
+**Not included:** storing money as whole minor units in the database and on the wire (see How), currencies other than AZN, choosing a paid date other than today, the edit form's rebuild that assumes paid payments are the earliest months, the language switcher label.
 
 ## Done when
 1. ✅ `2026-02-30`, `2026-04-31` and `2026-02-29` (not a leap year) answer `400 START_DATE_INVALID` / `MONTHLY_PAYMENT_DATE_INVALID` (tests).
 2. ✅ Every installment response returns `startDate` and each `date` as `YYYY-MM-DD` (tests), and the database stores them as strings (checked by the migration script's verify step on all three databases).
 3. ✅ With the computer's time zone set west of UTC (e.g. `America/New_York`), the app shows the same dates and month filters as in Baku, and editing an installment with paid payments works (manual check by Murad on production, 2026-12-02; see also T6).
-4. ✅ `0.001` or `100.005` as an amount answers `400 …_DECIMALS`; payment totals are compared in qəpiks by the shared function, and the web app uses the same function (tests; `grep` finds no other summing helper in `apps/web/src`).
+4. ✅ `0.001` or `100.005` as an amount answers `400 …_DECIMALS`; payment totals are compared in minor units by the shared function, and the web app uses the same function (tests; `grep` finds no other summing helper in `apps/web/src`).
 5. ✅ A title sent as `"  Phone  "` is saved as `"Phone"`, and `monthCount: 1.5` answers `400 MONTH_COUNT_INTEGER` (tests).
 6. ✅ The input quirks 1–4 are gone from [Known issues](../architecture.md#known-issues).
 7. ✅ After deploy and the migration, the [smoke test](../smoke-test.md) passes on production (2026-12-02; step 1 by Claude, steps 2–10 by Murad).
 
 ## How
 - **Dates as strings, not moments:** a payment's date is a day on the calendar, not a moment, so it is stored and sent as text. Comparing and sorting `YYYY-MM-DD` strings works as text, and the web app's `dayjs('2026-10-01')` already reads a plain date as a local calendar day, so the filters and formatting need no time-zone code. Zod 4's `z.iso.date()` checks that the day exists, including leap years.
-- **Decision — money stays in AZN, rounded to 2 decimals, summed in qəpiks.** The alternative is whole qəpiks (`3333` instead of `33.33`) in the database, the API and the web app. That is the textbook answer, but it touches about 40 places in the web app, every stored amount, and the API contract, for little gain here: with at most 2 decimals and sums done in whole qəpiks, a `number` represents every amount exactly enough. The shared helpers (`toQepiks`, `sumAmounts`) are the only place that does money arithmetic; switching to qəpiks later stays possible.
+- **Decision — money stays in AZN, rounded to 2 decimals, summed in minor units.** The alternative is whole minor units (`3333` instead of `33.33`) in the database, the API and the web app. That is the textbook answer, but it touches about 40 places in the web app, every stored amount, and the API contract, for little gain here: with at most 2 decimals and sums done in whole minor units, a `number` represents every amount exactly enough. The shared helpers (`toMinorUnits`, `sumAmounts`) are the only place that does money arithmetic; switching to minor units later stays possible.
 - **Migration, safe for production:**
   1. The API first learns to **read both** formats: a stored date that is still a `Date` is returned as its UTC `YYYY-MM-DD`, and every new save stores a string. Deployed before any data changes.
   2. A script (`apps/api/scripts/migrate-006-dates.ts`) converts stored dates. `--dry-run` (default) prints what would change; `--apply` writes a JSON backup of every installment it changes first, then updates them; `--verify` checks that no `Date` values are left. It reads the connection string from an environment variable and prints the database name before doing anything.
@@ -43,7 +43,7 @@
 
 ## Tasks
 - [x] T1 Library + API: only real dates (`z.iso.date()`), whole month counts (`MONTH_COUNT_INTEGER`), with translations. Tests first.
-- [x] T2 Library: money helpers (`toQepiks`, `sumAmounts`) and the 2-decimals check (`…_DECIMALS` codes, translations); the total check sums in qəpiks. Tests first.
+- [x] T2 Library: money helpers (`toMinorUnits`, `sumAmounts`) and the 2-decimals check (`…_DECIMALS` codes, translations); the total check sums in minor units. Tests first.
 - [x] T3 Web: use the shared money helpers; remove `utils/math.ts`'s summing helpers. Manual check of add and edit.
 - [x] T4 API: save the title trimmed. Test first.
 - [x] T5 API: return `startDate` and `date` as `YYYY-MM-DD` and store new dates as strings, while still reading stored `Date` values; the paid-payment lock compares strings. Tests first.
@@ -68,7 +68,7 @@
 
 **Changed on purpose**
 - Impossible dates (`2026-02-30`) and fractional month counts answer `400` (`…_DATE_INVALID`, `MONTH_COUNT_INTEGER`).
-- Amounts with more than 2 decimals answer `400 …_DECIMALS`; totals are compared in qəpiks. Money stays in AZN with 2-decimal precision (Murad's decision).
+- Amounts with more than 2 decimals answer `400 …_DECIMALS`; totals are compared in minor units. Money stays in AZN with 2-decimal precision (Murad's decision).
 - Titles are saved trimmed.
 - The API returns `startDate` and payment dates as `YYYY-MM-DD` instead of an ISO moment.
 - The add and edit forms split amounts with the shared `splitAmount`, which fixes an uneven split (e.g. 0.57 ₼ over 3 months was 0.18, 0.18, 0.21; now 0.19 each).

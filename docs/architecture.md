@@ -117,7 +117,7 @@ Errors are returned as `{ message: ERROR_CODE }`. The web app translates the cod
 How it was built: [spec 006](specs/006-dates-and-money.md#how).
 
 - **Calendar dates** (`startDate`, each payment's `date`) are plain `YYYY-MM-DD` strings in requests, in the database and in responses; only real days are accepted (Zod's `z.iso.date()`). The web app reads them with `dayjs('2026-10-01')`, a local calendar day, so every time zone shows the same day and month. Moments in time (`paidDate`, `createdAt`, `updatedAt`) stay `Date` values.
-- **Money** stays in AZN as numbers with at most 2 decimals (`…_DECIMALS`). All money arithmetic, in the API and the web app, goes through `libs/schemas/src/money.ts`: `toQepiks`, `fromQepiks`, `hasAtMostTwoDecimals`, `sumAmounts` (adds up in whole qəpiks) and `splitAmount` (even split rounded down to the qəpik, leftover to the last payment).
+- **Money** stays in AZN as numbers with at most 2 decimals (`…_DECIMALS`). All money arithmetic, in the API and the web app, goes through `libs/schemas/src/money.ts`: `toMinorUnits`, `fromMinorUnits`, `hasAtMostTwoDecimals`, `sumAmounts` (adds up in whole minor units) and `splitAmount` (even split rounded down to the minor unit, leftover to the last payment).
 - **Data migration:** dates saved before spec 006 were converted once with `apps/api/scripts/migrate-006-dates.ts` (dry run, backup, apply, verify, restore) on all three databases (2026-12-02).
 
 ## Payment state (spec 005)

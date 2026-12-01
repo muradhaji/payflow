@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { INSTALLMENT_ERROR_MESSAGES as E } from './messages.js';
-import { hasAtMostTwoDecimals, sumAmounts, toQepiks } from './money.js';
+import { hasAtMostTwoDecimals, sumAmounts, toMinorUnits } from './money.js';
 import { REGEX } from './regex.js';
 import { VALIDATION } from './validation.js';
 
@@ -127,8 +127,8 @@ export const installmentSchema = z
   )
   .refine(
     ({ monthlyPayments, amount }) =>
-      toQepiks(sumAmounts(monthlyPayments.map((p) => p.amount))) ===
-      toQepiks(amount),
+      toMinorUnits(sumAmounts(monthlyPayments.map((p) => p.amount))) ===
+      toMinorUnits(amount),
     {
       message: E.MONTHLY_PAYMENTS_TOTAL_MISMATCH,
       path: ['monthlyPayments'],
