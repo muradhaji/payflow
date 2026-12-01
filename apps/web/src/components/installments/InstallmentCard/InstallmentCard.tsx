@@ -3,16 +3,13 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { IconCheck } from '@tabler/icons-react';
 
-import {
-  getMostFrequentAmount,
-  roundToTwoDecimals,
-  sumByKeyDecimal,
-} from '../../../utils/math';
+import { getMostFrequentAmount, roundToTwoDecimals } from '../../../utils/math';
 
 import styles from './InstallmentCard.module.css';
 import utilStyles from '../../../styles/utils.module.css';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 import type { Installment } from '@payflow/schemas';
+import { sumAmounts } from '@payflow/schemas';
 
 type InstallmentCardProps = {
   installment: Installment;
@@ -26,12 +23,11 @@ const InstallmentCard = ({
   const { t } = useTranslation();
   const { themedColor } = useThemeColors();
 
-  const paidAmount = sumByKeyDecimal(
-    installment.monthlyPayments.filter((p) => p.paid),
-    'amount'
+  const paidAmount = sumAmounts(
+    installment.monthlyPayments.filter((p) => p.paid).map((p) => p.amount)
   );
 
-  const remainingAmount = roundToTwoDecimals(installment.amount - paidAmount);
+  const remainingAmount = sumAmounts([installment.amount, -paidAmount]);
 
   const paidPercentage = roundToTwoDecimals(
     (paidAmount / installment.amount) * 100

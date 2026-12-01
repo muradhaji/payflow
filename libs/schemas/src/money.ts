@@ -15,3 +15,14 @@ export const hasAtMostTwoDecimals = (azn: number): boolean =>
 // The sum of AZN amounts, added up in qəpiks.
 export const sumAmounts = (amounts: number[]): number =>
   fromQepiks(amounts.reduce((sum, azn) => sum + toQepiks(azn), 0));
+
+// Splits a total evenly over `count` payments, rounded down to the qəpik; the
+// leftover qəpiks go to the last payment (US-INST-01).
+// 100 over 3 → [33.33, 33.33, 33.34].
+export const splitAmount = (total: number, count: number): number[] => {
+  const qepiks = toQepiks(total);
+  const base = Math.floor(qepiks / count);
+  return Array.from({ length: count }, (_, i) =>
+    fromQepiks(i === count - 1 ? qepiks - base * (count - 1) : base)
+  );
+};

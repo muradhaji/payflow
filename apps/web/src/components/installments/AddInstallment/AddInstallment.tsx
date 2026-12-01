@@ -33,7 +33,6 @@ import { useTranslation } from 'react-i18next';
 import { showNotification } from '@mantine/notifications';
 
 import { addInstallment } from '../../../features/installments/installmentsSlice';
-import { sumByKeyDecimal } from '../../../utils/math';
 import utilStyles from '../../../styles/utils.module.css';
 
 import PageHeader from '../../common/PageHeader/PageHeader';
@@ -41,7 +40,12 @@ import EmptyState from '../../common/EmptyState/EmptyState';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 
 import { DATE_FORMATS } from '../../../constants/format';
-import { installmentSchema, VALIDATION } from '@payflow/schemas';
+import {
+  installmentSchema,
+  VALIDATION,
+  sumAmounts,
+  splitAmount,
+} from '@payflow/schemas';
 import type {
   InstallmentFormValues,
   MonthlyPaymentFormValues,
@@ -92,22 +96,10 @@ const AddInstallment = () => {
       if (!amount || !monthCount || !startDate) return [];
 
       const base = dayjs(startDate, DATE_FORMATS.START_DATE);
-      const payments: MonthlyPaymentFormValues[] = [];
-      const baseAmount = Math.floor((amount * 100) / monthCount) / 100;
-      const remaining = +(amount - baseAmount * monthCount).toFixed(2);
-
-      for (let i = 0; i < monthCount; i++) {
-        const date = base.add(i, 'month').format(DATE_FORMATS.START_DATE);
-        let amount = baseAmount;
-
-        if (i === monthCount - 1) {
-          amount = +(amount + remaining).toFixed(2);
-        }
-
-        payments.push({ date, amount: +amount.toFixed(2) });
-      }
-
-      return payments;
+      return splitAmount(amount, monthCount).map((part, i) => ({
+        date: base.add(i, 'month').format(DATE_FORMATS.START_DATE),
+        amount: part,
+      }));
     }, [amount, monthCount, startDate]);
 
   useEffect(() => {
@@ -149,7 +141,7 @@ const AddInstallment = () => {
         message: t(
           `forms.installment.errors.form.${errors.monthlyPayments?.root.message}`,
           {
-            sum: sumByKeyDecimal(monthlyPayments, 'amount'),
+            sum: sumAmounts(monthlyPayments.map((p) => p.amount)),
             amount: amount,
           }
         ),

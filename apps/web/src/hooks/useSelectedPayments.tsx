@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
-import { sumByKeyDecimal } from '../utils/math';
 import type { IPaymentUpdate } from '../types/installment';
 import type { Installment, MonthlyPayment } from '@payflow/schemas';
+import { sumAmounts } from '@payflow/schemas';
 
 interface UseSelectedPaymentsProps {
   installments: Installment[];
@@ -56,7 +56,7 @@ export const useSelectedPayments = ({
   );
 
   const selectedPaymentsAmount = useMemo(() => {
-    return sumByKeyDecimal(selectedPayments, 'paymentAmount');
+    return sumAmounts(selectedPayments.map((p) => p.paymentAmount));
   }, [selectedPayments]);
 
   const togglePayment = useCallback((payment: IPaymentUpdate) => {

@@ -8,9 +8,9 @@ import FilteredPaymentsTable from '../FilteredPaymentsTable/FilteredPaymentsTabl
 
 import type { IPaymentUpdate } from '../../../types/installment';
 
-import { sumByKeyDecimal } from '../../../utils/math';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 import type { Installment } from '@payflow/schemas';
+import { sumAmounts } from '@payflow/schemas';
 
 const colorMap: Record<string, string> = {
   overdue: 'red.5',
@@ -55,7 +55,7 @@ const FilteredPaymentsCard = ({
         </Text>
         <Group align='center' gap='xs'>
           <Badge size='lg' variant='light' color={color}>
-            {sumByKeyDecimal(monthlyPayments, 'amount')} ₼
+            {sumAmounts(monthlyPayments.map((p) => p.amount))} ₼
           </Badge>
           <Tooltip label={t('tooltips.details')}>
             <ActionIcon

@@ -24,7 +24,6 @@ import {
 } from '@tabler/icons-react';
 import { showNotification } from '@mantine/notifications';
 
-import { sumByKeyDecimal } from '../../utils/math';
 import utilStyles from '../../styles/utils.module.css';
 
 import FilteredPaymentsCard from './FilteredPaymentsCard/FilteredPaymentsCard';
@@ -44,6 +43,7 @@ import { useSelectedPayments } from '../../hooks/useSelectedPayments';
 import { useFilteredInstallments } from '../../hooks/useFilteredInstallments';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { apiErrorMessage } from '../../utils/apiError';
+import { sumAmounts } from '@payflow/schemas';
 
 const FilterCurrent = () => {
   const dispatch = useAppDispatch();
@@ -182,9 +182,10 @@ const FilterCurrent = () => {
               title={t('components.filters.current.totalLabel', {
                 month: dayjs(currentMonth).format('MMMM'),
               })}
-              amount={sumByKeyDecimal(
-                filteredInstallments.flatMap((i) => i.monthlyPayments),
-                'amount'
+              amount={sumAmounts(
+                filteredInstallments
+                  .flatMap((i) => i.monthlyPayments)
+                  .map((p) => p.amount)
               )}
               type='current'
             />

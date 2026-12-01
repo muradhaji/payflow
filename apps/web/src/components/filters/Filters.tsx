@@ -15,11 +15,7 @@ import {
 import { Link } from 'react-router-dom';
 import { IconLibraryPlus } from '@tabler/icons-react';
 
-import {
-  calculatePercentageDecimal,
-  sumByKeyDecimal,
-  sumDecimal,
-} from '../../utils/math';
+import { calculatePercentageDecimal } from '../../utils/math';
 
 import {
   IconAlertSquareRounded,
@@ -35,6 +31,7 @@ import StatsCard from './StatsCard/StatsCard';
 import MonthlyStats from './MonthlyStats/MonthlyStats';
 import type { MonthlyData, YearlyData } from '../../types/stats';
 import { useThemeColors } from '../../hooks/useThemeColors';
+import { sumAmounts } from '@payflow/schemas';
 
 const Filters = () => {
   const {
@@ -49,35 +46,33 @@ const Filters = () => {
       const now = dayjs();
       const allPayments = installments.flatMap((i) => i.monthlyPayments);
 
-      const totalOverdue = sumByKeyDecimal(
-        allPayments.filter(
-          (p) => !p.paid && dayjs(p.date).isBefore(now, 'month')
-        ),
-        'amount'
+      const totalOverdue = sumAmounts(
+        allPayments
+          .filter((p) => !p.paid && dayjs(p.date).isBefore(now, 'month'))
+          .map((p) => p.amount)
       );
 
-      const totalCurrent = sumByKeyDecimal(
-        allPayments.filter(
-          (p) =>
-            !p.paid &&
-            dayjs(p.date).month() === now.month() &&
-            dayjs(p.date).year() === now.year()
-        ),
-        'amount'
+      const totalCurrent = sumAmounts(
+        allPayments
+          .filter(
+            (p) =>
+              !p.paid &&
+              dayjs(p.date).month() === now.month() &&
+              dayjs(p.date).year() === now.year()
+          )
+          .map((p) => p.amount)
       );
 
-      const totalPaid = sumByKeyDecimal(
-        allPayments.filter((p) => p.paid),
-        'amount'
+      const totalPaid = sumAmounts(
+        allPayments.filter((p) => p.paid).map((p) => p.amount)
       );
 
-      const totalRemaining = sumByKeyDecimal(
-        allPayments.filter((p) => !p.paid),
-        'amount'
+      const totalRemaining = sumAmounts(
+        allPayments.filter((p) => !p.paid).map((p) => p.amount)
       );
 
       return {
-        total: sumDecimal([totalPaid, totalRemaining]),
+        total: sumAmounts([totalPaid, totalRemaining]),
         totalOverdue,
         totalCurrent,
         totalPaid,
@@ -100,7 +95,7 @@ const Filters = () => {
         const monthMap = yearlyData[year];
         if (monthMap.has(index)) {
           const existingMonth = monthMap.get(index)!;
-          existingMonth.amount = sumDecimal([
+          existingMonth.amount = sumAmounts([
             existingMonth.amount,
             payment.amount,
           ]);
