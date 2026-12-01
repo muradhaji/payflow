@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { INSTALLMENT_ERROR_MESSAGES as E } from './messages.js';
+import { hasAtMostTwoDecimals, sumAmounts, toQepiks } from './money.js';
 import { REGEX } from './regex.js';
 import { VALIDATION } from './validation.js';
 
@@ -43,13 +44,18 @@ const date = (
       invalid
     );
 
-// A number above `min`.
+// Money: a number above `min`, with at most 2 decimals (spec 006).
 const amount = (
   required: string,
   wrongType: string,
   min: number,
-  tooLow: string
-) => z.number(typeError(required, wrongType)).gt(min, tooLow);
+  tooLow: string,
+  decimals: string
+) =>
+  z
+    .number(typeError(required, wrongType))
+    .gt(min, tooLow)
+    .refine(hasAtMostTwoDecimals, decimals);
 
 // For a check that compares fields: run it once these fields have no issues
 // (and the value itself is an object: a root issue has an empty path).
@@ -74,7 +80,8 @@ export const monthlyPaymentSchema = z.looseObject(
       E.MONTHLY_PAYMENT_AMOUNT_REQUIRED,
       E.MONTHLY_PAYMENT_AMOUNT_NUMBER,
       VALIDATION.INSTALLMENT.MONTHLY_PAYMENT_AMOUNT_MIN,
-      E.MONTHLY_PAYMENT_AMOUNT_POSITIVE
+      E.MONTHLY_PAYMENT_AMOUNT_POSITIVE,
+      E.MONTHLY_PAYMENT_AMOUNT_DECIMALS
     ),
   },
   { error: E.MONTHLY_PAYMENT_INVALID }
@@ -88,7 +95,8 @@ export const installmentSchema = z
       E.AMOUNT_REQUIRED,
       E.AMOUNT_NUMBER,
       VALIDATION.INSTALLMENT.AMOUNT_MIN,
-      E.AMOUNT_POSITIVE
+      E.AMOUNT_POSITIVE,
+      E.AMOUNT_DECIMALS
     ),
     monthCount: z
       .number(typeError(E.MONTH_COUNT_REQUIRED, E.MONTH_COUNT_NUMBER))
@@ -118,10 +126,9 @@ export const installmentSchema = z
     }
   )
   .refine(
-    ({ monthlyPayments, amount }) => {
-      const total = monthlyPayments.reduce((sum, p) => sum + p.amount, 0);
-      return +total.toFixed(2) === +amount.toFixed(2);
-    },
+    ({ monthlyPayments, amount }) =>
+      toQepiks(sumAmounts(monthlyPayments.map((p) => p.amount))) ===
+      toQepiks(amount),
     {
       message: E.MONTHLY_PAYMENTS_TOTAL_MISMATCH,
       path: ['monthlyPayments'],

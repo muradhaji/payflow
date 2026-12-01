@@ -250,6 +250,8 @@ export const en = {
             'Amount must be a number.',
           [ERROR_MESSAGES.INSTALLMENT.AMOUNT_POSITIVE]:
             `Amount must be positive.`,
+          [ERROR_MESSAGES.INSTALLMENT.AMOUNT_DECIMALS]:
+            'Amount can have at most 2 decimals.',
 
           [ERROR_MESSAGES.INSTALLMENT.START_DATE_REQUIRED]:
             'Start date is required.',
@@ -289,6 +291,8 @@ export const en = {
             'Payment amount must be a number.',
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_AMOUNT_POSITIVE]:
             `Payment amount must be greater than ${VALIDATION.INSTALLMENT.MONTHLY_PAYMENT_AMOUNT_MIN}.`,
+          [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_AMOUNT_DECIMALS]:
+            'Payment amount can have at most 2 decimals.',
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_INVALID]:
             'Payment details are invalid.',
         },
