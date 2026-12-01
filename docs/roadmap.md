@@ -12,7 +12,7 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | – | CI: split the single `lint-and-build` job into parallel jobs (quality, build, test) behind one required gate check `ci-ok`, and update the ruleset | G2 Backend | done |
 | [004](specs/004-shared-schemas.md) | Shared schemas (Zod) for validation and types, used by web and API | G2 Backend | done |
 | [005](specs/005-payment-state.md) | Payment state integrity: server-owned paid state, safe updates | G2 Backend | done |
-| [006](specs/006-dates-and-money.md) | Dates and money representation. Also fixes the installment input quirks 1–4 in [Known issues](architecture.md#known-issues), e.g. impossible dates like `2026-02-30` being accepted | G2 Backend | draft |
+| [006](specs/006-dates-and-money.md) | Dates and money representation. Also fixes the installment input quirks 1–4 in [Known issues](architecture.md#known-issues), e.g. impossible dates like `2026-02-30` being accepted | G2 Backend | in progress |
 | 007 | API client lib and data fetching for the web app | G3 Frontend | planned |
 | 008 | Design system and layout (redesign foundation) | G3 Frontend | planned |
 | 009+ | Page redesigns and feature changes (one spec each, defined later) | G3 Frontend | planned |

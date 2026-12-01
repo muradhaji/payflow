@@ -1,6 +1,6 @@
 # 006 — Dates and money
 
-**Status:** draft · **Goal:** G2 · **Affects:** libs (schemas, money helpers), api (dates, title, data migration), web (sums, dates), infra (one-off migration of `payflow-dev`, `payflow-test`, `payflow-prod`) · **Stories:** changes [US-INST-01](../product/installments.md#us-inst-01-add-an-installment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) (rules only)
+**Status:** in progress · **Goal:** G2 · **Affects:** libs (schemas, money helpers), api (dates, title, data migration), web (sums, dates), infra (one-off migration of `payflow-dev`, `payflow-test`, `payflow-prod`) · **Stories:** changes [US-INST-01](../product/installments.md#us-inst-01-add-an-installment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) (rules only)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -42,7 +42,7 @@
 - **Rollback:** each step is its own pull request. If one breaks production, redeploy the previous Render deploy or promote the previous Vercel deployment and revert the merge. The data migration is rolled back with `--restore` while the API still reads both formats (until T8).
 
 ## Tasks
-- [ ] T1 Library + API: only real dates (`z.iso.date()`), whole month counts (`MONTH_COUNT_INTEGER`), with translations. Tests first.
+- [x] T1 Library + API: only real dates (`z.iso.date()`), whole month counts (`MONTH_COUNT_INTEGER`), with translations. Tests first.
 - [ ] T2 Library: money helpers (`toQepiks`, `sumAmounts`) and the 2-decimals check (`…_DECIMALS` codes, translations); the total check sums in qəpiks. Tests first.
 - [ ] T3 Web: use the shared money helpers; remove `utils/math.ts`'s summing helpers. Manual check of add and edit.
 - [ ] T4 API: save the title trimmed. Test first.
