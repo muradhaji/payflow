@@ -1,0 +1,54 @@
+# 006 — Dates and money
+
+**Status:** draft · **Goal:** G2 · **Affects:** libs (schemas, money helpers), api (dates, title, data migration), web (sums, dates), infra (one-off migration of `payflow-dev`, `payflow-test`, `payflow-prod`) · **Stories:** changes [US-INST-01](../product/installments.md#us-inst-01-add-an-installment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) (rules only)
+
+<!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
+
+## Why
+- **Calendar dates are stored as moments in time** ([M1](../archive/assessment-2026-11.md#4-findings)). A start or payment date is sent as `2026-10-01`, stored as midnight UTC, and returned as `2026-10-01T00:00:00.000Z`. The web app reads that in local time, so west of UTC it shows **30 September**, and the month filters (overdue, this month) can move a payment to the wrong month. Since [spec 005](005-payment-state.md), the edit form then sends the shifted date back and the save is refused (`PAID_PAYMENT_LOCKED`).
+- **Impossible dates are accepted:** `2026-02-30` is saved as 2 March ([Known issues](../architecture.md#known-issues), quirk 1).
+- **Money is handled as floating-point numbers** ([M2](../archive/assessment-2026-11.md#4-findings), quirk 2). The server accepts amounts like `0.001`, the total is compared with a float sum, and the web app adds amounts up with its own cent-rounding helpers (`apps/web/src/utils/math.ts`) in about 40 places.
+- **Two smaller input quirks** (quirks 3 and 4): a title is saved with the spaces around it, and a month count of `1.5` passes its own check and then fails with a confusing "wrong number of payments".
+
+## What
+- **Calendar dates are plain `YYYY-MM-DD` strings** everywhere: in requests, in the database and in responses, for `startDate` and each payment's `date`. Only real dates are accepted (`2026-02-30` → `400 …_DATE_INVALID`). The paid date (`paidDate`) and the timestamps stay moments in time, because they record when something happened.
+- **Money has at most 2 decimals.** An amount with more answers `400 AMOUNT_DECIMALS` (or `MONTHLY_PAYMENT_AMOUNT_DECIMALS`, with the payment's index). Totals are added up in whole qəpiks by **one shared function** in `@payflow/schemas`, used by the API's total check and the web app. Amounts stay numbers in AZN (e.g. `33.33`) on the wire and in the database.
+- **The title is saved trimmed:** `"  Phone  "` is saved as `"Phone"`.
+- **The month count must be a whole number** (`1.5` → `400 MONTH_COUNT_INTEGER`).
+- **Existing data is migrated** once: every stored `startDate` and payment `date` becomes its `YYYY-MM-DD` string (the UTC calendar day it was saved as). A script does this with a dry run and a backup, first on `payflow-dev` and `payflow-test`, then (by Murad) on `payflow-prod`.
+
+**Not included:** storing money as whole qəpiks in the database and on the wire (see How), currencies other than AZN, choosing a paid date other than today, the edit form's rebuild that assumes paid payments are the earliest months, the language switcher label.
+
+## Done when
+1. `2026-02-30`, `2026-04-31` and `2026-02-29` (not a leap year) answer `400 START_DATE_INVALID` / `MONTHLY_PAYMENT_DATE_INVALID` (tests).
+2. Every installment response returns `startDate` and each `date` as `YYYY-MM-DD` (tests), and the database stores them as strings (checked by the migration script's verify step on all three databases).
+3. With the computer's time zone set west of UTC (e.g. `America/New_York`), the app shows the same dates and month filters as in Baku, and editing an installment with paid payments works (manual check).
+4. `0.001` or `100.005` as an amount answers `400 …_DECIMALS`; payment totals are compared in qəpiks by the shared function, and the web app uses the same function (tests; `grep` finds no other summing helper in `apps/web/src`).
+5. A title sent as `"  Phone  "` is saved as `"Phone"`, and `monthCount: 1.5` answers `400 MONTH_COUNT_INTEGER` (tests).
+6. The input quirks 1–4 are gone from [Known issues](../architecture.md#known-issues).
+7. After deploy and the migration, the [smoke test](../smoke-test.md) passes on production.
+
+## How
+- **Dates as strings, not moments:** a payment's date is a day on the calendar, not a moment, so it is stored and sent as text. Comparing and sorting `YYYY-MM-DD` strings works as text, and the web app's `dayjs('2026-10-01')` already reads a plain date as a local calendar day, so the filters and formatting need no time-zone code. Zod 4's `z.iso.date()` checks that the day exists, including leap years.
+- **Decision — money stays in AZN, rounded to 2 decimals, summed in qəpiks.** The alternative is whole qəpiks (`3333` instead of `33.33`) in the database, the API and the web app. That is the textbook answer, but it touches about 40 places in the web app, every stored amount, and the API contract, for little gain here: with at most 2 decimals and sums done in whole qəpiks, a `number` represents every amount exactly enough. The shared helpers (`toQepiks`, `sumAmounts`) are the only place that does money arithmetic; switching to qəpiks later stays possible.
+- **Migration, safe for production:**
+  1. The API first learns to **read both** formats: a stored date that is still a `Date` is returned as its UTC `YYYY-MM-DD`, and every new save stores a string. Deployed before any data changes.
+  2. A script (`apps/api/scripts/migrate-006-dates.ts`) converts stored dates. `--dry-run` (default) prints what would change; `--apply` writes a JSON backup of every installment it changes first, then updates them; `--verify` checks that no `Date` values are left. It reads the connection string from an environment variable and prints the database name before doing anything.
+  3. Murad runs it on `payflow-prod` (backup, dry run, apply, verify). Atlas's free plan has no automatic backups, so the script's JSON backup is the rollback: a `--restore <file>` option writes it back.
+  4. Then the API drops the "read both" code.
+- **Paid-payment lock ([spec 005](005-payment-state.md)):** with string dates, "same date" becomes a plain string comparison, which removes the time-zone caveat from 005's Retro.
+- **New codes** (with az and en texts): `AMOUNT_DECIMALS`, `MONTHLY_PAYMENT_AMOUNT_DECIMALS`, `MONTH_COUNT_INTEGER`.
+- **Tests first,** as in specs 004 and 005: each change starts with a failing API test.
+- **Rollback:** each step is its own pull request. If one breaks production, redeploy the previous Render deploy or promote the previous Vercel deployment and revert the merge. The data migration is rolled back with `--restore` while the API still reads both formats (until T8).
+
+## Tasks
+- [ ] T1 Library + API: only real dates (`z.iso.date()`), whole month counts (`MONTH_COUNT_INTEGER`), with translations. Tests first.
+- [ ] T2 Library: money helpers (`toQepiks`, `sumAmounts`) and the 2-decimals check (`…_DECIMALS` codes, translations); the total check sums in qəpiks. Tests first.
+- [ ] T3 Web: use the shared money helpers; remove `utils/math.ts`'s summing helpers. Manual check of add and edit.
+- [ ] T4 API: save the title trimmed. Test first.
+- [ ] T5 API: return `startDate` and `date` as `YYYY-MM-DD` and store new dates as strings, while still reading stored `Date` values; the paid-payment lock compares strings. Tests first.
+- [ ] T6 Web: check dates and month filters with a time zone west of UTC; fix any place that still turns a date into a moment. Manual check.
+- [ ] T7 Script: `migrate-006-dates.ts` (dry run, backup, apply, verify, restore); run on `payflow-dev` and `payflow-test`.
+- [ ] T8 (Murad) Run the script on `payflow-prod`: dry run, apply (with backup), verify.
+- [ ] T9 API: drop the code that reads stored `Date` values; the Mongoose schema stores dates as strings.
+- [ ] T10 Update the feature files in `product/` (rules and bugs of US-INST-01/04), [`architecture.md`](../architecture.md) (Known issues, M1/M2) and `roadmap.md`; run the smoke test; set status to `done`.
