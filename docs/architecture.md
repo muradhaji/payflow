@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-11-29 (end of [spec 004](specs/004-shared-schemas.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-11-30 (end of [spec 005](specs/005-payment-state.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -112,6 +112,15 @@ Errors are returned as `{ message: ERROR_CODE }`. The web app translates the cod
 - **Rules:** every Zod message is an error code from `messages.ts`. A new code also needs its translations in `apps/web/src/locales/`. Checks that compare fields run as soon as the fields they read are valid (`fieldsValid`), so forms show every error at once, while the API still answers field issues first.
 - **Deploys:** a change in `libs/` alone redeploys the API (`libs/**` in `render.yaml`) and rebuilds the web app (`nx-ignore` follows the Nx graph); a docs-only change does neither (checked in [004/T9](specs/004-shared-schemas.md#tasks)).
 
+## Payment state (spec 005)
+
+The server owns whether a payment is paid and when. How it was built: [spec 005](specs/005-payment-state.md#how).
+
+- **Mark paid or unpaid:** `PATCH /api/installments/payments` with `{ paid, payments: [{ installmentId, paymentId }] }` **sets** the state, so the same request twice gives the same result. Becoming paid sets the paid date to the server's time; an already paid payment keeps its date; unpaid clears it. If any named payment is missing, nothing is saved (`404 PAYMENT_NOT_FOUND`). There is no database transaction: all payments are checked first, then saved.
+- **Create:** only each payment's date and amount are used; every payment starts unpaid with a new id.
+- **Update:** paid payments must come back by `_id` with the same date and amount, none may be left out, and none may become paid or unpaid (`400 PAID_PAYMENT_LOCKED`). The server keeps their stored paid state and date. Unpaid payments are taken as sent, keeping their `_id` when it matches a stored unpaid payment.
+- **Version (no lost updates):** installments use Mongoose's `optimisticConcurrency`, so every save checks and increases `__v`. An update must send `version` (the `__v` it loaded); a different or missing one answers `409 INSTALLMENT_CHANGED`. A save that loses a race (`VersionError`) gets the same answer from the error handler. The web app sends `version` from the installment its edit form loaded.
+
 ## API safety (spec 002)
 
 - **Errors** ([002/T3](specs/002-backend-hardening.md#tasks), [002/T4](specs/002-backend-hardening.md#tasks)): Express 5 passes errors from `async` handlers to one error handler (`middleware/error.middleware.ts`), which answers `500 UNKNOWN` and logs the error. A duplicate username at the database answers `400 USERNAME_EXISTS`. A request without a JSON body gets `req.body = {}`.
@@ -153,4 +162,4 @@ Still open (details in the [assessment findings](archive/assessment-2026-11.md#4
 
   Any of these goes together with allowing only Render's published outbound IP ranges for production, and the developer's current IP (the Atlas "Add current IP address" button) for local development.
 
-Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low".
+Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`.
