@@ -86,6 +86,16 @@ describe('POST /api/installments', () => {
     expect(res.status).toBe(201);
   });
 
+  // Spec 006: the title is saved without the spaces around it.
+  it('saves the title trimmed', async () => {
+    const res = await create(owner, {
+      ...installmentPayload(),
+      title: '  Phone  ',
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.title).toBe('Phone');
+  });
+
   it('accepts the 29th of February in a leap year', async () => {
     const res = await create(owner, {
       ...installmentPayload(),
@@ -464,6 +474,17 @@ describe('PUT /api/installments/:id with paid payments', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.monthlyPayments[0]).toEqual(installment.monthlyPayments[0]);
+  });
+
+  it('saves the title trimmed', async () => {
+    const installment = (await create(owner)).body;
+    const res = await update(owner, installment._id, {
+      ...installmentPayload(),
+      version: installment.__v,
+      title: '  Laptop  ',
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.title).toBe('Laptop');
   });
 
   it('keeps the id of an unpaid payment that is sent back', async () => {
