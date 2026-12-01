@@ -32,10 +32,11 @@ const installmentShape = (user: TestUser, body = installmentPayload()) => ({
   title: body.title,
   amount: body.amount,
   monthCount: body.monthCount,
-  startDate: `${body.startDate}T00:00:00.000Z`,
+  // Calendar dates come back as YYYY-MM-DD, as they were sent (spec 006).
+  startDate: body.startDate,
   monthlyPayments: body.monthlyPayments.map((payment) => ({
     _id: expect.any(String),
-    date: `${payment.date}T00:00:00.000Z`,
+    date: payment.date,
     amount: payment.amount,
     paid: false,
     paidDate: null,
