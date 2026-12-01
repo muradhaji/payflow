@@ -1,5 +1,9 @@
 import { Request, Response } from 'express';
-import { IMonthlyPayment, Installment } from '../models/installment.model';
+import {
+  IMonthlyPayment,
+  Installment,
+  toCalendarDate,
+} from '../models/installment.model';
 import {
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
@@ -64,9 +68,6 @@ export const getInstallmentById = async (
 
 type SentPayment = MonthlyPaymentInput & { _id?: unknown; paid?: unknown };
 
-const sameDay = (stored: Date, sent: string) =>
-  stored.toISOString().slice(0, 10) === sent.slice(0, 10);
-
 // The new schedule of an update, or null if it would change a paid payment
 // (spec 005). Paid payments must come back by _id with the same date and
 // amount, none may be left out, and no payment can become paid. The server
@@ -86,7 +87,7 @@ function nextSchedule(
     if (match?.paid) {
       const unchanged =
         payment.paid !== false &&
-        sameDay(match.date, payment.date) &&
+        toCalendarDate(match.date) === payment.date &&
         +payment.amount.toFixed(2) === +match.amount.toFixed(2);
       if (!unchanged) return null;
       next.push(match);
@@ -94,7 +95,7 @@ function nextSchedule(
       if (payment.paid === true) return null;
       next.push({
         ...(match ? { _id: match._id } : {}),
-        date: new Date(payment.date),
+        date: payment.date,
         amount: payment.amount,
         paid: false,
         paidDate: null,

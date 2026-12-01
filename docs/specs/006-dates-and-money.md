@@ -46,7 +46,7 @@
 - [x] T2 Library: money helpers (`toQepiks`, `sumAmounts`) and the 2-decimals check (`…_DECIMALS` codes, translations); the total check sums in qəpiks. Tests first.
 - [x] T3 Web: use the shared money helpers; remove `utils/math.ts`'s summing helpers. Manual check of add and edit.
 - [x] T4 API: save the title trimmed. Test first.
-- [ ] T5 API: return `startDate` and `date` as `YYYY-MM-DD` and store new dates as strings, while still reading stored `Date` values; the paid-payment lock compares strings. Tests first.
+- [x] T5 API: return `startDate` and `date` as `YYYY-MM-DD` and store new dates as strings, while still reading stored `Date` values; the paid-payment lock compares strings. Tests first.
 - [ ] T6 Web: check dates and month filters with a time zone west of UTC; fix any place that still turns a date into a moment. Manual check.
 - [ ] T7 Script: `migrate-006-dates.ts` (dry run, backup, apply, verify, restore); run on `payflow-dev` and `payflow-test`.
 - [ ] T8 (Murad) Run the script on `payflow-prod`: dry run, apply (with backup), verify.
