@@ -44,7 +44,7 @@ As a user, I can delete an installment with all its payments.
 | Total amount | More than 0, at most 2 decimals, in AZN (₼) only |
 | Number of months | Whole number, at least 1, no upper limit |
 | Dates | A real calendar day as `YYYY-MM-DD` (`2026-02-30` is rejected); shown as the same day in every time zone |
-| Monthly payments | Count equals the number of months, each amount has at most 2 decimals, and the sum equals the total (added up in qəpiks) |
+| Monthly payments | Count equals the number of months, each amount has at most 2 decimals, and the sum equals the total exactly (no rounding errors) |
 
 Since [spec 006](../specs/006-dates-and-money.md), the app and the server check all of these the same way.
 

@@ -58,7 +58,7 @@ afterAll(async () => {
 });
 
 describe('POST /api/installments', () => {
-  // Spec 006: totals are added up in whole qəpiks, so cents that do not add
+  // Spec 006: totals are added up in whole minor units, so cents that do not add
   // up exactly as floating-point numbers still match.
   it('accepts payments whose cents add up exactly to the amount', async () => {
     const res = await create(owner, {
