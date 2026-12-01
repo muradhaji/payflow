@@ -47,7 +47,7 @@
 - [x] T3 Web: use the shared money helpers; remove `utils/math.ts`'s summing helpers. Manual check of add and edit.
 - [x] T4 API: save the title trimmed. Test first.
 - [x] T5 API: return `startDate` and `date` as `YYYY-MM-DD` and store new dates as strings, while still reading stored `Date` values; the paid-payment lock compares strings. Tests first.
-- [ ] T6 Web: check dates and month filters with a time zone west of UTC; fix any place that still turns a date into a moment. Manual check.
+- [x] T6 Web: check dates and month filters with a time zone west of UTC; fix any place that still turns a date into a moment. Manual check. (No code change needed: every web date operation works in local time. The web app's dayjs operations, run in Node under 6 time zones, show the old API value `2026-10-01T00:00:00.000Z` as 30 Sep, month 2026-09, edit form `2026-09-30` in New York, Los Angeles and Honolulu, and the new `2026-10-01` as 1 Oct everywhere. The real-browser check in a western time zone is part of the T10 smoke test.)
 - [ ] T7 Script: `migrate-006-dates.ts` (dry run, backup, apply, verify, restore); run on `payflow-dev` and `payflow-test`.
 - [ ] T8 (Murad) Run the script on `payflow-prod`: dry run, apply (with backup), verify.
 - [ ] T9 API: drop the code that reads stored `Date` values; the Mongoose schema stores dates as strings.
