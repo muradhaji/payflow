@@ -49,11 +49,11 @@
 - [x] T5 API: return `startDate` and `date` as `YYYY-MM-DD` and store new dates as strings, while still reading stored `Date` values; the paid-payment lock compares strings. Tests first.
 - [x] T6 Web: check dates and month filters with a time zone west of UTC; fix any place that still turns a date into a moment. Manual check. (No code change needed: every web date operation works in local time. The web app's dayjs operations, run in Node under 6 time zones, show the old API value `2026-10-01T00:00:00.000Z` as 30 Sep, month 2026-09, edit form `2026-09-30` in New York, Los Angeles and Honolulu, and the new `2026-10-01` as 1 Oct everywhere. The real-browser check in a western time zone is part of the T10 smoke test.)
 - [x] T7 Script: `migrate-006-dates.ts` (dry run, backup, apply, verify, restore); run on `payflow-dev` and `payflow-test`. (Full cycle checked on 3 seeded old-format installments in `payflow-test`, then removed; `payflow-dev`: 4 installments migrated and verified.)
-- [ ] T8 (Murad) Run the script on `payflow-prod`: dry run, apply (with backup), verify.
+- [x] T8 (Murad) Run the script on `payflow-prod`: dry run, apply (with backup), verify. (Run by Claude with Murad's go-ahead on 2026-12-02: 12 installments, 116 calendar dates, all at midnight UTC; backup `~/payflow-prod-before-006.json`; verify passed.)
   From `apps/api`, with the `payflow-prod` connection string in `MONGO_URI` (never in an argument):
   1. `npx ts-node --transpile-only scripts/migrate-006-dates.ts --db payflow-prod` (dry run: check the listed days)
   2. `… --db payflow-prod --apply --backup ~/payflow-prod-before-006.json` (keep this file until spec 006 is done)
   3. `… --db payflow-prod --verify`
   Rollback, while the API still reads both formats (before T9): `… --db payflow-prod --restore ~/payflow-prod-before-006.json`.
-- [ ] T9 API: drop the code that reads stored `Date` values; the Mongoose schema stores dates as strings.
+- [x] T9 API: drop the code that reads stored `Date` values; the Mongoose schema stores dates as strings.
 - [ ] T10 Update the feature files in `product/` (rules and bugs of US-INST-01/04), [`architecture.md`](../architecture.md) (Known issues, M1/M2) and `roadmap.md`; run the smoke test; set status to `done`.
