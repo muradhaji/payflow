@@ -252,6 +252,8 @@ export const az = {
             'Məbləğ ədəd tipində olmalıdır.',
           [ERROR_MESSAGES.INSTALLMENT.AMOUNT_POSITIVE]:
             `Məbləğ müsbət olmalıdır.`,
+          [ERROR_MESSAGES.INSTALLMENT.AMOUNT_DECIMALS]:
+            'Məbləğdə ən çox 2 onluq rəqəm ola bilər.',
 
           [ERROR_MESSAGES.INSTALLMENT.START_DATE_REQUIRED]:
             'Başlama tarixi mütləqdir.',
@@ -291,6 +293,8 @@ export const az = {
             'Ödəniş məbləği ədəd tipində olmalıdır.',
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_AMOUNT_POSITIVE]:
             `Ödəniş məbləği müsbət olmalıdır.`,
+          [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_AMOUNT_DECIMALS]:
+            'Ödəniş məbləğində ən çox 2 onluq rəqəm ola bilər.',
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_INVALID]:
             'Ödəniş məlumatı yanlışdır.',
         },

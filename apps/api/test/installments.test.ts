@@ -57,6 +57,35 @@ afterAll(async () => {
 });
 
 describe('POST /api/installments', () => {
+  // Spec 006: totals are added up in whole qəpiks, so cents that do not add
+  // up exactly as floating-point numbers still match.
+  it('accepts payments whose cents add up exactly to the amount', async () => {
+    const res = await create(owner, {
+      ...installmentPayload(),
+      amount: 100,
+      monthCount: 3,
+      monthlyPayments: [
+        { date: '2026-01-15', amount: 33.33 },
+        { date: '2026-02-15', amount: 33.33 },
+        { date: '2026-03-15', amount: 33.34 },
+      ],
+    });
+    expect(res.status).toBe(201);
+  });
+
+  it('accepts an amount with 2 decimals', async () => {
+    const res = await create(owner, {
+      ...installmentPayload(),
+      amount: 0.3,
+      monthCount: 2,
+      monthlyPayments: [
+        { date: '2026-01-15', amount: 0.1 },
+        { date: '2026-02-15', amount: 0.2 },
+      ],
+    });
+    expect(res.status).toBe(201);
+  });
+
   it('accepts the 29th of February in a leap year', async () => {
     const res = await create(owner, {
       ...installmentPayload(),
@@ -119,6 +148,12 @@ describe('POST /api/installments', () => {
     ['no amount', { ...valid, amount: undefined }, 'AMOUNT_REQUIRED'],
     ['an amount as text', { ...valid, amount: '300' }, 'AMOUNT_NUMBER'],
     ['a negative amount', { ...valid, amount: -300 }, 'AMOUNT_POSITIVE'],
+    // Spec 006: money has at most 2 decimals.
+    [
+      'an amount with 3 decimals',
+      { ...valid, amount: 300.001 },
+      'AMOUNT_DECIMALS',
+    ],
     ['an amount of 0', { ...valid, amount: 0 }, 'AMOUNT_POSITIVE'],
     [
       'no month count',
@@ -230,6 +265,11 @@ describe('POST /api/installments', () => {
       'a negative amount',
       withPayment(1, { amount: -100 }),
       'MONTHLY_PAYMENT_AMOUNT_POSITIVE',
+    ],
+    [
+      'an amount with 3 decimals',
+      withPayment(1, { amount: 100.005 }),
+      'MONTHLY_PAYMENT_AMOUNT_DECIMALS',
     ],
     [
       'an amount of 0',
