@@ -1,9 +1,5 @@
 import { Request, Response } from 'express';
-import {
-  IMonthlyPayment,
-  Installment,
-  toCalendarDate,
-} from '../models/installment.model';
+import { IMonthlyPayment, Installment } from '../models/installment.model';
 import {
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
@@ -87,7 +83,7 @@ function nextSchedule(
     if (match?.paid) {
       const unchanged =
         payment.paid !== false &&
-        toCalendarDate(match.date) === payment.date &&
+        match.date === payment.date &&
         +payment.amount.toFixed(2) === +match.amount.toFixed(2);
       if (!unchanged) return null;
       next.push(match);
