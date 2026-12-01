@@ -32,7 +32,6 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useTranslation } from 'react-i18next';
 import { showNotification } from '@mantine/notifications';
 
-import { sumByKeyDecimal } from '../../../utils/math';
 import utilStyles from '../../../styles/utils.module.css';
 
 import type {
@@ -56,6 +55,8 @@ import {
   fieldsValid,
   installmentSchema,
   VALIDATION,
+  sumAmounts,
+  splitAmount,
 } from '@payflow/schemas';
 import { apiErrorMessage } from '../../../utils/apiError';
 
@@ -143,9 +144,10 @@ const EditInstallment = () => {
     useCallback((): MonthlyPaymentFormValues[] => {
       const paidPayments = monthlyPayments.filter((p) => p.paid);
       const newMonthCount = monthCount - paidPayments.length;
-      const remainingAmount = +(
-        amount - sumByKeyDecimal(paidPayments, 'amount')
-      ).toFixed(2);
+      const remainingAmount = sumAmounts([
+        amount,
+        ...paidPayments.map((p) => -p.amount),
+      ]);
 
       if (
         !amount ||
@@ -161,25 +163,15 @@ const EditInstallment = () => {
         DATE_FORMATS.START_DATE
       ).add(paidPayments.length, 'month');
 
-      const payments: MonthlyPaymentFormValues[] = [];
-      const baseAmount =
-        Math.floor((remainingAmount * 100) / newMonthCount) / 100;
-      const remaining = +(remainingAmount - baseAmount * newMonthCount).toFixed(
-        2
+      const payments = splitAmount(remainingAmount, newMonthCount).map(
+        (part, i) => ({
+          date: monthlyPaymentBaseDate
+            .add(i, 'month')
+            .format(DATE_FORMATS.START_DATE),
+          amount: part,
+          paid: false,
+        })
       );
-
-      for (let i = 0; i < newMonthCount; i++) {
-        const date = monthlyPaymentBaseDate
-          .add(i, 'month')
-          .format(DATE_FORMATS.START_DATE);
-        let amount = baseAmount;
-
-        if (i === newMonthCount - 1) {
-          amount = +(amount + remaining).toFixed(2);
-        }
-
-        payments.push({ date, amount: +amount.toFixed(2), paid: false });
-      }
 
       return [...paidPayments, ...payments];
     }, [amount, monthCount]);
@@ -244,7 +236,7 @@ const EditInstallment = () => {
         message: t(
           `forms.installment.errors.form.${errors.monthlyPayments?.root.message}`,
           {
-            sum: sumByKeyDecimal(watchedMonthlyPayments, 'amount'),
+            sum: sumAmounts(watchedMonthlyPayments.map((p) => p.amount)),
             amount: amount,
           }
         ),

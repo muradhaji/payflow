@@ -20,7 +20,6 @@ import { showNotification } from '@mantine/notifications';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { useTranslation } from 'react-i18next';
 
-import { sumByKeyDecimal } from '../../utils/math';
 import utilStyles from '../../styles/utils.module.css';
 
 import FilteredPaymentsCard from './FilteredPaymentsCard/FilteredPaymentsCard';
@@ -37,6 +36,7 @@ import {
 } from '../../features/installments/installmentsSlice';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { apiErrorMessage } from '../../utils/apiError';
+import { sumAmounts } from '@payflow/schemas';
 
 const FilterRemaining = () => {
   const dispatch = useAppDispatch();
@@ -154,9 +154,10 @@ const FilterRemaining = () => {
           <>
             <FilterHeader
               title={t('components.filters.remaining.totalLabel')}
-              amount={sumByKeyDecimal(
-                filteredInstallments.flatMap((i) => i.monthlyPayments),
-                'amount'
+              amount={sumAmounts(
+                filteredInstallments
+                  .flatMap((i) => i.monthlyPayments)
+                  .map((p) => p.amount)
               )}
               type='remaining'
             />

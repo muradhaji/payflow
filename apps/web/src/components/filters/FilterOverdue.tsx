@@ -21,7 +21,6 @@ import {
 } from '@tabler/icons-react';
 import { showNotification } from '@mantine/notifications';
 
-import { sumByKeyDecimal } from '../../utils/math';
 import utilStyles from '../../styles/utils.module.css';
 
 import FilteredPaymentsCard from './FilteredPaymentsCard/FilteredPaymentsCard';
@@ -39,6 +38,7 @@ import { useSelectedPayments } from '../../hooks/useSelectedPayments';
 import { useFilteredInstallments } from '../../hooks/useFilteredInstallments';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { apiErrorMessage } from '../../utils/apiError';
+import { sumAmounts } from '@payflow/schemas';
 
 const FilterOverdue = () => {
   const dispatch = useAppDispatch();
@@ -157,9 +157,10 @@ const FilterOverdue = () => {
           <>
             <FilterHeader
               title={t('components.filters.overdue.totalLabel')}
-              amount={sumByKeyDecimal(
-                filteredInstallments.flatMap((i) => i.monthlyPayments),
-                'amount'
+              amount={sumAmounts(
+                filteredInstallments
+                  .flatMap((i) => i.monthlyPayments)
+                  .map((p) => p.amount)
               )}
               type='overdue'
             />
