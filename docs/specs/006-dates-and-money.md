@@ -82,4 +82,4 @@
 **Next time**
 - Keep old-vs-new comparisons for any change to money or date logic.
 - Remove `MONGO_URI_PROD` from `apps/api/.env` once it is no longer needed, or rotate the password.
-- Next on the roadmap: [007](../roadmap.md) (API client lib and data fetching for the web app).
+- Next on the roadmap: [008](../roadmap.md) (API client lib and data fetching for the web app).
