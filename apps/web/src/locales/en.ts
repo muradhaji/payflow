@@ -264,6 +264,8 @@ export const en = {
             'Month count must be a number.',
           [ERROR_MESSAGES.INSTALLMENT.MONTH_COUNT_MIN]:
             'At least {{count}} month(s) required.',
+          [ERROR_MESSAGES.INSTALLMENT.MONTH_COUNT_INTEGER]:
+            'Number of months must be a whole number.',
 
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENTS_REQUIRED]:
             'Monthly payments are required.',

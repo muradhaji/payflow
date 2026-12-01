@@ -266,6 +266,8 @@ export const az = {
             'Ayların sayı ədəd tipində olmalıdır.',
           [ERROR_MESSAGES.INSTALLMENT.MONTH_COUNT_MIN]:
             'Ən azı {{count}} ay tələb olunur.',
+          [ERROR_MESSAGES.INSTALLMENT.MONTH_COUNT_INTEGER]:
+            'Ayların sayı tam ədəd olmalıdır.',
 
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENTS_REQUIRED]:
             'Aylıq ödənişlər mütləqdir.',

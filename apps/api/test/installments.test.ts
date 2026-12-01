@@ -57,6 +57,14 @@ afterAll(async () => {
 });
 
 describe('POST /api/installments', () => {
+  it('accepts the 29th of February in a leap year', async () => {
+    const res = await create(owner, {
+      ...installmentPayload(),
+      startDate: '2028-02-29',
+    });
+    expect(res.status).toBe(201);
+  });
+
   it('answers 201 with the new installment', async () => {
     const res = await create(owner);
     expect(res.status).toBe(201);
@@ -144,6 +152,23 @@ describe('POST /api/installments', () => {
       { ...valid, startDate: '2026-13-45' },
       'START_DATE_INVALID',
     ],
+    // Spec 006: only real calendar days (JavaScript's Date.parse rolls
+    // these over into the next month).
+    [
+      'the 30th of February',
+      { ...valid, startDate: '2026-02-30' },
+      'START_DATE_INVALID',
+    ],
+    [
+      'the 29th of February in a common year',
+      { ...valid, startDate: '2026-02-29' },
+      'START_DATE_INVALID',
+    ],
+    [
+      'a fractional month count',
+      { ...valid, monthCount: 1.5 },
+      'MONTH_COUNT_INTEGER',
+    ],
     [
       'no monthly payments',
       { ...valid, monthlyPayments: undefined },
@@ -184,6 +209,11 @@ describe('POST /api/installments', () => {
     [
       'a date in another format',
       withPayment(1, { date: '15/02/2026' }),
+      'MONTHLY_PAYMENT_DATE_INVALID',
+    ],
+    [
+      'the 31st of April',
+      withPayment(1, { date: '2026-04-31' }),
       'MONTHLY_PAYMENT_DATE_INVALID',
     ],
     [

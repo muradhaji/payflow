@@ -25,7 +25,10 @@ const title = z
     E.TITLE_MAX_LENGTH
   );
 
-// A YYYY-MM-DD string that is a real date.
+// A YYYY-MM-DD string that is a real calendar day (spec 006): z.iso.date()
+// rejects days like 2026-02-30, which Date.parse rolls over into March.
+const realDate = z.iso.date();
+
 const date = (
   pattern: RegExp,
   required: string,
@@ -36,7 +39,7 @@ const date = (
     .string(typeError(required, wrongType))
     .min(1, required)
     .refine(
-      (value) => pattern.test(value) && !isNaN(Date.parse(value)),
+      (value) => pattern.test(value) && realDate.safeParse(value).success,
       invalid
     );
 
@@ -89,7 +92,8 @@ export const installmentSchema = z
     ),
     monthCount: z
       .number(typeError(E.MONTH_COUNT_REQUIRED, E.MONTH_COUNT_NUMBER))
-      .min(VALIDATION.INSTALLMENT.MONTH_COUNT_MIN, E.MONTH_COUNT_MIN),
+      .min(VALIDATION.INSTALLMENT.MONTH_COUNT_MIN, E.MONTH_COUNT_MIN)
+      .int(E.MONTH_COUNT_INTEGER),
     startDate: date(
       REGEX.INSTALLMENT.START_DATE,
       E.START_DATE_REQUIRED,
