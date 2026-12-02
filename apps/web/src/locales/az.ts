@@ -457,6 +457,8 @@ export const az = {
       'Seçilmiş ödənişlərdən biri yanlışdır.',
     [ERROR_MESSAGES.INSTALLMENT.PAYMENT_NOT_FOUND]:
       'Seçilmiş ödənişlərdən bəziləri artıq mövcud deyil. Səhifəni yeniləyib yenidən cəhd edin.',
+    [ERROR_MESSAGES.INSTALLMENT.PAYMENTS_NOT_IN_ORDER]:
+      'Ödənişləri yalnız sıra ilə ödəmək və ləğv etmək olar.',
     [ERROR_MESSAGES.INSTALLMENT.PAID_PAYMENT_LOCKED]:
       'Ödənilmiş ödənişlər dəyişdirilə bilməz.',
     [ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED]:

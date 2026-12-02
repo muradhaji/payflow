@@ -455,6 +455,8 @@ export const en = {
       'A selected payment is invalid.',
     [ERROR_MESSAGES.INSTALLMENT.PAYMENT_NOT_FOUND]:
       'Some selected payments no longer exist. Reload the page and try again.',
+    [ERROR_MESSAGES.INSTALLMENT.PAYMENTS_NOT_IN_ORDER]:
+      'Payments must be paid and cancelled in order, month by month.',
     [ERROR_MESSAGES.INSTALLMENT.PAID_PAYMENT_LOCKED]:
       'Paid payments cannot be changed.',
     [ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED]:

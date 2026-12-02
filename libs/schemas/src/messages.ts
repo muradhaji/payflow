@@ -73,6 +73,8 @@ export const INSTALLMENT_ERROR_MESSAGES = {
   PAID_BOOLEAN: 'PAID_BOOLEAN',
   PAYMENT_ITEM_INVALID: 'PAYMENT_ITEM_INVALID',
   PAYMENT_NOT_FOUND: 'PAYMENT_NOT_FOUND',
+  // Payments are paid and cancelled in order, month by month (spec 007).
+  PAYMENTS_NOT_IN_ORDER: 'PAYMENTS_NOT_IN_ORDER',
 
   // Updating an installment (spec 005).
   PAID_PAYMENT_LOCKED: 'PAID_PAYMENT_LOCKED',
