@@ -1,0 +1,46 @@
+# 008 — API client and data fetching
+
+**Status:** draft · **Goal:** G3 · **Affects:** web (data fetching, auth state, error handling) · **Stories:** changes [US-AUTH](../product/auth.md) (session expiry); no other user-visible change
+
+<!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
+
+## Why
+- **Every request is written by hand.** `apps/web/src/features/` has 12 `createAsyncThunk`s (4 auth, 8 installments). Each repeats the same `try`/`catch`, the same `rejectWithValue(… || UNKNOWN)`, and its own loading flag in the slice.
+- **The cache is patched by hand.** After a change, pages dispatch `updateInstallments` or `setSelectedInstallment` with the response, or refetch everything; it is easy to forget one, and two pages can show different data.
+- **The login token is stored twice:** redux-persist keeps it under `auth`, and the slice also writes it to `localStorage` as `PAYFLOW_USER`, which is where `api.ts` reads it from.
+- **An expired or invalid login is not noticed.** When the token stops working (it is valid for 30 days, or the user was deleted), every request answers `401`, but the app still looks logged in and shows empty or broken pages. `store.ts` has a `TODO` for it.
+
+## What
+- **One API client** for the web app, built with **RTK Query** (part of Redux Toolkit, already installed): one definition per endpoint, typed with the request and response types from `@payflow/schemas`.
+- **Queries** (list installments, one installment) cache their data, show loading and error states, and refetch when needed. **Mutations** (create, update, delete, pay/cancel, sign-up, login, delete account) mark what they change, so the affected queries refetch by themselves; no manual patching.
+- **One error path:** every failed request turns into the API's error code, which the pages show with `apiErrorMessage` (spec 005), as today.
+- **The token lives once**, in the Redux auth state (persisted by redux-persist); the client reads it from there. `PAYFLOW_USER` is removed.
+- **Session expiry:** a `401` from the API logs the user out, goes to the login page, and shows "Your session has expired. Please log in again." (az: "Sessiyanın vaxtı bitib. Zəhmət olmasa, yenidən daxil olun.", chosen by Murad).
+- **Removed:** the 12 thunks, the slices' loading flags for requests, `api.ts` and the `axios` dependency.
+
+**Not included:** a shared `libs/api-client` package (see How), a mobile app, offline support, refreshing tokens, changing any page's look or behavior (the redesign is [009](../roadmap.md)/[010+](../roadmap.md)), web tests beyond the manual checks.
+
+## Done when
+1. `grep -rn "createAsyncThunk\|axios" apps/web/src` finds nothing, and `axios` is gone from `apps/web/package.json`.
+2. Adding, editing and deleting an installment, and paying or cancelling payments, update every page that shows it without a reload (manual check).
+3. Errors show the same messages as before: a wrong login, a missing payment, an out-of-order payment, a changed installment (manual check).
+4. With an invalid token (e.g. the user deleted in another tab), the next request logs out, opens the login page, and shows the session message (manual check).
+5. The token is stored only by redux-persist: `PAYFLOW_USER` is no longer written, and a user logged in before this change stays logged in after it.
+6. After deploy, the [smoke test](../smoke-test.md) passes on production.
+
+## How
+- **Decision 1 — RTK Query** (`createApi` from `@reduxjs/toolkit`), agreed by Murad (2026-12-03). The app already uses Redux Toolkit and redux-persist, so this adds no dependency and keeps one state tool. The alternative, TanStack Query, is equally capable but would mean two state tools (Redux for auth, TanStack for server data).
+- **Decision 2 — the client lives in the web app** (`apps/web/src/api/`), not in a shared `libs/api-client` package; agreed by Murad (2026-12-03). Today only the web app talks to the API; the request and response types are already shared through `@payflow/schemas`. When the mobile app starts ([roadmap](../roadmap.md) "Later"), the endpoint definitions can move to a library then, with a known second user.
+- **Base query:** `fetchBaseQuery` with the API base URL (`VITE_API_BASE_URL`, checked at start as today) and `prepareHeaders` reading the token from the auth state. A small wrapper turns errors into `{ status, code }` (the API's `message`, or `UNKNOWN` for network errors) and, on `401`, dispatches logout.
+- **Cache tags:** `Installment` (list and each item by id). Mutations invalidate the tags they touch; pay/cancel invalidates the installments it changed.
+- **Step by step, page by page:** the new client is added next to the thunks, each page moves over in its own task, and the thunks and `axios` are removed at the end. Every step keeps the app working.
+- **Rollback:** each step is its own pull request; promote the previous Vercel deployment and revert the merge. The API does not change.
+
+## Tasks
+- [ ] T1 Web: the API client (`createApi`, base query with token, error mapping to codes, `Installment` tags) added to the store, next to the existing thunks.
+- [ ] T2 Web: sign-up, login and delete account use the client; the token is stored only in the Redux auth state (no `PAYFLOW_USER`); a user logged in before stays logged in. Manual check.
+- [ ] T3 Web: the installment list and details use queries (dashboard, filter pages, details, edit form). Manual check.
+- [ ] T4 Web: add, edit, delete, pay and cancel use mutations with cache invalidation; the manual cache patching is removed. Manual check.
+- [ ] T5 Web: session expiry on `401` (logout, login page, message with az and en texts). Manual check.
+- [ ] T6 Web: remove the thunks, the request loading flags, `api.ts`, `THUNKS` and `axios`.
+- [ ] T7 Update the feature files in `product/` (auth: session expiry), [`architecture.md`](../architecture.md) (web data fetching) and `roadmap.md`; run the smoke test; set status to `done`.

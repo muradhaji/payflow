@@ -14,7 +14,7 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [005](specs/005-payment-state.md) | Payment state integrity: server-owned paid state, safe updates | G2 Backend | done |
 | [006](specs/006-dates-and-money.md) | Dates and money representation. Also fixes the installment input quirks 1–4 in [Known issues](architecture.md#known-issues), e.g. impossible dates like `2026-02-30` being accepted | G2 Backend | done |
 | [007](specs/007-ordered-payments.md) | Payments in order: pay and cancel month by month (enforced by the API, guided by the web app); schedule logic moved to the shared library | G2 Backend | done |
-| 008 | API client lib and data fetching for the web app | G3 Frontend | planned |
+| [008](specs/008-api-client.md) | API client and data fetching for the web app | G3 Frontend | draft |
 | 009 | Design system and layout (redesign foundation) | G3 Frontend | planned |
 | 010+ | Page redesigns and feature changes (one spec each, defined later) | G3 Frontend | planned |
 
