@@ -56,7 +56,8 @@ import {
   installmentSchema,
   VALIDATION,
   sumAmounts,
-  splitAmount,
+  rebuildSchedule,
+  type SchedulePayment,
 } from '@payflow/schemas';
 import { apiErrorMessage } from '../../../utils/apiError';
 
@@ -95,6 +96,7 @@ const EditInstallment = () => {
     handleSubmit,
     reset,
     watch,
+    getValues,
     trigger,
     formState: { errors },
   } = useForm<InstallmentFormValues>({
@@ -140,50 +142,35 @@ const EditInstallment = () => {
     }
   }, [selectedInstallment, reset]);
 
+  // Rebuilds the unpaid payments when the total or the month count changes.
+  // It starts from the saved payments, which keep their ids even while a
+  // field is briefly empty during typing. Payments are paid in order (spec
+  // 007), so the paid ones are the first months and stay as they are.
   const generateMonthlyPayments =
     useCallback((): MonthlyPaymentFormValues[] => {
-      const paidPayments = monthlyPayments.filter((p) => p.paid);
-      const newMonthCount = monthCount - paidPayments.length;
-      const remainingAmount = sumAmounts([
-        amount,
-        ...paidPayments.map((p) => -p.amount),
-      ]);
-
+      const current = getValues('monthlyPayments') ?? [];
+      if (!selectedInstallment || !amount || !monthCount || !startDate) {
+        return current;
+      }
+      const saved = selectedInstallment.monthlyPayments as SchedulePayment[];
       if (
-        !amount ||
-        !monthCount ||
-        !startDate ||
-        newMonthCount <= 0 ||
-        remainingAmount <= 0
-      )
-        return paidPayments;
-
-      const monthlyPaymentBaseDate = dayjs(
-        startDate,
-        DATE_FORMATS.START_DATE
-      ).add(paidPayments.length, 'month');
-
-      const payments = splitAmount(remainingAmount, newMonthCount).map(
-        (part, i) => ({
-          date: monthlyPaymentBaseDate
-            .add(i, 'month')
-            .format(DATE_FORMATS.START_DATE),
-          amount: part,
-          paid: false,
-        })
-      );
-
-      return [...paidPayments, ...payments];
-    }, [amount, monthCount]);
+        amount === selectedInstallment.amount &&
+        monthCount === selectedInstallment.monthCount
+      ) {
+        return saved;
+      }
+      return rebuildSchedule(amount, monthCount, startDate, saved);
+    }, [selectedInstallment, amount, monthCount, startDate, getValues]);
 
   useEffect(() => {
     const newPayments = generateMonthlyPayments();
-    const isDifferent =
-      JSON.stringify(newPayments) !== JSON.stringify(watchedMonthlyPayments);
-    if (isDifferent) {
+    if (
+      JSON.stringify(newPayments) !==
+      JSON.stringify(getValues('monthlyPayments'))
+    ) {
       replace(newPayments);
     }
-  }, [amount, monthCount, replace, generateMonthlyPayments]);
+  }, [generateMonthlyPayments, getValues, replace]);
 
   useEffect(() => {
     trigger('monthlyPayments');
