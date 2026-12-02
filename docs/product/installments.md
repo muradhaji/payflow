@@ -26,11 +26,9 @@ As a user, I can open an installment and see everything about it.
 As a user, I can change an installment's title, total amount and number of months.
 - The start date cannot be changed.
 - Paid payments are locked: their date and amount cannot be changed, they cannot be removed, and editing cannot mark a payment paid or unpaid. The server enforces this ("Paid payments cannot be changed.") and keeps each paid date as stored (since [spec 005](../specs/005-payment-state.md)).
-- Changing the total or the number of months rebuilds the **unpaid** payments: the remaining amount is split evenly over the remaining months, using the same rounding as [US-INST-01](installments.md#us-inst-01-add-an-installment).
+- Changing the total or the number of months rebuilds the **unpaid** payments: the remaining amount is split evenly over the remaining months, using the same rounding as [US-INST-01](installments.md#us-inst-01-add-an-installment). The paid payments are the first months (they are paid in order, see [US-PAY-01](payments.md#us-pay-01-mark-payments-as-paid)) and stay as they are; unpaid payments keep their IDs. Opening the form without changing the total or the number of months keeps the schedule as saved, including amounts set by hand.
 - The number of months cannot be lower than the number of paid payments.
-- **(bug)** The rebuild assumes the paid payments are the earliest months. If a later month was paid first, the rebuilt dates shift or overlap.
 - If the installment changed after I opened the form (for example, a payment was completed in another tab), saving changes nothing and I see "This payment was changed elsewhere. Reload the page and try again."
-- **(bug)** Saving gives the rebuilt unpaid payments new IDs, so a selection of them in another tab no longer matches.
 
 ## US-INST-05 Delete an installment
 As a user, I can delete an installment with all its payments.
