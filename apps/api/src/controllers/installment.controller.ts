@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { IMonthlyPayment, Installment } from '../models/installment.model';
 import {
   ERROR_MESSAGES,
+  isPaidInOrder,
   SUCCESS_MESSAGES,
   type MonthlyPaymentInput,
   type SetPaymentsPaidInput,
@@ -185,6 +186,26 @@ export const setPaymentsPaid = async (
   }
 
   const changed = installmentIds.map((id) => byId.get(id)!);
+
+  // Paid and cancelled in order (spec 007): in each installment the paid
+  // payments must stay its earliest months. Checked before anything is saved.
+  const inOrder = changed.every((installment) =>
+    isPaidInOrder(
+      installment.monthlyPayments.map((p) => ({
+        _id: p._id!.toString(),
+        date: p.date,
+        paid: p.paid,
+      }))
+    )
+  );
+
+  if (!inOrder) {
+    res
+      .status(400)
+      .json({ message: ERROR_MESSAGES.INSTALLMENT.PAYMENTS_NOT_IN_ORDER });
+    return;
+  }
+
   await Promise.all(changed.map((installment) => installment.save()));
 
   res.status(200).json(changed);
