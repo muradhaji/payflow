@@ -40,7 +40,7 @@
 ## Tasks
 - [x] T1 Library: ordering functions and the schedule build/rebuild functions, with Vitest unit tests (the library's first). Tests first.
 - [x] T2 Library: `PAYMENTS_NOT_IN_ORDER` code with az and en texts.
-- [ ] T3 Web: the add form builds its schedule with the library function.
+- [x] T3 Web: the add form builds its schedule with the library function.
 - [ ] T4 Web: the edit form rebuilds with the library function (paid months kept, unpaid ids kept); fixes the rebuild bug and the hook warnings. Manual check.
 - [ ] T5 Web: in-order selection for **COMPLETE** and **CANCEL** (auto-select and auto-unselect, only among the months the page lists), and the card header checkbox fix. Manual check.
 - [ ] T6 API: refuse out-of-order requests (`400 PAYMENTS_NOT_IN_ORDER`), after the web app from T5 is live. Tests first.

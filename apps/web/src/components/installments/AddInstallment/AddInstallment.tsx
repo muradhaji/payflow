@@ -44,7 +44,7 @@ import {
   installmentSchema,
   VALIDATION,
   sumAmounts,
-  splitAmount,
+  buildSchedule,
 } from '@payflow/schemas';
 import type {
   InstallmentFormValues,
@@ -95,11 +95,7 @@ const AddInstallment = () => {
     useCallback((): MonthlyPaymentFormValues[] => {
       if (!amount || !monthCount || !startDate) return [];
 
-      const base = dayjs(startDate, DATE_FORMATS.START_DATE);
-      return splitAmount(amount, monthCount).map((part, i) => ({
-        date: base.add(i, 'month').format(DATE_FORMATS.START_DATE),
-        amount: part,
-      }));
+      return buildSchedule(amount, monthCount, startDate);
     }, [amount, monthCount, startDate]);
 
   useEffect(() => {
