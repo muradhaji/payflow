@@ -88,7 +88,10 @@ const Filters = () => {
         const date = dayjs(payment.date);
         const year = date.year();
         const index = date.month();
-        const monthLabel = date.format('MMM').toUpperCase();
+        const monthLabel = date
+          .locale(i18n.resolvedLanguage ?? 'az')
+          .format('MMM')
+          .toUpperCase();
 
         if (!yearlyData[year]) yearlyData[year] = new Map();
 
@@ -115,7 +118,7 @@ const Filters = () => {
         months: Array.from(monthMap.values()).sort((a, b) => a.index - b.index),
       }))
       .sort((a, b) => a.year - b.year);
-  }, [installments, i18n.language]);
+  }, [installments, i18n.resolvedLanguage]);
 
   return (
     <>

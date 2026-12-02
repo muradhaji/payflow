@@ -7,7 +7,7 @@
 ## Why
 - **Any month can be paid, in any order.** A user can pay March while January and February are still unpaid. Real installment plans are paid month by month; paying early means paying the *next* month.
 - **Out-of-order payments break editing** ([US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) bug). When the total or the number of months changes, the edit form rebuilds the unpaid payments from "start date + number of paid months". With March paid first, that drops January and adds March a second time; the API accepts it, because the total and the count are still right.
-- **The schedule logic lives inside the forms.** The add and edit forms each build the schedule in the component, untested, and the build shows 3 React hook warnings from them.
+- **The schedule logic lives inside the forms.** The add and edit forms each build the schedule in the component, untested, and the web build shows 3 React hook warnings (2 in the edit form, 1 in the dashboard's monthly stats).
 - **A selection bug:** the checkbox in a card's header can't clear that installment's selection unless every payment on the page is selected ([payments](../product/payments.md#known-bugs)).
 
 ## What
@@ -41,7 +41,7 @@
 - [x] T1 Library: ordering functions and the schedule build/rebuild functions, with Vitest unit tests (the library's first). Tests first.
 - [x] T2 Library: `PAYMENTS_NOT_IN_ORDER` code with az and en texts.
 - [x] T3 Web: the add form builds its schedule with the library function.
-- [ ] T4 Web: the edit form rebuilds with the library function (paid months kept, unpaid ids kept); fixes the rebuild bug and the hook warnings. Manual check.
+- [x] T4 Web: the edit form rebuilds with the library function (paid months kept, unpaid ids kept); fixes the rebuild bug and the hook warnings. Manual check. (The rebuild starts from the saved payments: the old code dropped the unpaid payments from the form while the amount field was briefly empty during typing, which also lost their ids. With the saved total and month count, the saved schedule is shown unchanged, so opening the edit page no longer re-splits amounts set by hand.)
 - [ ] T5 Web: in-order selection for **COMPLETE** and **CANCEL** (auto-select and auto-unselect, only among the months the page lists), and the card header checkbox fix. Manual check.
 - [ ] T6 API: refuse out-of-order requests (`400 PAYMENTS_NOT_IN_ORDER`), after the web app from T5 is live. Tests first.
 - [ ] T7 Update the feature files in `product/` (US-PAY-01, US-PAY-02, US-INST-04, Known bugs), [`architecture.md`](../architecture.md) and `roadmap.md`; run the smoke test; set status to `done`.
