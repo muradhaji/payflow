@@ -1,6 +1,6 @@
 # 007 — Payments in order
 
-**Status:** in progress · **Goal:** G2 · **Affects:** libs (ordering rules, schedule rebuild), api (payments route), web (selection, edit form) · **Stories:** changes [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid), [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment)
+**Status:** done (2026-12-03) · **Goal:** G2 · **Affects:** libs (ordering rules, schedule rebuild), api (payments route), web (selection, edit form) · **Stories:** changes [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid), [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -20,12 +20,12 @@
 **Not included:** choosing a paid date other than today, partial payments, an API client for the web app ([008](../roadmap.md)), the language switcher.
 
 ## Done when
-1. Paying March while January is unpaid, paying Jan + Mar, or cancelling January while February is paid answers `400 PAYMENTS_NOT_IN_ORDER` and changes nothing; paying or cancelling in order works, also across several installments in one request (tests).
-2. The schedule functions in `@payflow/schemas` have unit tests, including: an even split, the leftover on the last payment, a rebuild that keeps the paid months and their ids, and a month count lower than the paid months.
-3. In the web app: ticking March on **Remaining** also selects January and February of that installment, and the total shows all three; on **Paid**, ticking January also selects the later paid months; unticking reverses it; the card header checkbox selects and clears its installment (manual check).
-4. Editing an installment's total or month count keeps the paid months where they are and rebuilds only the unpaid ones, with the same ids for months that stay (manual check and unit tests).
-5. The web build shows no React hook warnings.
-6. After deploy, the [smoke test](../smoke-test.md) passes on production.
+1. ✅ Paying March while January is unpaid, paying Jan + Mar, or cancelling January while February is paid answers `400 PAYMENTS_NOT_IN_ORDER` and changes nothing; paying or cancelling in order works, also across several installments in one request (tests).
+2. ✅ The schedule functions in `@payflow/schemas` have unit tests, including: an even split, the leftover on the last payment, a rebuild that keeps the paid months and their ids, and a month count lower than the paid months.
+3. ✅ In the web app: ticking March on **Remaining** also selects January and February of that installment, and the total shows all three; on **Paid**, ticking January also selects the later paid months; unticking reverses it; the card header checkbox selects and clears its installment (manual check).
+4. ✅ Editing an installment's total or month count keeps the paid months where they are and rebuilds only the unpaid ones, with the same ids for months that stay (manual check and unit tests).
+5. ✅ The web build shows no React hook warnings.
+6. ✅ After deploy, the [smoke test](../smoke-test.md) passes on production (2026-12-03; step 1 by Claude, steps 2–10 and the order checks by Murad).
 
 ## How
 - **One rule, in the library:** small pure functions in `libs/schemas/src/payments.ts` (or a new `schedule.ts`), e.g. "the months that must be selected with this one" and "are the paid months a prefix?". The API uses them to refuse a request; the web app uses them to select. Months are ordered by their `YYYY-MM-DD` date ([spec 006](006-dates-and-money.md)), which sorts as text.
@@ -44,4 +44,25 @@
 - [x] T4 Web: the edit form rebuilds with the library function (paid months kept, unpaid ids kept); fixes the rebuild bug and the hook warnings. Manual check. (The rebuild starts from the saved payments: the old code dropped the unpaid payments from the form while the amount field was briefly empty during typing, which also lost their ids. With the saved total and month count, the saved schedule is shown unchanged, so opening the edit page no longer re-splits amounts set by hand.)
 - [x] T5 Web: in-order selection for **COMPLETE** and **CANCEL** (auto-select and auto-unselect, only among the months the page lists), and the card header checkbox fix. Manual check.
 - [x] T6 API: refuse out-of-order requests (`400 PAYMENTS_NOT_IN_ORDER`), after the web app from T5 is live. Tests first.
-- [ ] T7 Update the feature files in `product/` (US-PAY-01, US-PAY-02, US-INST-04, Known bugs), [`architecture.md`](../architecture.md) and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T7 Update the feature files in `product/` (US-PAY-01, US-PAY-02, US-INST-04, Known bugs), [`architecture.md`](../architecture.md) and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- The rule lives once in the library and is used by both sides: the web app guides (auto-selecting ranges), the API enforces. The rollout put the web selection live before the API refused anything, checked on Vercel's deployment status.
+- The library got its first unit tests (Vitest). `addMonths` was compared with the web app's dayjs on 40,552 start date/month cases with no difference before the forms switched to it.
+- T1–T6 ran in auto mode at Murad's request, one PR at a time, merged only after green checks.
+
+**Changed on purpose**
+- Payments are paid forward and cancelled backwards, month by month (Murad's decisions); out-of-order requests answer `400 PAYMENTS_NOT_IN_ORDER` ("Ödənişləri yalnız sıra ilə ödəmək və ləğv etmək olar.").
+- Pages auto-select only the months they list; nothing hidden is added (Murad: the user experience will change in the redesign).
+- The edit form keeps the saved schedule while the total and the month count are unchanged, so opening it no longer re-splits amounts set by hand.
+
+**Surprises**
+- The browser check of T4 found that the old edit form dropped the unpaid payments while the amount field was briefly empty during typing, so they came back with new ids. Rebuilding from the saved payments fixed it.
+- The "3 hook warnings" were 2 in the edit form and 1 in the dashboard's monthly stats, not all in the forms.
+- Removing the last "Known bugs" entry would have broken links from specs 005 and 007; the heading stays with "None known right now."
+
+**Next time**
+- Keep checking a form's behavior while typing, not only the final value.
+- Next on the roadmap: [008](../roadmap.md) (API client lib and data fetching for the web app).

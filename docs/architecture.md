@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-12-02 (end of [spec 006](specs/006-dates-and-money.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-12-03 (end of [spec 007](specs/007-ordered-payments.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -112,6 +112,15 @@ Errors are returned as `{ message: ERROR_CODE }`. The web app translates the cod
 - **Rules:** every Zod message is an error code from `messages.ts`. A new code also needs its translations in `apps/web/src/locales/`. Checks that compare fields run as soon as the fields they read are valid (`fieldsValid`), so forms show every error at once, while the API still answers field issues first.
 - **Deploys:** a change in `libs/` alone redeploys the API (`libs/**` in `render.yaml`) and rebuilds the web app (`nx-ignore` follows the Nx graph); a docs-only change does neither (checked in [004/T9](specs/004-shared-schemas.md#tasks)).
 
+## Payments in order (spec 007)
+
+How it was built: [spec 007](specs/007-ordered-payments.md#how).
+
+- **Rule:** in each installment, the paid payments are always its earliest months, with no gap. Paying goes forward from the oldest unpaid month; cancelling goes back from the latest paid one.
+- **Library** (`libs/schemas/src/order.ts`, `schedule.ts`): `isPaidInOrder`, `payRange`, `cancelRange`; `addMonths`, `buildSchedule`, `rebuildSchedule`. They have unit tests (Vitest, `libs/schemas/test/`), the library's first; CI runs them in the `test` job.
+- **API:** `PATCH /api/installments/payments` applies the request in memory, checks `isPaidInOrder` for every named installment, and answers `400 PAYMENTS_NOT_IN_ORDER` (saving nothing) when one fails.
+- **Web:** ticking a payment selects the range that must go with it (`payRange` / `cancelRange`) among the payments the page lists; unticking removes the months that depend on it. The add form uses `buildSchedule`; the edit form rebuilds from the saved payments with `rebuildSchedule`, so unpaid payments keep their ids.
+
 ## Dates and money (spec 006)
 
 How it was built: [spec 006](specs/006-dates-and-money.md#how).
@@ -164,4 +173,4 @@ Still open (details in the [assessment findings](archive/assessment-2026-11.md#4
 
   Any of these goes together with allowing only Render's published outbound IP ranges for production, and the developer's current IP (the Atlas "Add current IP address" button) for local development.
 
-Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`. Fixed in [spec 006](specs/006-dates-and-money.md): [M1, M2](archive/assessment-2026-11.md#4-findings) (calendar dates stored as moments, float money) and the installment input quirks (impossible dates, float totals, untrimmed titles, fractional month counts).
+Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`. Fixed in [spec 007](specs/007-ordered-payments.md): payments paid out of order, which broke the edit form's rebuild; rebuilt unpaid payments getting new ids; the card header checkbox; the web build's hook warnings. Fixed in [spec 006](specs/006-dates-and-money.md): [M1, M2](archive/assessment-2026-11.md#4-findings) (calendar dates stored as moments, float money) and the installment input quirks (impossible dates, float totals, untrimmed titles, fractional month counts).
