@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import type { IPaymentUpdate } from '../types/installment';
 import type { Installment, MonthlyPayment } from '@payflow/schemas';
-import { sumAmounts } from '@payflow/schemas';
+import { cancelRange, payRange, sumAmounts } from '@payflow/schemas';
 
 interface UseSelectedPaymentsProps {
   installments: Installment[];
@@ -59,13 +59,51 @@ export const useSelectedPayments = ({
     return sumAmounts(selectedPayments.map((p) => p.paymentAmount));
   }, [selectedPayments]);
 
-  const togglePayment = useCallback((payment: IPaymentUpdate) => {
-    setSelectedPayments((prev) =>
-      prev.some((p) => p.paymentId === payment.paymentId)
-        ? prev.filter((p) => p.paymentId !== payment.paymentId)
-        : [...prev, payment]
-    );
-  }, []);
+  // Payments are paid and cancelled in order (spec 007), among the months
+  // this page lists. Ticking an unpaid month also selects the earlier unpaid
+  // ones; ticking a paid month also selects the later paid ones. Unticking
+  // also unticks the months that depend on it, so a selection is always a
+  // range the API accepts.
+  const togglePayment = useCallback(
+    (payment: IPaymentUpdate) => {
+      const listed =
+        installments.find((i) => i._id === payment.installmentId)
+          ?.monthlyPayments ?? [];
+      const target = listed.find((p) => p._id === payment.paymentId);
+      if (!target) return;
+
+      setSelectedPayments((prev) => {
+        const selected = prev.some((p) => p.paymentId === payment.paymentId);
+
+        if (selected) {
+          const dependsOnTarget = (p: IPaymentUpdate) => {
+            if (p.installmentId !== payment.installmentId) return false;
+            const date = listed.find((l) => l._id === p.paymentId)?.date;
+            if (!date) return false;
+            return target.paid ? date <= target.date : date >= target.date;
+          };
+          return prev.filter((p) => !dependsOnTarget(p));
+        }
+
+        const ids = target.paid
+          ? cancelRange(listed, target._id)
+          : payRange(listed, target._id);
+        const toAdd = listed
+          .filter(
+            (p) =>
+              ids.includes(p._id) &&
+              !prev.some((sel) => sel.paymentId === p._id)
+          )
+          .map((p) => ({
+            installmentId: payment.installmentId,
+            paymentId: p._id,
+            paymentAmount: p.amount,
+          }));
+        return [...prev, ...toAdd];
+      });
+    },
+    [installments]
+  );
 
   const toggleAll = useCallback(() => {
     setSelectedPayments((prev) => {
@@ -90,7 +128,11 @@ export const useSelectedPayments = ({
           return prev;
         }
 
-        if (isAllSelected) {
+        const allOfInstallmentSelected = installment.monthlyPayments.every(
+          (payment) => prev.some((p) => p.paymentId === payment._id)
+        );
+
+        if (allOfInstallmentSelected) {
           return prev.filter((p) => p.installmentId !== installmentId);
         }
 
@@ -99,7 +141,7 @@ export const useSelectedPayments = ({
         return [...prev, ...paymentsToAdd];
       });
     },
-    [installments, isAllSelected, getUnselectedPayments]
+    [installments, getUnselectedPayments]
   );
 
   const clearAll = useCallback(() => {

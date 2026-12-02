@@ -42,6 +42,6 @@
 - [x] T2 Library: `PAYMENTS_NOT_IN_ORDER` code with az and en texts.
 - [x] T3 Web: the add form builds its schedule with the library function.
 - [x] T4 Web: the edit form rebuilds with the library function (paid months kept, unpaid ids kept); fixes the rebuild bug and the hook warnings. Manual check. (The rebuild starts from the saved payments: the old code dropped the unpaid payments from the form while the amount field was briefly empty during typing, which also lost their ids. With the saved total and month count, the saved schedule is shown unchanged, so opening the edit page no longer re-splits amounts set by hand.)
-- [ ] T5 Web: in-order selection for **COMPLETE** and **CANCEL** (auto-select and auto-unselect, only among the months the page lists), and the card header checkbox fix. Manual check.
+- [x] T5 Web: in-order selection for **COMPLETE** and **CANCEL** (auto-select and auto-unselect, only among the months the page lists), and the card header checkbox fix. Manual check.
 - [ ] T6 API: refuse out-of-order requests (`400 PAYMENTS_NOT_IN_ORDER`), after the web app from T5 is live. Tests first.
 - [ ] T7 Update the feature files in `product/` (US-PAY-01, US-PAY-02, US-INST-04, Known bugs), [`architecture.md`](../architecture.md) and `roadmap.md`; run the smoke test; set status to `done`.
