@@ -61,17 +61,17 @@ describe('PATCH /api/installments/payments', () => {
 
     const res = await setPaid(owner, {
       paid: true,
-      payments: [ref(installment, first._id), ref(installment, third._id)],
+      payments: [ref(installment, first._id), ref(installment, second._id)],
     });
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
-    const [paidFirst, unchanged, paidThird] = res.body[0].monthlyPayments;
-    for (const paid of [paidFirst, paidThird]) {
+    const [paidFirst, paidSecond, unchanged] = res.body[0].monthlyPayments;
+    for (const paid of [paidFirst, paidSecond]) {
       expect(paid.paid).toBe(true);
       expect(Date.parse(paid.paidDate)).toBeGreaterThanOrEqual(before - 1000);
     }
-    expect(unchanged).toEqual(second);
+    expect(unchanged).toEqual(third);
     expect(await getInstallment(owner, installment._id)).toEqual(res.body[0]);
   });
 
@@ -113,14 +113,14 @@ describe('PATCH /api/installments/payments', () => {
       paid: true,
       payments: [
         ref(a, a.monthlyPayments[0]._id),
-        ref(b, b.monthlyPayments[1]._id),
+        ref(b, b.monthlyPayments[0]._id),
       ],
     });
 
     expect(res.status).toBe(200);
     expect(res.body.map((i: { _id: string }) => i._id)).toEqual([a._id, b._id]);
     expect(res.body[0].monthlyPayments[0].paid).toBe(true);
-    expect(res.body[1].monthlyPayments[1].paid).toBe(true);
+    expect(res.body[1].monthlyPayments[0].paid).toBe(true);
   });
 
   it('accepts a payment named twice in one request', async () => {
@@ -189,6 +189,90 @@ describe('PATCH /api/installments/payments', () => {
     }
     expect(await getInstallment(owner, mine._id)).toEqual(mine);
     expect(await getInstallment(other, others._id)).toEqual(others);
+  });
+
+  // Spec 007: in each installment the paid payments are always its earliest
+  // months. Paying goes forward from the oldest unpaid month, cancelling goes
+  // back from the latest paid one; anything else changes nothing.
+  describe('in order', () => {
+    const pay = (
+      installment: { _id: string; monthlyPayments: { _id: string }[] },
+      months: number[],
+      paid = true
+    ) =>
+      setPaid(owner, {
+        paid,
+        payments: months.map((i) =>
+          ref(installment, installment.monthlyPayments[i]._id)
+        ),
+      });
+
+    it('pays the next unpaid month after the paid ones', async () => {
+      const installment = await createInstallment(owner);
+      await pay(installment, [0]);
+
+      const res = await pay(installment, [1]);
+
+      expect(res.status).toBe(200);
+      expect(
+        res.body[0].monthlyPayments.map((p: { paid: boolean }) => p.paid)
+      ).toEqual([true, true, false]);
+    });
+
+    it('cancels the latest paid month', async () => {
+      const installment = await createInstallment(owner);
+      await pay(installment, [0, 1]);
+
+      const res = await pay(installment, [1], false);
+
+      expect(res.status).toBe(200);
+      expect(
+        res.body[0].monthlyPayments.map((p: { paid: boolean }) => p.paid)
+      ).toEqual([true, false, false]);
+    });
+
+    it.each([
+      ['paying a later month while an earlier one is unpaid', [], [2], true],
+      ['paying two months with a gap between them', [], [0, 2], true],
+      [
+        'cancelling an earlier month while a later one stays paid',
+        [0, 1],
+        [0],
+        false,
+      ],
+    ])(
+      'answers 400 PAYMENTS_NOT_IN_ORDER for %s, and changes nothing',
+      async (_case, alreadyPaid, months, paid) => {
+        const installment = await createInstallment(owner);
+        if ((alreadyPaid as number[]).length)
+          await pay(installment, alreadyPaid as number[]);
+        const before = await getInstallment(owner, installment._id);
+
+        const res = await pay(installment, months as number[], paid as boolean);
+
+        expect(res.status).toBe(400);
+        expect(res.body).toEqual({ message: 'PAYMENTS_NOT_IN_ORDER' });
+        expect(await getInstallment(owner, installment._id)).toEqual(before);
+      }
+    );
+
+    it('changes nothing in any installment when one of them would be out of order', async () => {
+      const a = await createInstallment(owner, 'First one');
+      const b = await createInstallment(owner, 'Second one');
+
+      const res = await setPaid(owner, {
+        paid: true,
+        payments: [
+          ref(a, a.monthlyPayments[0]._id),
+          ref(b, b.monthlyPayments[2]._id),
+        ],
+      });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: 'PAYMENTS_NOT_IN_ORDER' });
+      expect(await getInstallment(owner, a._id)).toEqual(a);
+      expect(await getInstallment(owner, b._id)).toEqual(b);
+    });
   });
 
   const id = new Types.ObjectId().toString();

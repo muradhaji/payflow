@@ -83,6 +83,8 @@ router.post('/', protect, validate(installmentSchema), createInstallment);
  *       Sets (does not flip) the paid state, so the same request twice gives
  *       the same result. The server sets the paid date; a payment that is
  *       already paid keeps it. If any named payment is missing, nothing changes.
+ *       Payments are paid forward from the oldest unpaid month and cancelled
+ *       back from the latest paid one.
  *     tags: [Installments]
  *     security:
  *       - bearerAuth: []
@@ -115,7 +117,7 @@ router.post('/', protect, validate(installmentSchema), createInstallment);
  *       200:
  *         description: The changed installments
  *       400:
- *         description: Invalid body (PAID_REQUIRED, PAID_BOOLEAN, UPDATE_PAYMENTS_ARRAY, PAYMENT_ITEM_INVALID with index)
+ *         description: Invalid body (PAID_REQUIRED, PAID_BOOLEAN, UPDATE_PAYMENTS_ARRAY, PAYMENT_ITEM_INVALID with index), or payments not paid or cancelled in order (PAYMENTS_NOT_IN_ORDER)
  *       404:
  *         description: A named payment does not exist (PAYMENT_NOT_FOUND); nothing changed
  */
