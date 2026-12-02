@@ -23,7 +23,7 @@
 - **No lost updates:** an update must send the installment's `version` (Mongoose's `__v`) as the client last saw it. If the installment changed in between, the API answers `409 INSTALLMENT_CHANGED` and changes nothing; the web app asks the user to reload.
 - **The web app** uses the new route for **COMPLETE** (`paid: true`) and **CANCEL** (`paid: false`), shows an error when a payment is missing, and sends `version` when saving an edit.
 
-**Not included:** the edit form's rebuild that assumes the paid payments are the earliest months ([US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) bug), choosing a paid date other than today ([US-PAY-03](../product/payments.md#us-pay-03-see-when-i-paid) rule), the card header checkbox bug ([payments](../product/payments.md#known-bugs)), dates and money ([006](006-dates-and-money.md)), an API client for the web app ([008](../roadmap.md)).
+**Not included:** the edit form's rebuild that assumes the paid payments are the earliest months ([US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) bug), choosing a paid date other than today ([US-PAY-03](../product/payments.md#us-pay-03-see-when-i-paid) rule), the card header checkbox bug ([payments](../product/payments.md#known-bugs)), dates and money ([006](006-dates-and-money.md)), an API client for the web app ([008](008-api-client.md)).
 
 ## Done when
 1. ✅ Sending the same `PATCH /api/installments/payments` request twice leaves the same state as sending it once (test).

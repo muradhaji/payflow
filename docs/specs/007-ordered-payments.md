@@ -17,7 +17,7 @@
 - **The schedule logic moves to `@payflow/schemas`:** building a schedule (add form) and rebuilding it while keeping the paid months (edit form), with unit tests. The forms only call it.
 - **Fixed on the way:** the rebuild bug above, the edit form giving rebuilt unpaid payments new ids where the month did not change, the card header checkbox, and the 3 hook warnings.
 
-**Not included:** choosing a paid date other than today, partial payments, an API client for the web app ([008](../roadmap.md)), the language switcher.
+**Not included:** choosing a paid date other than today, partial payments, an API client for the web app ([008](008-api-client.md)), the language switcher.
 
 ## Done when
 1. ✅ Paying March while January is unpaid, paying Jan + Mar, or cancelling January while February is paid answers `400 PAYMENTS_NOT_IN_ORDER` and changes nothing; paying or cancelling in order works, also across several installments in one request (tests).
@@ -65,4 +65,4 @@
 
 **Next time**
 - Keep checking a form's behavior while typing, not only the final value.
-- Next on the roadmap: [008](../roadmap.md) (API client lib and data fetching for the web app).
+- Next on the roadmap: [008](008-api-client.md) (API client lib and data fetching for the web app).

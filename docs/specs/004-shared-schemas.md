@@ -19,7 +19,7 @@
 - The **web app** validates its forms with the same schemas (react-hook-form + `zodResolver`) and imports its API types from the library. yup is removed.
 - **Bug fixed:** a monthly payment that is not an object answers `400 MONTHLY_PAYMENT_INVALID` with its `index`, like the other payment errors. Before, `null` answered `500 UNKNOWN`, and a number, text or list answered `MONTHLY_PAYMENT_DATE_REQUIRED`.
 
-**Not included:** the payment toggle body and its `null` item bug ([005](005-payment-state.md) reworks that route), dates and money representation ([006](006-dates-and-money.md)), an API client for the web app ([008](../roadmap.md)), generating the Swagger docs from the schemas (roadmap "Later"), checking responses at runtime, an ESLint setup for the API or the library.
+**Not included:** the payment toggle body and its `null` item bug ([005](005-payment-state.md) reworks that route), dates and money representation ([006](006-dates-and-money.md)), an API client for the web app ([008](008-api-client.md)), generating the Swagger docs from the schemas (roadmap "Later"), checking responses at runtime, an ESLint setup for the API or the library.
 
 ## Done when
 1. ✅ `npx nx build @payflow/api` and `npx nx build @payflow/web` build the library first and pass, from a clean checkout (T1, with the exact Render and Vercel commands).
