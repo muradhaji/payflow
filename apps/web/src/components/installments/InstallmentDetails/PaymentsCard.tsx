@@ -82,7 +82,16 @@ const PaymentsCard = ({
     toggleAll,
     clearAll,
   } = useSelectedPayments({
-    installments: selectedInstallment ? [selectedInstallment] : [],
+    // Only the payments this card lists (paid or unpaid).
+    installments: selectedInstallment
+      ? [
+          {
+            ...selectedInstallment,
+            monthlyPayments:
+              selectedInstallment.monthlyPayments.filter(filterCondition),
+          },
+        ]
+      : [],
   });
 
   if (!selectedInstallment) return null;
