@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { STORAGE_KEYS } from './constants/common';
 
 const baseURL = import.meta.env.VITE_API_BASE_URL;
 
@@ -14,13 +13,17 @@ const api = axios.create({
   },
 });
 
+// The token comes from the Redux auth state (spec 008); store.ts sets the
+// getter, to avoid a circular import. Removed with this file in 008/T6.
+let getToken: () => string | null = () => null;
+export const setTokenGetter = (getter: () => string | null) => {
+  getToken = getter;
+};
+
 api.interceptors.request.use((config) => {
-  const user = localStorage.getItem(STORAGE_KEYS.USER);
-  if (user) {
-    const parsed = JSON.parse(user);
-    if (parsed.token) {
-      config.headers.Authorization = `Bearer ${parsed.token}`;
-    }
+  const token = getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });

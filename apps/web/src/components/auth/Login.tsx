@@ -16,22 +16,19 @@ import {
   Title,
 } from '@mantine/core';
 
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { login } from '../../features/auth/authSlice';
+import { useAppSelector } from '../../app/hooks';
+import { useLoginMutation, type ApiError } from '../../api/client';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { ERROR_MESSAGES, loginSchema, type LoginInput } from '@payflow/schemas';
 
 const Login = () => {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { themedColor } = useThemeColors();
   const { t } = useTranslation();
 
-  const {
-    loading,
-    error: apiError,
-    token,
-  } = useAppSelector((state) => state.auth);
+  const token = useAppSelector((state) => state.auth.token);
+  const [login, { isLoading: loading, error }] = useLoginMutation();
+  const apiError = (error as ApiError | undefined)?.code;
 
   const {
     register: formRegister,
@@ -43,7 +40,7 @@ const Login = () => {
 
   const onSubmit = async (data: LoginInput) => {
     try {
-      await dispatch(login(data)).unwrap();
+      await login(data).unwrap();
       navigate('/payments', { replace: true });
     } catch (err) {
       console.error(err);

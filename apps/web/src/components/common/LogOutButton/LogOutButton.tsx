@@ -3,8 +3,7 @@ import { Button, useMantineTheme } from '@mantine/core';
 import { IconLogout } from '@tabler/icons-react';
 
 import { useAppDispatch } from '../../../app/hooks';
-import { logout } from '../../../features/auth/authSlice';
-import { persistor } from '../../../app/store';
+import { signOut } from '../../../features/auth/signOut';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 
 function LogOutButton() {
@@ -15,8 +14,7 @@ function LogOutButton() {
   const { colors } = useMantineTheme();
 
   const handleLogout = () => {
-    dispatch(logout());
-    persistor.purge();
+    signOut(dispatch);
   };
 
   return (

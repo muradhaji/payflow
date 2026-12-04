@@ -16,8 +16,7 @@ import {
   Title,
 } from '@mantine/core';
 
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { signup } from '../../features/auth/authSlice';
+import { useSignupMutation, type ApiError } from '../../api/client';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { ERROR_MESSAGES, signupSchema } from '@payflow/schemas';
 
@@ -38,10 +37,10 @@ const signupFormSchema = signupSchema
 type SignupFormInputs = z.infer<typeof signupFormSchema>;
 
 const SignUp = () => {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { loading, error: apiError } = useAppSelector((state) => state.auth);
+  const [signup, { isLoading: loading, error }] = useSignupMutation();
+  const apiError = (error as ApiError | undefined)?.code;
   const { t: translate } = useTranslation();
 
   const { themedColor } = useThemeColors();
@@ -56,7 +55,7 @@ const SignUp = () => {
 
   const onSubmit = async (data: SignupFormInputs) => {
     try {
-      await dispatch(signup(data)).unwrap();
+      await signup(data).unwrap();
       navigate('/payments', { replace: true });
     } catch (err) {
       console.error(err);

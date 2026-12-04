@@ -13,12 +13,9 @@ import UserMenu from '../UserMenu/UserMenu';
 import ResponsiveContainer from '../ResponsiveContainer/ResponsiveContainer';
 import DeleteUserModal from '../DeleteUser/DeleteUserModal';
 
-import {
-  closeDeleteModal,
-  deleteMe,
-  logout,
-} from '../../../features/auth/authSlice';
-import { persistor } from '../../../app/store';
+import { closeDeleteModal } from '../../../features/auth/authSlice';
+import { signOut } from '../../../features/auth/signOut';
+import { useDeleteAccountMutation } from '../../../api/client';
 
 import {
   ERROR_MESSAGES,
@@ -31,28 +28,30 @@ function Header() {
   const { themedColor } = useThemeColors();
 
   const dispatch = useAppDispatch();
-  const { modalOpened, loading } = useAppSelector((state) => state.auth.delete);
+  const { modalOpened } = useAppSelector((state) => state.auth.delete);
+  const [deleteAccount, { isLoading: loading }] = useDeleteAccountMutation();
 
   const handleDelete = async (data: DeleteAccountInput) => {
-    const result = await dispatch(deleteMe(data));
+    const result = await deleteAccount(data);
 
-    if (deleteMe.fulfilled.match(result)) {
+    if ('data' in result) {
       showNotification({
         message: t(
           `apiSuccessMessages.${
-            result.payload?.message || SUCCESS_MESSAGES.COMMON
+            result.data?.message || SUCCESS_MESSAGES.COMMON
           }`
         ),
         color: 'green',
         icon: <IconCheck />,
       });
       dispatch(closeDeleteModal());
-      dispatch(logout());
-      persistor.purge();
+      signOut(dispatch);
     } else {
       showNotification({
         message: t(
-          `apiErrorMessages.${result.payload || ERROR_MESSAGES.UNKNOWN}`
+          `apiErrorMessages.${
+            (result.error as { code?: string }).code || ERROR_MESSAGES.UNKNOWN
+          }`
         ),
         color: 'red',
         icon: <IconX />,
