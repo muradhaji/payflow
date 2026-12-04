@@ -1,7 +1,3 @@
-export const STORAGE_KEYS = {
-  USER: 'PAYFLOW_USER',
-};
-
 export const THUNKS = {
   AUTH: {
     LOGIN: 'auth/login',

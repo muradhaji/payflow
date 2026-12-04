@@ -5,6 +5,7 @@ import storage from 'redux-persist/lib/storage';
 import authReducer from '../features/auth/authSlice';
 import installmentSlice from '../features/installments/installmentsSlice';
 import { apiClient } from '../api/client';
+import { setTokenGetter } from '../api';
 
 const persistConfig = {
   key: 'auth',
@@ -26,7 +27,10 @@ export const store = configureStore({
     }).concat(apiClient.middleware),
 });
 
-// TODO: auth middleware to handle token expiration and refresh
+// The old app also kept the login in localStorage as PAYFLOW_USER; the token
+// now lives only in the persisted auth state (spec 008).
+localStorage.removeItem('PAYFLOW_USER');
+setTokenGetter(() => store.getState().auth.token);
 
 export const persistor = persistStore(store);
 

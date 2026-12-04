@@ -38,7 +38,7 @@
 
 ## Tasks
 - [x] T1 Web: the API client (`createApi`, base query with token, error mapping to codes, `Installment` tags) added to the store, next to the existing thunks.
-- [ ] T2 Web: sign-up, login and delete account use the client; the token is stored only in the Redux auth state (no `PAYFLOW_USER`); a user logged in before stays logged in. Manual check.
+- [x] T2 Web: sign-up, login and delete account use the client; the token is stored only in the Redux auth state (no `PAYFLOW_USER`); a user logged in before stays logged in. Manual check.
 - [ ] T3 Web: the installment list and details use queries (dashboard, filter pages, details, edit form). Manual check.
 - [ ] T4 Web: add, edit, delete, pay and cancel use mutations with cache invalidation; the manual cache patching is removed. Manual check.
 - [ ] T5 Web: session expiry on `401` (logout, login page, message with az and en texts). Manual check.
