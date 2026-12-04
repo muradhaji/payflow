@@ -4,6 +4,7 @@ import storage from 'redux-persist/lib/storage';
 
 import authReducer from '../features/auth/authSlice';
 import installmentSlice from '../features/installments/installmentsSlice';
+import { apiClient } from '../api/client';
 
 const persistConfig = {
   key: 'auth',
@@ -17,11 +18,12 @@ export const store = configureStore({
   reducer: {
     auth: persistedAuthReducer,
     installment: installmentSlice,
+    [apiClient.reducerPath]: apiClient.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: false,
-    }),
+    }).concat(apiClient.middleware),
 });
 
 // TODO: auth middleware to handle token expiration and refresh
