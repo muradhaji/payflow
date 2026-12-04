@@ -1,5 +1,4 @@
 import type {
-  Installment,
   InstallmentInput,
   MonthlyPaymentInput,
 } from '@payflow/schemas';
@@ -7,30 +6,12 @@ import type {
 // API types (Installment, MonthlyPayment, …) come from @payflow/schemas.
 // This file keeps the web app's own types.
 
-// Toggle request item; paymentAmount is used only by the web app. The API
-// body gets its shared schema in spec 005.
+// A selected payment; paymentAmount is used only by the web app (the totals
+// on the COMPLETE and CANCEL buttons).
 export interface IPaymentUpdate {
   installmentId: string;
   paymentId: string;
   paymentAmount: number;
-}
-
-export interface IDefaultAsyncState {
-  loading: boolean;
-  error: string | null;
-}
-
-export interface IInstallmentSliceState {
-  installments: Installment[];
-  selectedInstallment: Installment | null;
-
-  fetchInstallments: IDefaultAsyncState;
-  addInstallment: IDefaultAsyncState;
-  getInstallmentById: IDefaultAsyncState;
-  updateInstallment: IDefaultAsyncState;
-  deleteInstallment: IDefaultAsyncState;
-  completePayments: IDefaultAsyncState;
-  cancelPayments: IDefaultAsyncState;
 }
 
 // Add and edit form values: the request body, where the edit form's

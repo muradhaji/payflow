@@ -1,20 +1,3 @@
-export const THUNKS = {
-  AUTH: {
-    LOGIN: 'auth/login',
-    SIGNUP: 'auth/signup',
-    DELETE_ME: 'auth/me',
-  },
-  INSTALLMENTS: {
-    FETCH_ALL: 'installments/fetchAll',
-    ADD: 'installments/add',
-    UPDATE: 'installments/update',
-    GET_BY_ID: 'installments/getById',
-    DELETE: 'installments/delete',
-    COMPLETE_PAYMENTS: 'installments/completePayments',
-    CANCEL_PAYMENTS: 'installments/cancelPayments',
-  },
-};
-
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/api/auth/login',
