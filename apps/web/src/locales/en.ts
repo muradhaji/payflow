@@ -133,6 +133,7 @@ export const en = {
       title: 'Log in to <1>Pay</1><2>Flow</2>',
       signupPrompt: "Don't have an account?",
       signupLink: 'Sign up',
+      sessionExpired: 'Your session has expired. Please log in again.',
       fields: {
         username: {
           label: 'Username',

@@ -1,7 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { AuthResponse } from '@payflow/schemas';
 
-import { apiClient } from '../../api/client';
+import { apiClient, sessionExpired } from '../../api/client';
 import { authInitialState } from '../../constants/auth';
 
 // The logged-in user and the token, persisted by redux-persist (spec 008:
@@ -13,6 +13,7 @@ const setCredentials = (
 ) => {
   state.user = { _id: payload._id, username: payload.username };
   state.token = payload.token;
+  state.sessionExpired = false;
 };
 
 const authSlice = createSlice({
@@ -32,6 +33,12 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      // A 401 for the token (spec 008): log out and tell the login page.
+      .addCase(sessionExpired, (state) => {
+        state.user = null;
+        state.token = null;
+        state.sessionExpired = true;
+      })
       .addMatcher(apiClient.endpoints.login.matchFulfilled, setCredentials)
       .addMatcher(apiClient.endpoints.signup.matchFulfilled, setCredentials);
   },

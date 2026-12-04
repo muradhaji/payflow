@@ -1,3 +1,4 @@
+import { createAction } from '@reduxjs/toolkit';
 import {
   createApi,
   fetchBaseQuery,
@@ -44,6 +45,19 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
+// The auth slice logs out on this action. It is defined here, not in the
+// slice, because the slice already imports this client.
+export const sessionExpired = createAction('auth/sessionExpired');
+
+// The API's 401 answers for a missing, expired or invalid login token, or a
+// deleted user. Other 401s (a wrong password on login or delete account) do
+// not end the session.
+const SESSION_CODES: string[] = [
+  ERROR_MESSAGES.AUTH.TOKEN_INVALID,
+  ERROR_MESSAGES.AUTH.TOKEN_NOT_PROVIDED,
+  ERROR_MESSAGES.AUTH.USER_NOT_FOUND,
+];
+
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
   args,
   api,
@@ -55,6 +69,10 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
   const data = result.error.data as { message?: unknown } | undefined;
   const code =
     typeof data?.message === 'string' ? data.message : ERROR_MESSAGES.UNKNOWN;
+  if (result.error.status === 401 && SESSION_CODES.includes(code)) {
+    api.dispatch(sessionExpired());
+    api.dispatch(apiClient.util.resetApiState());
+  }
   return { error: { status: result.error.status, code } };
 };
 
