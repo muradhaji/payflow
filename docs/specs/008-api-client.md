@@ -21,11 +21,11 @@
 **Not included:** a shared `libs/api-client` package (see How), a mobile app, offline support, refreshing tokens, changing any page's look or behavior (the redesign is [009](../roadmap.md)/[010+](../roadmap.md)), web tests beyond the manual checks.
 
 ## Done when
-1. `grep -rn "createAsyncThunk\|axios" apps/web/src` finds nothing, and `axios` is gone from `apps/web/package.json`.
-2. Adding, editing and deleting an installment, and paying or cancelling payments, update every page that shows it without a reload (manual check).
-3. Errors show the same messages as before: a wrong login, a missing payment, an out-of-order payment, a changed installment (manual check).
-4. With an invalid token (e.g. the user deleted in another tab), the next request logs out, opens the login page, and shows the session message (manual check).
-5. The token is stored only by redux-persist: `PAYFLOW_USER` is no longer written, and a user logged in before this change stays logged in after it.
+1. ✅ `grep -rn "createAsyncThunk\|axios" apps/web/src` finds nothing, and `axios` is gone from `apps/web/package.json`.
+2. ✅ Adding, editing and deleting an installment, and paying or cancelling payments, update every page that shows it without a reload (manual check).
+3. ✅ Errors show the same messages as before: a wrong login, a missing payment, an out-of-order payment, a changed installment (manual check).
+4. ✅ With an invalid token (e.g. the user deleted in another tab), the next request logs out, opens the login page, and shows the session message (manual check).
+5. ✅ The token is stored only by redux-persist: `PAYFLOW_USER` is no longer written, and a user logged in before this change stays logged in after it.
 6. After deploy, the [smoke test](../smoke-test.md) passes on production.
 
 ## How
@@ -43,4 +43,28 @@
 - [x] T4 Web: add, edit, delete, pay and cancel use mutations with cache invalidation; the manual cache patching is removed. Manual check. (Done with T3 in one pull request: every page that reads installments also writes them, so splitting would have needed temporary bridge code. **COMPLETE** and **CANCEL** share one hook, `useSetPaymentsPaid`, and clear the selection after every request, since the list refetches either way. The edit form always loads the installment fresh, and a failed save does not refetch, so what the user typed stays in the form.)
 - [x] T5 Web: session expiry on `401` (logout, login page, message with az and en texts). Manual check. (Only the token answers end the session: `TOKEN_INVALID`, `TOKEN_NOT_PROVIDED`, and `USER_NOT_FOUND` for a deleted user. A wrong password on login or delete account is also a `401`, but keeps the user logged in.)
 - [x] T6 Web: remove the thunks, the request loading flags, `api.ts`, `THUNKS` and `axios`. (The whole installments slice went with them: after T3/T4 nothing read it.)
-- [ ] T7 Update the feature files in `product/` (auth: session expiry), [`architecture.md`](../architecture.md) (web data fetching) and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T7 Update the feature files in `product/` (auth: session expiry), [`architecture.md`](../architecture.md) (web data fetching) and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- The client went in next to the thunks (T1) and the pages moved over in small steps, so every merge left the app working; the old code was removed only once nothing used it (T6).
+- Browser checks with throwaway users caught two regressions before merge (a failed edit save resetting the form, a selection keeping a deleted payment).
+- T1–T6 ran in auto mode at Murad's request, one PR at a time, merged only after green checks.
+
+**Changed on purpose**
+- T3 and T4 were one pull request: every page that reads installments also changes them, so splitting needed bridge code.
+- **COMPLETE** and **CANCEL** clear the selection after every request, also after an error, because the list refetches either way.
+- Only token answers (`TOKEN_INVALID`, `TOKEN_NOT_PROVIDED`, `USER_NOT_FOUND`) end the session; a wrong password is also a `401` but keeps the user logged in.
+- The whole installments slice was removed, not only its loading flags: nothing read it after T4.
+
+**Surprises**
+- The API answers a deleted user with `401 USER_NOT_FOUND`, not `TOKEN_INVALID`; the first T5 draft missed it.
+- RTK Query invalidates tags after a failed mutation too; for the edit form this reset what the user typed, so the update invalidates only on success.
+- Deleting from the details page refetches the deleted installment once (`404`) just before leaving the page; harmless, left as is.
+- Two old auth bugs were fixed for free: logout now clears the cache, and a login error no longer shows on **Sign up**.
+- T6 failed CI once on formatting: a `sed` edit after Prettier. Run Prettier last.
+
+**Next time**
+- Run `npm run format:check` before pushing, not only lint and build.
+- Next on the roadmap: 009 (design system and layout).

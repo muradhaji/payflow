@@ -17,12 +17,13 @@ As a user, I can log in with my username and password.
 
 ## US-AUTH-03 Stay logged in
 As a user, I stay logged in after closing the browser, for **30 days**.
-- **(bug)** When the session expires, the app still shows me as logged in, but requests fail. I have to log out and in by hand.
+- When my login stops working (after 30 days, or my account was deleted elsewhere), the next request logs me out and opens **Log in** with "Your session has expired. Please log in again." *(Added in [008/T5](../specs/008-api-client.md#tasks).)*
+- A wrong password (on **Log in** or **Delete account**) does not end the session.
 
 ## US-AUTH-04 Log out
 As a user, I can log out from the user menu.
 - If I am on a private page, I am sent to **Log in**. Otherwise I stay where I am.
-- **(bug)** The previous user's installments stay in memory until the next load, so they can flash briefly for the next user on the same browser tab.
+- Logging out clears the loaded installments, so the next user on the same tab never sees them. *(Fixed in [008/T2](../specs/008-api-client.md#tasks).)*
 
 ## US-AUTH-05 Delete my account
 As a user, I can delete my account and all my installments.
@@ -50,7 +51,7 @@ As a user, my account is protected from someone trying many passwords. *(Added i
 | Confirm password | Must match the password (sign-up only) |
 
 - Field errors appear under each field. Errors from the server appear under the submit button.
-- **(bug)** A server error from one form stays visible after switching to the other form (e.g. a login error shows on **Sign up**).
+- A server error belongs to its form: switching between **Log in** and **Sign up** clears it. *(Fixed in [008/T2](../specs/008-api-client.md#tasks): each form has its own request state.)*
 
 ## Screens
 - **Log in** (`/login`) and **Sign up** (`/signup`): a centered card with the form and a link to the other form.

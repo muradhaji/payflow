@@ -30,7 +30,7 @@ render.yaml                 API deploy config
 
 | | Web (`apps/web`) | API (`apps/api`) |
 |---|---|---|
-| Stack | React 19, Vite 6, Mantine 8, Redux Toolkit + redux-persist, axios, react-hook-form + Zod (`zodResolver`), i18next, dayjs | Node, Express 5, Mongoose 8 (MongoDB Atlas), bcryptjs, jsonwebtoken, Swagger (`swagger-jsdoc`, `swagger-ui-express`), `helmet`, `express-rate-limit`; request validation with the shared Zod schemas |
+| Stack | React 19, Vite 6, Mantine 8, Redux Toolkit (RTK Query) + redux-persist, react-hook-form + Zod (`zodResolver`), i18next, dayjs | Node, Express 5, Mongoose 8 (MongoDB Atlas), bcryptjs, jsonwebtoken, Swagger (`swagger-jsdoc`, `swagger-ui-express`), `helmet`, `express-rate-limit`; request validation with the shared Zod schemas |
 | Language | TypeScript (strict), ESM | TypeScript (strict), compiled to CommonJS with `tsc` |
 | Config | `VITE_API_BASE_URL` (baked into the build) | `PORT`, `MONGO_URI`, `JWT_SECRET`; `MONGO_URI_TEST` for the tests only |
 | Tests / lint | ESLint only, no tests | Vitest + supertest contract tests ([below](#api-tests-spec-003)), no lint |
@@ -99,7 +99,7 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 
 **API docs:** Swagger UI at [`/api-docs`](https://payflow-api-gpwu.onrender.com/api-docs), built at startup from JSDoc comments in `src/routes/*.ts`.
 
-Errors are returned as `{ message: ERROR_CODE }`. The web app translates the codes with i18n. JWTs are HS256 and valid for 30 days, stored in `localStorage`.
+Errors are returned as `{ message: ERROR_CODE }`. The web app translates the codes with i18n. JWTs are HS256 and valid for 30 days; the web app keeps the token in its persisted Redux auth state (`localStorage`, key `persist:auth`).
 
 ## Shared schemas (spec 004)
 
@@ -108,9 +108,19 @@ Errors are returned as `{ message: ERROR_CODE }`. The web app translates the cod
 - **Contents:** the error and success codes (`messages.ts`), limits (`validation.ts`) and regexes (`regex.ts`); Zod schemas for every request body the API validates (`auth.ts`: sign-up, login, delete account; `installment.ts`: create and update); and types (`types.ts`): request types inferred from the schemas, the codes as unions, and the JSON response shapes.
 - **Build:** `tsc` to ESM and `.d.ts` files in `libs/schemas/dist`; `zod` is its only dependency. The web app (Vite) imports it as ESM. The API compiles to CommonJS and loads it through Node 22's `require(esm)`. Moving the API to native ESM is on the roadmap under "Later".
 - **API:** one `validate(schema)` middleware (`middleware/validate.middleware.ts`) checks `req.body` and answers the **first** issue as `400 { message: CODE }`, plus `{ index }` for an issue inside a list (e.g. the second monthly payment). Sign-up and login check the username and the password in two steps around the database lookup (`.pick()`), so a taken username or an unknown user is reported before the password. The middleware does not replace `req.body`; the schemas change no values.
-- **Web:** the forms use the schemas with `zodResolver`. Sign-up adds the form-only confirm field, and the edit form adds "the month count cannot go below the number of paid payments". API types come from the library; `apps/web/src/types/` keeps only the web's own types (Redux state, form values, the toggle item).
+- **Web:** the forms use the schemas with `zodResolver`. Sign-up adds the form-only confirm field, and the edit form adds "the month count cannot go below the number of paid payments". API types come from the library; `apps/web/src/types/` keeps only the web's own types (auth state, form values, the selected payment).
 - **Rules:** every Zod message is an error code from `messages.ts`. A new code also needs its translations in `apps/web/src/locales/`. Checks that compare fields run as soon as the fields they read are valid (`fieldsValid`), so forms show every error at once, while the API still answers field issues first.
 - **Deploys:** a change in `libs/` alone redeploys the API (`libs/**` in `render.yaml`) and rebuilds the web app (`nx-ignore` follows the Nx graph); a docs-only change does neither (checked in [004/T9](specs/004-shared-schemas.md#tasks)).
+
+## Web data fetching (spec 008)
+
+Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](../apps/web/src/api/client.ts). How it was built: [spec 008](specs/008-api-client.md#how).
+- **Endpoints:** sign-up, login, delete account; list, one, create, update and delete installments; set payments paid. Request and response types come from `@payflow/schemas`.
+- **Cache:** the list and each installment are cached under the `Installment` tag (`LIST` and the id). Mutations invalidate what they change, so every page refetches by itself. An update invalidates only on success, so a failed save keeps what the user typed. The edit form always loads the installment fresh, because its `__v` is the version it sends.
+- **Errors:** every failure becomes `{ status, code }`, the API's error code or `UNKNOWN`; pages show it with `apiErrorMessage` or the `apiErrorMessages.*` texts.
+- **Token:** read from the auth state in `prepareHeaders`. Login and sign-up set it through matchers in the auth slice; `signOut` clears it, resets the cache and purges the persisted state.
+- **Session expiry:** a `401` with `TOKEN_INVALID`, `TOKEN_NOT_PROVIDED` or `USER_NOT_FOUND` dispatches `sessionExpired`: the auth slice drops the user and token, the cache is reset, the private routes go to **Log in**, and the login page shows the session message. Other `401`s (wrong password) do not log out.
+- **Pay and cancel:** **COMPLETE** and **CANCEL** share `useSetPaymentsPaid`; pages clear their selection after each request.
 
 ## Payments in order (spec 007)
 
@@ -173,4 +183,4 @@ Still open (details in the [assessment findings](archive/assessment-2026-11.md#4
 
   Any of these goes together with allowing only Render's published outbound IP ranges for production, and the developer's current IP (the Atlas "Add current IP address" button) for local development.
 
-Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`. Fixed in [spec 007](specs/007-ordered-payments.md): payments paid out of order, which broke the edit form's rebuild; rebuilt unpaid payments getting new ids; the card header checkbox; the web build's hook warnings. Fixed in [spec 006](specs/006-dates-and-money.md): [M1, M2](archive/assessment-2026-11.md#4-findings) (calendar dates stored as moments, float money) and the installment input quirks (impossible dates, float totals, untrimmed titles, fractional month counts).
+Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`. Fixed in [spec 007](specs/007-ordered-payments.md): payments paid out of order, which broke the edit form's rebuild; rebuilt unpaid payments getting new ids; the card header checkbox; the web build's hook warnings. Fixed in [spec 008](specs/008-api-client.md): an expired login leaving the app looking logged in, the previous user's installments staying in memory after logout, and the token stored twice. Fixed in [spec 006](specs/006-dates-and-money.md): [M1, M2](archive/assessment-2026-11.md#4-findings) (calendar dates stored as moments, float money) and the installment input quirks (impossible dates, float totals, untrimmed titles, fractional month counts).
