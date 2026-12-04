@@ -27,6 +27,7 @@ const Login = () => {
   const { t } = useTranslation();
 
   const token = useAppSelector((state) => state.auth.token);
+  const sessionExpired = useAppSelector((state) => state.auth.sessionExpired);
   const [login, { isLoading: loading, error }] = useLoginMutation();
   const apiError = (error as ApiError | undefined)?.code;
 
@@ -74,6 +75,12 @@ const Login = () => {
               }}
             />
           </Title>
+
+          {sessionExpired && !apiError && (
+            <Text c={themedColor('orange.8', 'orange.4')} size='sm' ta='center'>
+              {t('forms.login.sessionExpired')}
+            </Text>
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             <Stack gap='md'>

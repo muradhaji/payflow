@@ -133,6 +133,8 @@ export const az = {
       title: '<1>Pay</1><2>Flow</2>-a daxil olun',
       signupPrompt: 'Hesabınız yoxdur?',
       signupLink: 'Qeydiyyatdan keçin',
+      sessionExpired:
+        'Sessiyanın vaxtı bitib. Zəhmət olmasa, yenidən daxil olun.',
       fields: {
         username: {
           label: 'İstifadəçi adı',
