@@ -1,17 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
-import { useAppSelector } from '../../../app/hooks';
-
 import PaymentsCard from './PaymentsCard';
 
-import { cancelPayments } from '../../../features/installments/installmentsSlice';
+import type { Installment } from '@payflow/schemas';
 import { IconFolderX } from '@tabler/icons-react';
 
-const PaidPayments = () => {
-  const { loading } = useAppSelector(
-    (state) => state.installment.cancelPayments
-  );
-
+const PaidPayments = ({ installment }: { installment: Installment }) => {
   const { t } = useTranslation();
 
   const buttonProps = {
@@ -25,20 +19,14 @@ const PaidPayments = () => {
     title: t('components.paymentsCard.paid.empty.title'),
   };
 
-  const notificationMessages = {
-    success: t('notifications.api.cancelPayments.success'),
-    error: t('notifications.api.cancelPayments.error'),
-  };
-
   return (
     <PaymentsCard
       title={t('components.paymentsCard.paid.cardTitle')}
       button={buttonProps}
       empty={emptyProps}
-      notificationMessages={notificationMessages}
       filterCondition={(payment) => payment.paid}
-      onSubmitThunk={cancelPayments}
-      loading={loading}
+      installment={installment}
+      markPaid={false}
     />
   );
 };

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -17,13 +17,12 @@ import {
 import { IconCheck, IconEdit, IconTrash, IconX } from '@tabler/icons-react';
 import { showNotification } from '@mantine/notifications';
 
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { skipToken } from '@reduxjs/toolkit/query';
 
 import {
-  deleteInstallment,
-  fetchInstallments,
-  getInstallmentById,
-} from '../../../features/installments/installmentsSlice';
+  useDeleteInstallmentMutation,
+  useGetInstallmentQuery,
+} from '../../../api/client';
 
 import PageHeader from '../../common/PageHeader/PageHeader';
 import EmptyState from '../../common/EmptyState/EmptyState';
@@ -35,7 +34,6 @@ import ConfirmDeleteModal from './ConfirmDeleteModal';
 import utilStyles from '../../../styles/utils.module.css';
 
 const InstallmentDetails = () => {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const [deleteModalOpened, setDeleteModalOpened] = useState(false);
@@ -43,17 +41,10 @@ const InstallmentDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
 
-  const {
-    selectedInstallment,
-    getInstallmentById: { loading: getByIdLoading },
-    deleteInstallment: { loading: deleteLoading },
-  } = useAppSelector((state) => state.installment);
-
-  useEffect(() => {
-    if (id) {
-      dispatch(getInstallmentById(id));
-    }
-  }, [dispatch, id]);
+  const { data: selectedInstallment, isLoading: getByIdLoading } =
+    useGetInstallmentQuery(id ?? skipToken);
+  const [deleteInstallment, { isLoading: deleteLoading }] =
+    useDeleteInstallmentMutation();
 
   const dateFields = useMemo(
     () => [
@@ -79,16 +70,15 @@ const InstallmentDetails = () => {
   const handleDelete = async () => {
     if (!selectedInstallment) return;
 
-    const result = await dispatch(deleteInstallment(selectedInstallment._id));
+    const result = await deleteInstallment(selectedInstallment._id);
 
-    if (deleteInstallment.fulfilled.match(result)) {
+    if ('data' in result) {
       showNotification({
         message: t('notifications.api.installment.delete.success'),
         color: 'green',
         icon: <IconCheck />,
       });
       setDeleteModalOpened(false);
-      dispatch(fetchInstallments());
       navigate('/payments');
     } else {
       showNotification({
@@ -169,8 +159,8 @@ const InstallmentDetails = () => {
 
             <Grid.Col span={{ base: 12, xs: 6, md: 8 }}>
               <Stack gap='md'>
-                <PaidPayments />
-                <UnpaidPayments />
+                <PaidPayments installment={selectedInstallment} />
+                <UnpaidPayments installment={selectedInstallment} />
               </Stack>
             </Grid.Col>
           </Grid>

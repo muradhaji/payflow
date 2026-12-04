@@ -1,25 +1,14 @@
 import { useTranslation } from 'react-i18next';
 
-import { useAppSelector } from '../../../app/hooks';
-
 import PaymentsCard from './PaymentsCard';
 
-import { completePayments } from '../../../features/installments/installmentsSlice';
+import type { Installment } from '@payflow/schemas';
 import { IconFolderCheck } from '@tabler/icons-react';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 
-const UnpaidPayments = () => {
-  const { loading } = useAppSelector(
-    (state) => state.installment.completePayments
-  );
-
+const UnpaidPayments = ({ installment }: { installment: Installment }) => {
   const { t } = useTranslation();
   const { themedColor } = useThemeColors();
-
-  const notificationMessages = {
-    success: t('notifications.api.completePayments.success'),
-    error: t('notifications.api.completePayments.error'),
-  };
 
   const buttonProps = {
     label: t('buttons.completePayments.label'),
@@ -37,10 +26,9 @@ const UnpaidPayments = () => {
       title={t('components.paymentsCard.unpaid.cardTitle')}
       button={buttonProps}
       empty={emptyProps}
-      notificationMessages={notificationMessages}
       filterCondition={(payment) => !payment.paid}
-      onSubmitThunk={completePayments}
-      loading={loading}
+      installment={installment}
+      markPaid={true}
     />
   );
 };
