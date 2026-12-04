@@ -11,29 +11,18 @@ import {
   Tooltip,
 } from '@mantine/core';
 
-import {
-  IconCheck,
-  IconSquareCheck,
-  IconSquareCheckFilled,
-  IconX,
-} from '@tabler/icons-react';
-
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
-import { showNotification } from '@mantine/notifications';
+import { IconSquareCheck, IconSquareCheckFilled } from '@tabler/icons-react';
 
 import { type ReactNode } from 'react';
-import type { AsyncThunk } from '@reduxjs/toolkit';
-import type { IPaymentUpdate } from '../../../types/installment';
 
 import PaymentItem from '../PaymentItem/PaymentItem';
 import EmptyState from '../../common/EmptyState/EmptyState';
-import { setSelectedInstallment } from '../../../features/installments/installmentsSlice';
 import { useSelectedPayments } from '../../../hooks/useSelectedPayments';
+import { useSetPaymentsPaid } from '../../../hooks/useSetPaymentsPaid';
 
 import utilStyles from '../../../styles/utils.module.css';
 import { useTranslation } from 'react-i18next';
 import type { MonthlyPayment, Installment } from '@payflow/schemas';
-import { apiErrorMessage } from '../../../utils/apiError';
 
 interface PaymentsCardProps {
   title: string;
@@ -46,32 +35,22 @@ interface PaymentsCardProps {
     icon?: ReactNode;
     title: string;
   };
-  notificationMessages: {
-    success: string;
-    error: string;
-  };
   filterCondition: (payment: MonthlyPayment) => boolean;
-  onSubmitThunk: AsyncThunk<
-    Installment[],
-    IPaymentUpdate[],
-    { rejectValue: string }
-  >;
-  loading: boolean;
+  installment: Installment;
+  // The paid state the button sets: true for COMPLETE, false for CANCEL.
+  markPaid: boolean;
 }
 
 const PaymentsCard = ({
   title,
   button,
   empty,
-  notificationMessages,
   filterCondition,
-  onSubmitThunk,
-  loading,
+  installment,
+  markPaid,
 }: PaymentsCardProps) => {
-  const dispatch = useAppDispatch();
   const { t } = useTranslation();
-
-  const { selectedInstallment } = useAppSelector((state) => state.installment);
+  const { submit, isLoading: loading } = useSetPaymentsPaid();
 
   const {
     isSelected,
@@ -83,55 +62,20 @@ const PaymentsCard = ({
     clearAll,
   } = useSelectedPayments({
     // Only the payments this card lists (paid or unpaid).
-    installments: selectedInstallment
-      ? [
-          {
-            ...selectedInstallment,
-            monthlyPayments:
-              selectedInstallment.monthlyPayments.filter(filterCondition),
-          },
-        ]
-      : [],
+    installments: [
+      {
+        ...installment,
+        monthlyPayments: installment.monthlyPayments.filter(filterCondition),
+      },
+    ],
   });
 
-  if (!selectedInstallment) return null;
-
   const handleSubmit = async () => {
-    try {
-      const response = await dispatch(onSubmitThunk(selectedPayments));
-
-      if (onSubmitThunk.fulfilled.match(response)) {
-        showNotification({
-          message: notificationMessages.success,
-          color: 'green',
-          icon: <IconCheck />,
-        });
-        clearAll();
-        dispatch(setSelectedInstallment(response.payload[0]));
-      } else {
-        showNotification({
-          message: apiErrorMessage(
-            t,
-            response.payload,
-            notificationMessages.error
-          ),
-          color: 'red',
-          icon: <IconX />,
-        });
-        console.error(response.payload);
-      }
-    } catch (err) {
-      showNotification({
-        message: notificationMessages.error,
-        color: 'red',
-        icon: <IconX />,
-      });
-      console.error(err);
-    }
+    await submit(selectedPayments, markPaid);
+    clearAll();
   };
 
-  const filteredPayments =
-    selectedInstallment?.monthlyPayments.filter(filterCondition);
+  const filteredPayments = installment.monthlyPayments.filter(filterCondition);
 
   return (
     <Card component={Stack} withBorder radius='sm' shadow='sm' gap='sm' p='lg'>
@@ -195,7 +139,7 @@ const PaymentsCard = ({
                 isSelected={isSelected(payment._id)}
                 onToggle={(paymentId, paymentAmount) =>
                   togglePayment({
-                    installmentId: selectedInstallment._id,
+                    installmentId: installment._id,
                     paymentId,
                     paymentAmount,
                   })

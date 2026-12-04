@@ -3,7 +3,7 @@ import { IconLibraryPlus } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { useAppSelector } from '../../../app/hooks';
+import { useGetInstallmentsQuery } from '../../../api/client';
 
 import InstallmentCard from '../InstallmentCard/InstallmentCard';
 import PageHeader from '../../common/PageHeader/PageHeader';
@@ -11,10 +11,8 @@ import EmptyState from '../../common/EmptyState/EmptyState';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 
 const AllInstallments = () => {
-  const {
-    installments,
-    fetchInstallments: { loading: fetchInstallmentsLoading },
-  } = useAppSelector((state) => state.installment);
+  const { data: installments = [], isLoading: fetchInstallmentsLoading } =
+    useGetInstallmentsQuery();
   const { t } = useTranslation();
   const { themedColor } = useThemeColors();
 

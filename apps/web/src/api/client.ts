@@ -123,10 +123,15 @@ export const apiClient = createApi({
         method: 'PUT',
         body: { ...body, version },
       }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: 'Installment', id },
-        { type: 'Installment', id: 'LIST' },
-      ],
+      // Only on success: a refetch after a failed save would reset the edit
+      // form and lose what the user typed.
+      invalidatesTags: (result, _error, { id }) =>
+        result
+          ? [
+              { type: 'Installment', id },
+              { type: 'Installment', id: 'LIST' },
+            ]
+          : [],
     }),
     deleteInstallment: build.mutation<MessageResponse, string>({
       query: (id) => ({

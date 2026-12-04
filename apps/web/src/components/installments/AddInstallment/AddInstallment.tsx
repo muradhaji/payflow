@@ -28,11 +28,10 @@ import {
 
 import { IconCalendarClock, IconCheck, IconX } from '@tabler/icons-react';
 
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useTranslation } from 'react-i18next';
 import { showNotification } from '@mantine/notifications';
 
-import { addInstallment } from '../../../features/installments/installmentsSlice';
+import { useCreateInstallmentMutation } from '../../../api/client';
 import utilStyles from '../../../styles/utils.module.css';
 
 import PageHeader from '../../common/PageHeader/PageHeader';
@@ -52,12 +51,10 @@ import type {
 } from '../../../types/installment';
 
 const AddInstallment = () => {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const {
-    addInstallment: { loading },
-  } = useAppSelector((state) => state.installment);
+  const [createInstallment, { isLoading: loading }] =
+    useCreateInstallmentMutation();
 
   const { t } = useTranslation();
   const { themedColor } = useThemeColors();
@@ -104,22 +101,22 @@ const AddInstallment = () => {
 
   const onFormSubmit = async (data: InstallmentFormValues): Promise<void> => {
     try {
-      const resultAction = await dispatch(addInstallment(data));
+      const result = await createInstallment(data);
 
-      if (addInstallment.fulfilled.match(resultAction)) {
+      if (result.data) {
         showNotification({
           message: t('notifications.api.installment.add.success'),
           color: 'green',
           icon: <IconCheck />,
         });
-        navigate(`/payments/details/${resultAction.payload._id}`);
+        navigate(`/payments/details/${result.data._id}`);
       } else {
         showNotification({
           message: t('notifications.api.installment.add.error'),
           color: 'red',
           icon: <IconX />,
         });
-        console.error(resultAction.payload);
+        console.error(result.error);
       }
     } catch (error) {
       showNotification({

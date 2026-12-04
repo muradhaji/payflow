@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 import dayjs from 'dayjs';
 
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -16,13 +15,10 @@ import {
 } from '@mantine/core';
 
 import {
-  IconCheck,
   IconFolderCheck,
   IconSquareCheck,
   IconSquareCheckFilled,
-  IconX,
 } from '@tabler/icons-react';
-import { showNotification } from '@mantine/notifications';
 
 import utilStyles from '../../styles/utils.module.css';
 
@@ -33,29 +29,22 @@ import EmptyState from '../common/EmptyState/EmptyState';
 
 import FilterHeader from './FilterHeader/FilterHeader';
 
-import {
-  completePayments,
-  updateInstallments,
-} from '../../features/installments/installmentsSlice';
+import { useGetInstallmentsQuery } from '../../api/client';
+import { useSetPaymentsPaid } from '../../hooks/useSetPaymentsPaid';
 
 import { useInstallmenstsDateRange } from '../../hooks/useInstallmentsDateRange';
 import { useSelectedPayments } from '../../hooks/useSelectedPayments';
 import { useFilteredInstallments } from '../../hooks/useFilteredInstallments';
 import { useThemeColors } from '../../hooks/useThemeColors';
-import { apiErrorMessage } from '../../utils/apiError';
 import { sumAmounts } from '@payflow/schemas';
 
 const FilterCurrent = () => {
-  const dispatch = useAppDispatch();
-
   const { t } = useTranslation();
   const { themedColor } = useThemeColors();
 
-  const {
-    installments,
-    fetchInstallments: { loading: fetchInstallmentsLoading },
-    completePayments: { loading: completePaymentsLoading },
-  } = useAppSelector((state) => state.installment);
+  const { data: installments = [], isLoading: fetchInstallmentsLoading } =
+    useGetInstallmentsQuery();
+  const { submit, isLoading: completePaymentsLoading } = useSetPaymentsPaid();
 
   const [currentMonth, setCurrentMonth] = useState<string>(
     dayjs().format('YYYY-MM')
@@ -85,37 +74,8 @@ const FilterCurrent = () => {
   };
 
   const handleSubmit = async () => {
-    try {
-      const response = await dispatch(completePayments(selectedPayments));
-
-      if (completePayments.fulfilled.match(response)) {
-        showNotification({
-          message: t('notifications.api.completePayments.success'),
-          color: 'green',
-          icon: <IconCheck />,
-        });
-        clearAll();
-        dispatch(updateInstallments(response.payload));
-      } else {
-        showNotification({
-          message: apiErrorMessage(
-            t,
-            response.payload,
-            t('notifications.api.completePayments.error')
-          ),
-          color: 'red',
-          icon: <IconX />,
-        });
-        console.error(response.payload);
-      }
-    } catch (err) {
-      showNotification({
-        message: t('notifications.api.completePayments.error'),
-        color: 'red',
-        icon: <IconX />,
-      });
-      console.error(err);
-    }
+    await submit(selectedPayments, true);
+    clearAll();
   };
 
   return (

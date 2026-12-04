@@ -39,8 +39,8 @@
 ## Tasks
 - [x] T1 Web: the API client (`createApi`, base query with token, error mapping to codes, `Installment` tags) added to the store, next to the existing thunks.
 - [x] T2 Web: sign-up, login and delete account use the client; the token is stored only in the Redux auth state (no `PAYFLOW_USER`); a user logged in before stays logged in. Manual check.
-- [ ] T3 Web: the installment list and details use queries (dashboard, filter pages, details, edit form). Manual check.
-- [ ] T4 Web: add, edit, delete, pay and cancel use mutations with cache invalidation; the manual cache patching is removed. Manual check.
+- [x] T3 Web: the installment list and details use queries (dashboard, filter pages, details, edit form). Manual check.
+- [x] T4 Web: add, edit, delete, pay and cancel use mutations with cache invalidation; the manual cache patching is removed. Manual check. (Done with T3 in one pull request: every page that reads installments also writes them, so splitting would have needed temporary bridge code. **COMPLETE** and **CANCEL** share one hook, `useSetPaymentsPaid`, and clear the selection after every request, since the list refetches either way. The edit form always loads the installment fresh, and a failed save does not refetch, so what the user typed stays in the form.)
 - [ ] T5 Web: session expiry on `401` (logout, login page, message with az and en texts). Manual check.
 - [ ] T6 Web: remove the thunks, the request loading flags, `api.ts`, `THUNKS` and `axios`.
 - [ ] T7 Update the feature files in `product/` (auth: session expiry), [`architecture.md`](../architecture.md) (web data fetching) and `roadmap.md`; run the smoke test; set status to `done`.

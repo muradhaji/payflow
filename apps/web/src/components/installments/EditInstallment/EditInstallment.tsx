@@ -28,7 +28,6 @@ import { DatePickerInput } from '@mantine/dates';
 
 import { IconCalendarClock, IconCheck, IconX } from '@tabler/icons-react';
 
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useTranslation } from 'react-i18next';
 import { showNotification } from '@mantine/notifications';
 
@@ -39,11 +38,13 @@ import type {
   MonthlyPaymentFormValues,
 } from '../../../types/installment';
 
+import { skipToken } from '@reduxjs/toolkit/query';
+
 import {
-  getInstallmentById,
-  updateInstallment,
-  clearSelectedInstallment,
-} from '../../../features/installments/installmentsSlice';
+  useGetInstallmentQuery,
+  useUpdateInstallmentMutation,
+  type ApiError,
+} from '../../../api/client';
 
 import PageHeader from '../../common/PageHeader/PageHeader';
 import EmptyState from '../../common/EmptyState/EmptyState';
@@ -78,17 +79,18 @@ const editInstallmentSchema = installmentSchema.refine(
 );
 
 const EditInstallment = () => {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
   const { themedColor } = useThemeColors();
 
-  const {
-    selectedInstallment,
-    getInstallmentById: { loading: getInstallmentByIdLoading },
-    updateInstallment: { loading: updateInstallmentLoading },
-  } = useAppSelector((state) => state.installment);
+  // Always loaded fresh: saving sends its version (spec 005).
+  const { data: selectedInstallment, isFetching: getInstallmentByIdLoading } =
+    useGetInstallmentQuery(id ?? skipToken, {
+      refetchOnMountOrArgChange: true,
+    });
+  const [updateInstallment, { isLoading: updateInstallmentLoading }] =
+    useUpdateInstallmentMutation();
 
   const {
     control,
@@ -116,15 +118,8 @@ const EditInstallment = () => {
   useEffect(() => {
     if (!id) {
       navigate('/payments');
-      return;
     }
-
-    dispatch(getInstallmentById(id));
-
-    return () => {
-      dispatch(clearSelectedInstallment());
-    };
-  }, [id, navigate, dispatch]);
+  }, [id, navigate]);
 
   useEffect(() => {
     if (selectedInstallment) {
@@ -184,11 +179,13 @@ const EditInstallment = () => {
     }
 
     try {
-      const resultAction = await dispatch(
-        updateInstallment({ id, newData, version: selectedInstallment.__v })
-      );
+      const result = await updateInstallment({
+        id,
+        body: newData,
+        version: selectedInstallment.__v,
+      });
 
-      if (updateInstallment.fulfilled.match(resultAction)) {
+      if ('data' in result) {
         showNotification({
           message: t('notifications.api.installment.edit.success'),
           color: 'green',
@@ -199,13 +196,13 @@ const EditInstallment = () => {
         showNotification({
           message: apiErrorMessage(
             t,
-            resultAction.payload,
+            (result.error as ApiError).code,
             t('notifications.api.installment.edit.error')
           ),
           color: 'red',
           icon: <IconX />,
         });
-        console.error(resultAction.payload);
+        console.error(result.error);
       }
     } catch (error) {
       showNotification({

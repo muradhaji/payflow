@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import dayjs from 'dayjs';
 
 import { useTranslation } from 'react-i18next';
-import { useAppSelector } from '../../app/hooks';
+import { useGetInstallmentsQuery } from '../../api/client';
 
 import {
   Button,
@@ -34,10 +34,8 @@ import { useThemeColors } from '../../hooks/useThemeColors';
 import { sumAmounts } from '@payflow/schemas';
 
 const Filters = () => {
-  const {
-    installments,
-    fetchInstallments: { loading: fetchInstallmentsLoading },
-  } = useAppSelector((state) => state.installment);
+  const { data: installments = [], isLoading: fetchInstallmentsLoading } =
+    useGetInstallmentsQuery();
   const { t, i18n } = useTranslation();
   const { themedColor } = useThemeColors();
 

@@ -8,15 +8,8 @@ import {
   Tooltip,
 } from '@mantine/core';
 
-import {
-  IconCheck,
-  IconSquareCheck,
-  IconSquareCheckFilled,
-  IconX,
-} from '@tabler/icons-react';
-import { showNotification } from '@mantine/notifications';
+import { IconSquareCheck, IconSquareCheckFilled } from '@tabler/icons-react';
 
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { useTranslation } from 'react-i18next';
 
 import utilStyles from '../../styles/utils.module.css';
@@ -29,22 +22,16 @@ import FilterHeader from './FilterHeader/FilterHeader';
 import { useFilteredInstallments } from '../../hooks/useFilteredInstallments';
 import { useSelectedPayments } from '../../hooks/useSelectedPayments';
 
-import {
-  cancelPayments,
-  updateInstallments,
-} from '../../features/installments/installmentsSlice';
-import { apiErrorMessage } from '../../utils/apiError';
+import { useGetInstallmentsQuery } from '../../api/client';
+import { useSetPaymentsPaid } from '../../hooks/useSetPaymentsPaid';
 import { sumAmounts } from '@payflow/schemas';
 
 const FilterPaid = () => {
-  const dispatch = useAppDispatch();
   const { t } = useTranslation();
 
-  const {
-    installments,
-    fetchInstallments: { loading: fetchInstallmentsLoading },
-    cancelPayments: { loading: cancelPaymentsLoading },
-  } = useAppSelector((state) => state.installment);
+  const { data: installments = [], isLoading: fetchInstallmentsLoading } =
+    useGetInstallmentsQuery();
+  const { submit, isLoading: cancelPaymentsLoading } = useSetPaymentsPaid();
 
   const filteredInstallments = useFilteredInstallments(
     installments,
@@ -63,37 +50,8 @@ const FilterPaid = () => {
   } = useSelectedPayments({ installments: filteredInstallments });
 
   const handleSubmit = async () => {
-    try {
-      const response = await dispatch(cancelPayments(selectedPayments));
-
-      if (cancelPayments.fulfilled.match(response)) {
-        showNotification({
-          message: t('notifications.api.cancelPayments.success'),
-          color: 'green',
-          icon: <IconCheck />,
-        });
-        clearAll();
-        dispatch(updateInstallments(response.payload));
-      } else {
-        showNotification({
-          message: apiErrorMessage(
-            t,
-            response.payload,
-            t('notifications.api.cancelPayments.error')
-          ),
-          color: 'red',
-          icon: <IconX />,
-        });
-        console.error(response.payload);
-      }
-    } catch (err) {
-      showNotification({
-        message: t('notifications.api.cancelPayments.error'),
-        color: 'red',
-        icon: <IconX />,
-      });
-      console.error(err);
-    }
+    await submit(selectedPayments, false);
+    clearAll();
   };
 
   return (
