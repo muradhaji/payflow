@@ -1,7 +1,4 @@
-import type {
-  InstallmentInput,
-  MonthlyPaymentInput,
-} from '@payflow/schemas';
+import type { InstallmentInput, MonthlyPaymentInput } from '@payflow/schemas';
 
 // API types (Installment, MonthlyPayment, …) come from @payflow/schemas.
 // This file keeps the web app's own types.
