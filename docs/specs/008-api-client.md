@@ -1,6 +1,6 @@
 # 008 — API client and data fetching
 
-**Status:** draft · **Goal:** G3 · **Affects:** web (data fetching, auth state, error handling) · **Stories:** changes [US-AUTH](../product/auth.md) (session expiry); no other user-visible change
+**Status:** in progress · **Goal:** G3 · **Affects:** web (data fetching, auth state, error handling) · **Stories:** changes [US-AUTH](../product/auth.md) (session expiry); no other user-visible change
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -37,7 +37,7 @@
 - **Rollback:** each step is its own pull request; promote the previous Vercel deployment and revert the merge. The API does not change.
 
 ## Tasks
-- [ ] T1 Web: the API client (`createApi`, base query with token, error mapping to codes, `Installment` tags) added to the store, next to the existing thunks.
+- [x] T1 Web: the API client (`createApi`, base query with token, error mapping to codes, `Installment` tags) added to the store, next to the existing thunks.
 - [ ] T2 Web: sign-up, login and delete account use the client; the token is stored only in the Redux auth state (no `PAYFLOW_USER`); a user logged in before stays logged in. Manual check.
 - [ ] T3 Web: the installment list and details use queries (dashboard, filter pages, details, edit form). Manual check.
 - [ ] T4 Web: add, edit, delete, pay and cancel use mutations with cache invalidation; the manual cache patching is removed. Manual check.
