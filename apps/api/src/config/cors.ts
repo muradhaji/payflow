@@ -26,7 +26,7 @@ const getConfig = (): CorsConfig => {
   return config;
 };
 
-const isAllowed = (origin: string, req: Request): boolean => {
+export const isAllowed = (origin: string, req: Request): boolean => {
   const { origins, pattern } = getConfig();
   return (
     origins.includes(origin) ||

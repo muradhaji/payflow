@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import { corsOptions } from './config/cors';
 import { setupSwagger } from './swagger';
 import { errorHandler } from './middleware/error.middleware';
+import { checkOrigin } from './middleware/origin.middleware';
 
 // Builds the Express app without connecting to the database or opening a
 // port, so tests can send requests to it directly (index.ts starts it).
@@ -25,6 +26,7 @@ app.use('/api', (_req, res, next) => {
   res.set('Cache-Control', 'private, no-store');
   next();
 });
+app.use('/api', checkOrigin);
 // Express 5 leaves req.body undefined when there is no JSON body; the
 // validators expect an object (as in Express 4), so they can answer 400.
 app.use((req, _res, next) => {

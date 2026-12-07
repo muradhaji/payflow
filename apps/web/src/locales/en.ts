@@ -446,6 +446,8 @@ export const en = {
 
     [ERROR_MESSAGES.TOO_MANY_REQUESTS]:
       'Too many attempts. Please try again in a few minutes.',
+    [ERROR_MESSAGES.ORIGIN_NOT_ALLOWED]:
+      'This request came from a site that is not allowed.',
 
     [ERROR_MESSAGES.INSTALLMENT.UPDATE_PAYMENTS_ARRAY]:
       'Select at least one payment.',

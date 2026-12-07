@@ -134,3 +134,52 @@ describe('security headers', () => {
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 });
+
+describe('changing requests from other sites (spec 009)', () => {
+  // With the login in a cookie, the browser would attach it to a request
+  // another site starts; such requests are refused before anything runs.
+  it.each([
+    ['POST', '/api/auth/logout'],
+    ['POST', '/api/installments'],
+    ['PUT', '/api/installments/000000000000000000000000'],
+    ['PATCH', '/api/installments/payments'],
+    ['DELETE', '/api/auth/me'],
+  ])(
+    'answers 403 ORIGIN_NOT_ALLOWED for %s %s from an unknown site',
+    async (method, path) => {
+      const send = {
+        POST: () => api().post(path),
+        PUT: () => api().put(path),
+        PATCH: () => api().patch(path),
+        DELETE: () => api().delete(path),
+      }[method]!;
+      const res = await send().set('Origin', 'https://example.com');
+      expect(res.status).toBe(403);
+      expect(res.body).toEqual({ message: 'ORIGIN_NOT_ALLOWED' });
+    }
+  );
+
+  it.each([
+    ['the live site', 'https://payflow-live.vercel.app'],
+    [
+      'a preview deployment',
+      'https://payflow-9rwxh4f62-murads-projects-644222af.vercel.app',
+    ],
+  ])('lets %s through', async (_case, origin) => {
+    const res = await api().post('/api/auth/logout').set('Origin', origin);
+    expect(res.status).toBe(204);
+  });
+
+  it('lets a request without an Origin header through (curl, tests)', async () => {
+    const res = await api().post('/api/auth/logout');
+    expect(res.status).toBe(204);
+  });
+
+  it('does not block reading requests: GET goes on to the login check', async () => {
+    const res = await api()
+      .get('/api/installments')
+      .set('Origin', 'https://example.com');
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ message: 'TOKEN_NOT_PROVIDED' });
+  });
+});
