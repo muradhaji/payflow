@@ -46,7 +46,7 @@
 
 ## Tasks
 - [x] T1 API: `Cache-Control: private, no-store` on all `/api` responses; login and sign-up set `payflow_session` (token still in the body); `protect` reads the cookie, then Bearer; `POST /api/auth/logout`; account delete clears the cookie. Tests first; Swagger updated. (Logout answers `204` with no body, so it needs no new message code; it works without a login, so a stale cookie can always be cleared. Adds `cookie-parser`.)
-- [ ] T2 API: refuse changing requests with a foreign `Origin` (`403 ORIGIN_NOT_ALLOWED`, with az and en texts in the library). Tests first.
+- [x] T2 API: refuse changing requests with a foreign `Origin` (`403 ORIGIN_NOT_ALLOWED`, with az and en texts in the library). Tests first. (en "This request came from a site that is not allowed.", az "Bu sorğu icazə verilməyən saytdan göndərilib.", written by Claude in auto mode; users of the app never see it.)
 - [ ] T3 Infra: Vercel rewrite `/api/*` to Render, and the Vite dev proxy. On a preview: `Set-Cookie` reaches the browser, no cache hits with two users, the visitor's IP reaches the rate limit (`trust proxy` set to the right hop count, with a test).
 - [ ] T4 Web: same-origin API client with no token; auth state keeps only the user; logout calls the API; old persisted tokens discarded. Manual check.
 - [ ] T5 API: stop returning the token in the body and stop accepting Bearer, after the web app from T4 is live. Tests first.

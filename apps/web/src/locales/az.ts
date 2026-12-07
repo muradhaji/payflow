@@ -449,6 +449,8 @@ export const az = {
 
     [ERROR_MESSAGES.TOO_MANY_REQUESTS]:
       'Çox sayda cəhd edildi. Bir neçə dəqiqədən sonra yenidən cəhd edin.',
+    [ERROR_MESSAGES.ORIGIN_NOT_ALLOWED]:
+      'Bu sorğu icazə verilməyən saytdan göndərilib.',
 
     [ERROR_MESSAGES.INSTALLMENT.UPDATE_PAYMENTS_ARRAY]:
       'Ən azı bir ödəniş seçin.',
