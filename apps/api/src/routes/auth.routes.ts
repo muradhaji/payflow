@@ -1,6 +1,11 @@
 import express from 'express';
 
-import { signup, login, deleteMe } from '../controllers/auth.controller';
+import {
+  signup,
+  login,
+  logout,
+  deleteMe,
+} from '../controllers/auth.controller';
 
 import {
   protect,
@@ -145,6 +150,19 @@ router.post(
  *       401:
  *         description: Password incorrect / Unauthorized
  */
+/**
+ * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: Log out (clears the login cookie)
+ *     tags: [Auth]
+ *     security: []
+ *     responses:
+ *       204:
+ *         description: Logged out; the cookie is cleared
+ */
+router.post('/logout', logout);
+
 router.delete('/me', protect, validate(deleteAccountSchema), deleteMe);
 
 export default router;

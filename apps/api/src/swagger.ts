@@ -14,6 +14,13 @@ const options: swaggerJsdoc.Options = {
     servers: [{ url: '/api' }],
     components: {
       securitySchemes: {
+        // The login cookie, set by login and sign-up (spec 009). Bearer is
+        // accepted until the web app has moved to the cookie.
+        cookieAuth: {
+          type: 'apiKey',
+          in: 'cookie',
+          name: 'payflow_session',
+        },
         bearerAuth: {
           type: 'http',
           scheme: 'bearer',
@@ -21,11 +28,7 @@ const options: swaggerJsdoc.Options = {
         },
       },
     },
-    security: [
-      {
-        bearerAuth: [],
-      },
-    ],
+    security: [{ cookieAuth: [] }, { bearerAuth: [] }],
   },
   apis: ['./src/routes/*.ts'],
 };

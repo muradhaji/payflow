@@ -1,6 +1,6 @@
 # 009 — Login in an httpOnly cookie
 
-**Status:** draft · **Goal:** G2 · **Affects:** api (auth routes, middleware, headers, tests), web (API client, auth state, logout), infra (Vercel rewrite, Vite proxy) · **Stories:** changes [US-AUTH-03](../product/auth.md#us-auth-03-stay-logged-in), [US-AUTH-04](../product/auth.md#us-auth-04-log-out)
+**Status:** in progress · **Goal:** G2 · **Affects:** api (auth routes, middleware, headers, tests), web (API client, auth state, logout), infra (Vercel rewrite, Vite proxy) · **Stories:** changes [US-AUTH-03](../product/auth.md#us-auth-03-stay-logged-in), [US-AUTH-04](../product/auth.md#us-auth-04-log-out)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -45,7 +45,7 @@
 - **Rollback:** each step is its own pull request. Steps 1–3 can be rolled back alone (redeploy the previous Render deploy or promote the previous Vercel deployment, and revert the merge). After step 4, rolling back the web app alone would break login, so step 4 is rolled back first.
 
 ## Tasks
-- [ ] T1 API: `Cache-Control: private, no-store` on all `/api` responses; login and sign-up set `payflow_session` (token still in the body); `protect` reads the cookie, then Bearer; `POST /api/auth/logout`; account delete clears the cookie. Tests first; Swagger updated.
+- [x] T1 API: `Cache-Control: private, no-store` on all `/api` responses; login and sign-up set `payflow_session` (token still in the body); `protect` reads the cookie, then Bearer; `POST /api/auth/logout`; account delete clears the cookie. Tests first; Swagger updated. (Logout answers `204` with no body, so it needs no new message code; it works without a login, so a stale cookie can always be cleared. Adds `cookie-parser`.)
 - [ ] T2 API: refuse changing requests with a foreign `Origin` (`403 ORIGIN_NOT_ALLOWED`, with az and en texts in the library). Tests first.
 - [ ] T3 Infra: Vercel rewrite `/api/*` to Render, and the Vite dev proxy. On a preview: `Set-Cookie` reaches the browser, no cache hits with two users, the visitor's IP reaches the rate limit (`trust proxy` set to the right hop count, with a test).
 - [ ] T4 Web: same-origin API client with no token; auth state keeps only the user; logout calls the API; old persisted tokens discarded. Manual check.

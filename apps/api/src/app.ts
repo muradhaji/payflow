@@ -3,6 +3,7 @@ import authRoutes from './routes/auth.routes';
 import installmentRoutes from './routes/installment.routes';
 import cors from 'cors';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import { corsOptions } from './config/cors';
 import { setupSwagger } from './swagger';
 import { errorHandler } from './middleware/error.middleware';
@@ -17,6 +18,13 @@ app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors(corsOptions));
 app.use(express.json());
+app.use(cookieParser());
+// API answers are per user: never stored by the browser or by Vercel's
+// cache in front of the API (spec 009).
+app.use('/api', (_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
 // Express 5 leaves req.body undefined when there is no JSON body; the
 // validators expect an object (as in Express 4), so they can answer 400.
 app.use((req, _res, next) => {
