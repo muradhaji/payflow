@@ -20,5 +20,16 @@ export const loginLimiter = rateLimit({
   skipSuccessfulRequests: true,
 });
 
+// Login, per username: 10 failed attempts for one account in 15 minutes,
+// from any address. The visitor's address can be faked by calling Render
+// directly (app.ts), so this limit is what stops guessing one password.
+export const loginUsernameLimiter = rateLimit({
+  ...shared,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => `user:${String(req.body.username).toLowerCase()}`,
+  // A missing or non-text username fails validation right after.
+  skip: (req) => typeof req.body.username !== 'string',
+});
+
 // Sign-up: every attempt counts, to slow down mass account creation.
 export const signupLimiter = rateLimit(shared);

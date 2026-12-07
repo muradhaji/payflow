@@ -15,6 +15,7 @@ import {
 import { validate } from '../middleware/validate.middleware';
 import {
   loginLimiter,
+  loginUsernameLimiter,
   signupLimiter,
 } from '../middleware/rateLimit.middleware';
 import {
@@ -117,6 +118,7 @@ router.post(
 router.post(
   '/login',
   loginLimiter,
+  loginUsernameLimiter,
   loginUsername,
   checkUserExists,
   loginPassword,
