@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
 
 import { User } from '../models/user.model';
+import { SESSION_COOKIE } from '../utils/sessionCookie';
 
 import { ERROR_MESSAGES } from '@payflow/schemas';
 
@@ -11,14 +12,21 @@ export const protect = async (
   next: NextFunction
 ): Promise<void> => {
   try {
+    // The login cookie (spec 009); the Bearer header is accepted until the
+    // web app has moved to the cookie.
     const authHeader = req.headers.authorization;
+    const cookieToken: unknown = req.cookies?.[SESSION_COOKIE];
+    const token =
+      typeof cookieToken === 'string' && cookieToken
+        ? cookieToken
+        : authHeader?.startsWith('Bearer ')
+          ? authHeader.split(' ')[1]
+          : undefined;
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!token) {
       res.status(401).json({ message: ERROR_MESSAGES.AUTH.TOKEN_NOT_PROVIDED });
       return;
     }
-
-    const token = authHeader.split(' ')[1];
 
     if (!process.env.JWT_SECRET) {
       res
