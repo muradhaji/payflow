@@ -12,9 +12,12 @@ import { checkOrigin } from './middleware/origin.middleware';
 // Builds the Express app without connecting to the database or opening a
 // port, so tests can send requests to it directly (index.ts starts it).
 const app = express();
-// Render puts one proxy in front of the API; without this, every user
-// would share the proxy's IP address and one rate limit.
-app.set('trust proxy', 1);
+// Two proxies stand in front of the API: Vercel's rewrite (spec 009) and
+// Render's own. X-Forwarded-For then reads "visitor, vercel", and trusting
+// both hops makes req.ip the visitor. A caller who skips Vercel can fake
+// that address, so failed logins are also counted per username
+// (rateLimit.middleware.ts).
+app.set('trust proxy', 2);
 // Standard security headers; also removes X-Powered-By.
 app.use(helmet());
 app.use(cors(corsOptions));
