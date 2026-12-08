@@ -1,6 +1,6 @@
 # 010 — Refresh tokens
 
-**Status:** draft · **Goal:** G2 · **Affects:** api (auth routes, middleware, new refresh token model, tests), libs (codes), web (API client, user menu) · **Stories:** changes [US-AUTH-02](../product/auth.md#us-auth-02-log-in), [US-AUTH-03](../product/auth.md#us-auth-03-stay-logged-in), [US-AUTH-04](../product/auth.md#us-auth-04-log-out)
+**Status:** in progress · **Goal:** G2 · **Affects:** api (auth routes, middleware, new refresh token model, tests), libs (codes), web (API client, user menu) · **Stories:** changes [US-AUTH-02](../product/auth.md#us-auth-02-log-in), [US-AUTH-03](../product/auth.md#us-auth-03-stay-logged-in), [US-AUTH-04](../product/auth.md#us-auth-04-log-out)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -52,7 +52,7 @@
 - **Rollback:** each step is its own pull request. Step 3 is rolled back first if the web app's refresh misbehaves; steps 1 and 2 can be rolled back alone.
 
 ## Tasks
-- [ ] T1 API: refresh token model with TTL index; login and sign-up set `payflow_refresh`, with `remember` on login (session cookie and a 24-hour end when not remembered); `POST /api/auth/refresh` with rotation, reuse detection and the 10-second window; logout revokes the family; `POST /api/auth/logout-all`; account delete removes refresh tokens; rate limit on refresh; `REFRESH_TOKEN_INVALID` with az and en texts; Swagger. Access tokens unchanged (30 days, old ones accepted). Tests first.
+- [x] T1 API: refresh token model with TTL index; login and sign-up set `payflow_refresh`, with `remember` on login (session cookie and a 24-hour end when not remembered); `POST /api/auth/refresh` with rotation, reuse detection and the 10-second window; logout revokes the family; `POST /api/auth/logout-all`; account delete removes refresh tokens; rate limit on refresh; `REFRESH_TOKEN_INVALID` with az and en texts; Swagger. Access tokens unchanged (30 days, old ones accepted). Tests first. (Also `REMEMBER_INVALID` for a `remember` that is not true or false, checked before the user lookup; en "\"Remember me\" must be on or off.", az "\"Məni xatırla\" yalnız açıq və ya bağlı ola bilər.", written by Claude in auto mode, never seen by app users. `REFRESH_TOKEN_INVALID` reuses the session texts. Lifetimes live in `apps/api/src/config/tokens.ts`; the tests move the clock with fake Dates. The refresh limit is 60 per address in 15 minutes.)
 - [ ] T2 Web: refresh and retry once on a session `401`, one refresh at a time; logout and the session message as before when refreshing fails. Manual check with a short access lifetime set locally.
 - [ ] T3 Web: **Remember me** checkbox on the login form (unchecked by default) and **Log out on all devices** in the user menu, with en and az texts. Manual check.
 - [ ] T4 API: access tokens last 15 minutes and carry `typ: 'access'`; tokens without it answer `401 TOKEN_INVALID`. After T2 is live. Tests first.

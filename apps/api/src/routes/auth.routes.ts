@@ -4,6 +4,8 @@ import {
   signup,
   login,
   logout,
+  logoutAll,
+  refresh,
   deleteMe,
 } from '../controllers/auth.controller';
 
@@ -16,6 +18,7 @@ import { validate } from '../middleware/validate.middleware';
 import {
   loginLimiter,
   loginUsernameLimiter,
+  refreshLimiter,
   signupLimiter,
 } from '../middleware/rateLimit.middleware';
 import {
@@ -33,6 +36,7 @@ const signupUsername = validate(signupSchema.pick({ username: true }));
 const signupPassword = validate(signupSchema.pick({ password: true }));
 const loginUsername = validate(loginSchema.pick({ username: true }));
 const loginPassword = validate(loginSchema.pick({ password: true }));
+const loginRemember = validate(loginSchema.pick({ remember: true }));
 
 /**
  * @swagger
@@ -118,6 +122,7 @@ router.post(
   loginLimiter,
   loginUsernameLimiter,
   loginUsername,
+  loginRemember,
   checkUserExists,
   loginPassword,
   login
@@ -152,16 +157,47 @@ router.post(
  */
 /**
  * @swagger
- * /auth/logout:
+ * /auth/refresh:
  *   post:
- *     summary: Log out (clears the login cookie)
+ *     summary: Get a new access token with the refresh cookie (rotates it)
  *     tags: [Auth]
  *     security: []
  *     responses:
  *       204:
- *         description: Logged out; the cookie is cleared
+ *         description: New payflow_session and payflow_refresh cookies (none when a second tab refreshed the same token less than 10 seconds ago)
+ *       401:
+ *         description: REFRESH_TOKEN_INVALID (missing, unknown, expired or reused; a reused token ends its login)
+ *       429:
+ *         description: TOO_MANY_REQUESTS
+ */
+router.post('/refresh', refreshLimiter, refresh);
+
+/**
+ * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: Log out (ends this login on the server, clears both cookies)
+ *     tags: [Auth]
+ *     security: []
+ *     responses:
+ *       204:
+ *         description: Logged out; the cookies are cleared
  */
 router.post('/logout', logout);
+
+/**
+ * @swagger
+ * /auth/logout-all:
+ *   post:
+ *     summary: Log out on all devices (ends every login of the user)
+ *     tags: [Auth]
+ *     responses:
+ *       204:
+ *         description: Every login ended; this browser's cookies are cleared
+ *       401:
+ *         description: Not logged in
+ */
+router.post('/logout-all', protect, logoutAll);
 
 router.delete('/me', protect, validate(deleteAccountSchema), deleteMe);
 

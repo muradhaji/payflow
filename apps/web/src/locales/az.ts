@@ -444,6 +444,10 @@ export const az = {
     [ERROR_MESSAGES.AUTH.TOKEN_NOT_PROVIDED]:
       'Doğrulama tokeni təmin edilməyib.',
     [ERROR_MESSAGES.AUTH.TOKEN_INVALID]: 'Doğrulama tokeni yanlışdır.',
+    [ERROR_MESSAGES.AUTH.REFRESH_TOKEN_INVALID]:
+      'Sessiyanın vaxtı bitib. Zəhmət olmasa, yenidən daxil olun.',
+    [ERROR_MESSAGES.AUTH.REMEMBER_INVALID]:
+      '"Məni xatırla" yalnız açıq və ya bağlı ola bilər.',
 
     [ERROR_MESSAGES.AUTH.USER_NOT_FOUND]: 'İstifadəçi tapılmadı.',
 

@@ -31,5 +31,9 @@ export const loginUsernameLimiter = rateLimit({
   skip: (req) => typeof req.body.username !== 'string',
 });
 
+// Refresh (spec 010): every attempt counts, generously, so refresh values
+// can't be probed. A normal tab refreshes every 15 minutes at most.
+export const refreshLimiter = rateLimit({ ...shared, limit: 60 });
+
 // Sign-up: every attempt counts, to slow down mass account creation.
 export const signupLimiter = rateLimit(shared);

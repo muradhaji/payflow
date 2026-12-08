@@ -49,6 +49,11 @@ const password = passwordInput
 
 export const signupSchema = z.object({ username, password });
 
-export const loginSchema = z.object({ username, password });
+// remember: keep the login for 30 days (spec 010); missing means false.
+const remember = z
+  .boolean({ error: AUTH_ERROR_MESSAGES.REMEMBER_INVALID })
+  .optional();
+
+export const loginSchema = z.object({ username, password, remember });
 
 export const deleteAccountSchema = z.object({ password: passwordInput });
