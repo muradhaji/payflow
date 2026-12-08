@@ -1,6 +1,6 @@
 # 010 — Refresh tokens
 
-**Status:** in progress · **Goal:** G2 · **Affects:** api (auth routes, middleware, new refresh token model, tests), libs (codes), web (API client, user menu) · **Stories:** changes [US-AUTH-02](../product/auth.md#us-auth-02-log-in), [US-AUTH-03](../product/auth.md#us-auth-03-stay-logged-in), [US-AUTH-04](../product/auth.md#us-auth-04-log-out)
+**Status:** done (2026-12-08) · **Goal:** G2 · **Affects:** api (auth routes, middleware, new refresh token model, tests), libs (codes), web (API client, user menu) · **Stories:** changes [US-AUTH-02](../product/auth.md#us-auth-02-log-in), [US-AUTH-03](../product/auth.md#us-auth-03-stay-logged-in), [US-AUTH-04](../product/auth.md#us-auth-04-log-out)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -28,13 +28,13 @@
 **Not included:** remember me on sign-up (it always remembers); a list of devices or sessions in the UI; ending one chosen device from another; remembering the device or location of a login; shortening the 15-minute window in which a copied access token still works (that would need a server lookup on every request); a Content-Security-Policy; the mobile app's login.
 
 ## Done when
-1. API tests: login with `remember: true` and sign-up set both cookies (`payflow_refresh` with `HttpOnly`, `SameSite=Lax`, `Path=/api/auth`, 30 days); login with `remember: false` (or without it) sets `payflow_refresh` with no expiry date, refreshing keeps it that way, and the family is refused 24 hours after the login; the access token expires after 15 minutes; `POST /api/auth/refresh` with a valid refresh cookie sets two new cookies, and the old refresh token is refused afterwards; a reused refresh token revokes its chain (the newest token of the chain is refused too); logout revokes the chain; logout-all revokes every chain of the user and no other user's; deleting the account removes its refresh tokens; a token from before this spec answers `401`.
-2. Two requests that refresh at the same moment (two tabs) both succeed, and the login is not ended as a reuse (test).
-3. In the web app, with the access token expired, the next action works without a visible logout: the client refreshes and retries (manual check, with a short access lifetime set locally).
-4. **Log out on all devices** in one browser ends the login in another browser: its next request after the access token expires opens **Log in** with the session message (manual check).
-5. In the web app, **Remember me** is unchecked by default; logging in without it, closing every window of the browser and opening the app again opens **Log in** (manual check; browsers that restore sessions keep the login, at most 24 hours).
-6. Refresh tokens past their 30 days are removed from the database by themselves (TTL index).
-7. After deploy, the [smoke test](../smoke-test.md) passes on production.
+1. ✅ API tests: login with `remember: true` and sign-up set both cookies (`payflow_refresh` with `HttpOnly`, `SameSite=Lax`, `Path=/api/auth`, 30 days); login with `remember: false` (or without it) sets `payflow_refresh` with no expiry date, refreshing keeps it that way, and the family is refused 24 hours after the login; the access token expires after 15 minutes; `POST /api/auth/refresh` with a valid refresh cookie sets two new cookies, and the old refresh token is refused afterwards; a reused refresh token revokes its chain (the newest token of the chain is refused too); logout revokes the chain; logout-all revokes every chain of the user and no other user's; deleting the account removes its refresh tokens; a token from before this spec answers `401`. (API tests: `auth.refresh.test.ts`, `auth.token.test.ts`, `auth.cookie.test.ts`.)
+2. ✅ Two requests that refresh at the same moment (two tabs) both succeed, and the login is not ended as a reuse (test). (Test: a second use within 10 seconds answers `204` and keeps the login. Two requests arriving at the very same moment are handled by an atomic claim in the code; that race itself is not reproduced in a test.)
+3. ✅ In the web app, with the access token expired, the next action works without a visible logout: the client refreshes and retries (manual check, with a short access lifetime set locally). (Checked locally in T2 with a 20-second access token.)
+4. ✅ **Log out on all devices** in one browser ends the login in another browser: its next request after the access token expires opens **Log in** with the session message (manual check). (Checked locally in T3, the second login made with curl; on production after T4, logout-all answered `204`.)
+5. ✅ In the web app, **Remember me** is unchecked by default; logging in without it, closing every window of the browser and opening the app again opens **Log in** (manual check; browsers that restore sessions keep the login, at most 24 hours). (Checked by Murad on production, 2026-12-08.)
+6. ✅ Refresh tokens past their 30 days are removed from the database by themselves (TTL index). (Test: the index exists with `expireAfterSeconds: 0`.)
+7. ✅ After deploy, the [smoke test](../smoke-test.md) passes on production. (2026-12-08; step 1 by Claude, steps 2–10 and the remember me check by Murad.)
 
 ## How
 - **Decision 1 — lifetimes** (Murad, 2026-12-08): access 15 minutes, refresh 30 days, sliding. Short access tokens limit what a copy can do; the sliding refresh keeps regular users logged in, as the 30-day token does today.
@@ -56,4 +56,24 @@
 - [x] T2 Web: refresh and retry once on a session `401`, one refresh at a time; logout and the session message as before when refreshing fails. Manual check with a short access lifetime set locally. (Checked locally with a 20-second access token, not committed: after it expired, a reload answered `401`, the client refreshed (`204`) and retried (`200`) with no logout; after the login was ended, the refresh answered `401` and the app opened **Log in** with the session message.)
 - [x] T3 Web: **Remember me** checkbox on the login form (unchecked by default) and **Log out on all devices** in the user menu, with en and az texts. Manual check. (Menu label in the menu's capitals: "LOG OUT ON ALL DEVICES" / "BÜTÜN CİHAZLARDA ÇIXIŞ ET". Checked locally: the box starts unchecked and such a login is stored with its 24-hour end; logging out on all devices in the browser also ended a second login made with curl, whose refresh then answered `REFRESH_TOKEN_INVALID`.)
 - [x] T4 API: access tokens last 15 minutes and carry `typ: 'access'`; tokens without it answer `401 TOKEN_INVALID`. After T2 is live. Tests first. (T2's refresh was confirmed in the live web bundle before this change.)
-- [ ] T5 Update the feature files in `product/` (US-AUTH-03, US-AUTH-04), [`architecture.md`](../architecture.md) (login, API table) and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T5 Update the feature files in `product/` (US-AUTH-03, US-AUTH-04), [`architecture.md`](../architecture.md) (login, API table) and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- The rollout kept everyone logged in until the planned moment: the API issued refresh tokens next to the 30-day tokens (T1), the web app learned to refresh (T2, T3), and only after T2 was confirmed in the live bundle did access tokens become 15 minutes (T4).
+- Fake Dates let the tests cover 24 hours, 30 days and 15 minutes without waiting; the suite grew from 220 to 247 tests.
+- Each production step was checked through the real site with throwaway accounts, deleted afterwards.
+
+**Changed on purpose**
+- Remember me was added during the spec review (Murad): unchecked by default; unchecked logins get a session cookie and a 24-hour end.
+- `REMEMBER_INVALID` was added for a `remember` that is not true or false, checked before the user lookup; its texts were written by Claude in auto mode and app users never see them.
+- Logout answers `204` and works without a login, as in spec 009, so stale cookies can always be cleared.
+
+**Surprises**
+- The refresh tests had to share one user: the sign-up limit (10 per test file) would otherwise have been reached.
+- The local check of T2 needed a 20-second access token; it was set in the working copy only and reverted before committing.
+
+**Next time**
+- Keep test files under the per-file rate limits from the start when a feature needs many logins.
+- Next on the roadmap: 011 (design system and layout).

@@ -16,7 +16,7 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [007](specs/007-ordered-payments.md) | Payments in order: pay and cancel month by month (enforced by the API, guided by the web app); schedule logic moved to the shared library | G2 Backend | done |
 | [008](specs/008-api-client.md) | API client and data fetching for the web app | G3 Frontend | done |
 | [009](specs/009-cookie-auth.md) | Login in an `httpOnly` cookie instead of `localStorage`, with the API behind a Vercel rewrite | G2 Backend | done |
-| [010](specs/010-refresh-tokens.md) | Refresh tokens: 15-minute access tokens, rotating 30-day refresh tokens, logout that ends the login on the server, log out on all devices | G2 Backend | planned |
+| [010](specs/010-refresh-tokens.md) | Refresh tokens: 15-minute access tokens, rotating 30-day refresh tokens, logout that ends the login on the server, log out on all devices | G2 Backend | done |
 | 011 | Design system and layout (redesign foundation) | G3 Frontend | planned |
 | 012+ | Page redesigns and feature changes (one spec each, defined later) | G3 Frontend | planned |
 

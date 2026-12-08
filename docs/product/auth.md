@@ -14,10 +14,14 @@ As a user, I can log in with my username and password.
 - If I am already logged in and open `/login`, I am sent to **Payments**.
 - The form uses the same field rules as sign-up, so even a wrong password must meet the password rules.
 - An unknown username and a wrong password show the same message, "Incorrect username or password.", so the page does not reveal which usernames exist. *(Changed in [002/T5](../specs/002-backend-hardening.md#tasks).)*
+- A **Remember me** box, unchecked by default, decides how long I stay logged in ([US-AUTH-03](#us-auth-03-stay-logged-in)). *(Added in [spec 010](../specs/010-refresh-tokens.md).)*
 
 ## US-AUTH-03 Stay logged in
-As a user, I stay logged in after closing the browser, for **30 days**.
-- When my login stops working (after 30 days, or my account was deleted elsewhere), the next request logs me out and opens **Log in** with "Your session has expired. Please log in again." *(Added in [008/T5](../specs/008-api-client.md#tasks).)*
+As a user, I stay logged in while I keep using the app. *(Changed in [spec 010](../specs/010-refresh-tokens.md).)*
+- With **Remember me** (and after sign-up), I stay logged in as long as I use the app at least once every **30 days**, even after closing the browser.
+- Without it, my login ends when I close the browser, and after **24 hours** at the latest.
+- My login renews itself in the background every 15 minutes; I don't notice it.
+- When my login stops working (it ended as above, I logged out on all devices elsewhere, or my account was deleted elsewhere), the next request logs me out and opens **Log in** with "Your session has expired. Please log in again." *(Added in [008/T5](../specs/008-api-client.md#tasks).)*
 - A wrong password (on **Log in** or **Delete account**) does not end the session.
 - My login is kept in a cookie that page scripts cannot read, so a malicious script can't copy it. *(Changed in [spec 009](../specs/009-cookie-auth.md); people logged in before it logged in once more.)*
 
@@ -25,7 +29,8 @@ As a user, I stay logged in after closing the browser, for **30 days**.
 As a user, I can log out from the user menu.
 - If I am on a private page, I am sent to **Log in**. Otherwise I stay where I am.
 - Logging out clears the loaded installments, so the next user on the same tab never sees them. *(Fixed in [008/T2](../specs/008-api-client.md#tasks).)*
-- Logging out removes the login cookie from my browser (the API clears it, since page scripts can't). *(Added in [spec 009](../specs/009-cookie-auth.md).)*
+- Logging out ends my login on the server too, so a copy of it stops working within 15 minutes. *(Changed in [spec 010](../specs/010-refresh-tokens.md).)*
+- **Log out on all devices** in the user menu ends every login of my account, on every device. *(Added in [spec 010](../specs/010-refresh-tokens.md).)*
 
 ## US-AUTH-05 Delete my account
 As a user, I can delete my account and all my installments.
