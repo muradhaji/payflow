@@ -1,6 +1,6 @@
 # 009 — Login in an httpOnly cookie
 
-**Status:** in progress · **Goal:** G2 · **Affects:** api (auth routes, middleware, headers, tests), web (API client, auth state, logout), infra (Vercel rewrite, Vite proxy) · **Stories:** changes [US-AUTH-03](../product/auth.md#us-auth-03-stay-logged-in), [US-AUTH-04](../product/auth.md#us-auth-04-log-out)
+**Status:** done (2026-12-08) · **Goal:** G2 · **Affects:** api (auth routes, middleware, headers, tests), web (API client, auth state, logout), infra (Vercel rewrite, Vite proxy) · **Stories:** changes [US-AUTH-03](../product/auth.md#us-auth-03-stay-logged-in), [US-AUTH-04](../product/auth.md#us-auth-04-log-out)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -22,13 +22,13 @@
 **Not included:** a custom domain; a `GET /api/auth/me` endpoint (the stored user is enough for the screens, and the first request answers `401` if the cookie is gone); refreshing or rotating tokens; logging out other devices; a Content-Security-Policy for the web app (a good next step against XSS, but its own change); the mobile app's login; removing the CORS setup (still used by Swagger and local tools); moving the API to Vercel.
 
 ## Done when
-1. After login on production, DevTools shows the `payflow_session` cookie with `HttpOnly`, `Secure` and `SameSite=Lax`, and `localStorage` holds no token (`persist:auth` has only the user).
+1. ✅ After login on production, DevTools shows the `payflow_session` cookie with `HttpOnly`, `Secure` and `SameSite=Lax`, and `localStorage` holds no token (`persist:auth` has only the user). (Checked by Murad on production, 2026-12-08.)
 2. ✅ API tests: login and sign-up set the cookie and return no token in the body; a protected route answers `401 TOKEN_NOT_PROVIDED` with no cookie, `401 TOKEN_INVALID` with a bad one, and ignores an `Authorization: Bearer` header; `POST /api/auth/logout` and a successful account delete clear the cookie; a changing request with a foreign `Origin` answers `403 ORIGIN_NOT_ALLOWED`; every `/api` response has `Cache-Control: private, no-store`. (API tests: `auth.cookie.test.ts`, `auth.token.test.ts`, `safety.test.ts`.)
 3. ✅ Through the Vercel rewrite (preview and production): the `Set-Cookie` header reaches the browser; two different users never see each other's data, and the response shows no Vercel cache hit (`x-vercel-cache` is not `HIT`). (Checked on production in T3 and T5 with throwaway accounts, deleted afterwards.)
 4. ✅ The login rate limit ([spec 002](002-backend-hardening.md)) still counts each visitor separately behind the rewrite, and failed logins are also limited per username, from any address (tests with two-proxy `X-Forwarded-For` headers).
 5. ✅ Logging out clears the cookie: the browser no longer sends one, so the next request answers `401`. (Checked locally in T4: after logout `/api/installments` answers `401 TOKEN_NOT_PROVIDED`; API test for the cleared cookie.) *(Reworded at close-out: the first draft said the old cookie value would also answer `401`. It doesn't: the token is a stateless JWT, so a copied value stays valid until its 30 days end. Revoking tokens needs a server-side session store or blocklist, which is not part of this spec.)*
 6. ✅ A user logged in before the switch is sent to **Log in** on their next visit, and can log in normally. (Checked locally in T4 with an old-format stored login.)
-7. After deploy, the [smoke test](../smoke-test.md) passes on production.
+7. ✅ After deploy, the [smoke test](../smoke-test.md) passes on production. (2026-12-08; step 1 by Claude, steps 2–10 and the cookie check by Murad.)
 
 ## How
 - **Decision 1 — Vercel rewrite, no custom domain.** Murad has no custom domain. A rewrite in `apps/web/vercel.json` (`/api/:path*` to the Render URL), placed before the SPA rewrite, makes the API first-party. It is part of the free Hobby plan; Vercel waits up to 120 seconds for the API, which covers Render's wake-up of up to 60 seconds. Side effects: no CORS preflight requests from the web app, and API calls show in Vercel's request logs.
@@ -50,7 +50,7 @@
 - [x] T3 Infra: Vercel rewrite `/api/*` to Render, and the Vite dev proxy. On a preview: `Set-Cookie` reaches the browser, no cache hits with two users, the visitor's IP reaches the rate limit (`trust proxy` set to the right hop count, with a test). (Checked on production after merge, because Vercel previews need a Vercel login: the cookie passes the rewrite, two throwaway accounts saw only their own data with `x-vercel-cache: MISS`, and the rate limit counted Vercel's servers instead of the visitor; fixed with `trust proxy` 2 and the per-username login limit, tests first.)
 - [x] T4 Web: same-origin API client with no token; auth state keeps only the user; logout calls the API; old persisted tokens discarded. Manual check. (The persisted state is version 1 and keeps only the user; older stored state is discarded. Logout still clears the app if the API can't be reached. `VITE_API_BASE_URL` is no longer read.)
 - [x] T5 API: stop returning the token in the body and stop accepting Bearer, after the web app from T4 is live. Tests first. (The tests now log in with the cookie; `AuthResponse` in `@payflow/schemas` has no `token`; Swagger uses only the cookie scheme.)
-- [ ] T6 Update the feature files in `product/` (US-AUTH-03, US-AUTH-04), [`architecture.md`](../architecture.md) (API, token, hosting, web data fetching) and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T6 Update the feature files in `product/` (US-AUTH-03, US-AUTH-04), [`architecture.md`](../architecture.md) (API, token, hosting, web data fetching) and `roadmap.md`; run the smoke test; set status to `done`.
 
 ## Retro
 
