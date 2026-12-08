@@ -134,6 +134,7 @@ export const en = {
       signupPrompt: "Don't have an account?",
       signupLink: 'Sign up',
       sessionExpired: 'Your session has expired. Please log in again.',
+      remember: 'Remember me',
       fields: {
         username: {
           label: 'Username',
@@ -306,6 +307,9 @@ export const en = {
     },
     logout: {
       label: 'LOG OUT',
+    },
+    logoutAll: {
+      label: 'LOG OUT ON ALL DEVICES',
     },
     signup: {
       label: 'SIGN UP',
