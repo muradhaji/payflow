@@ -22,12 +22,6 @@ import type { InstallmentFormValues } from '../types/installment';
 // The web app's API client (spec 008): one definition per endpoint, typed
 // with @payflow/schemas, with a cache that mutations keep up to date.
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL;
-
-if (!baseUrl) {
-  throw new Error('VITE_API_BASE_URL is not set');
-}
-
 // Every failed request becomes { status, code }: the API's error code
 // (e.g. PAYMENT_NOT_FOUND), or UNKNOWN when there is none (network error).
 export interface ApiError {
@@ -35,15 +29,10 @@ export interface ApiError {
   code: string;
 }
 
-const rawBaseQuery = fetchBaseQuery({
-  baseUrl,
-  prepareHeaders: (headers, { getState }) => {
-    // Typed by shape: importing RootState here would be a circular import.
-    const token = (getState() as { auth: { token: string | null } }).auth.token;
-    if (token) headers.set('Authorization', `Bearer ${token}`);
-    return headers;
-  },
-});
+// The API is on the web app's own address (/api: the Vercel rewrite, or the
+// Vite proxy locally), so the browser sends the httpOnly login cookie by
+// itself. Page code never sees the token (spec 009).
+const rawBaseQuery = fetchBaseQuery({ baseUrl: '' });
 
 // The auth slice logs out on this action. It is defined here, not in the
 // slice, because the slice already imports this client.
@@ -102,6 +91,10 @@ export const apiClient = createApi({
         method: 'POST',
         body,
       }),
+    }),
+    // Clears the login cookie, which page code can't (spec 009).
+    logout: build.mutation<void, void>({
+      query: () => ({ url: API_ENDPOINTS.AUTH.LOGOUT, method: 'POST' }),
     }),
     deleteAccount: build.mutation<MessageResponse, DeleteAccountInput>({
       query: (body) => ({

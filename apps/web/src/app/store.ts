@@ -1,14 +1,23 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { persistStore, persistReducer } from 'redux-persist';
+import {
+  persistStore,
+  persistReducer,
+  type PersistedState,
+} from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 
 import authReducer from '../features/auth/authSlice';
 import { apiClient } from '../api/client';
 
+// Version 1 (spec 009): only the user is stored. Older stored state held the
+// token, so it is discarded and those users log in once more.
 const persistConfig = {
   key: 'auth',
+  version: 1,
   storage,
-  whitelist: ['user', 'token'],
+  whitelist: ['user'],
+  migrate: (state: PersistedState) =>
+    Promise.resolve(state?._persist.version === 1 ? state : undefined),
 };
 
 const persistedAuthReducer = persistReducer(persistConfig, authReducer);
@@ -24,8 +33,7 @@ export const store = configureStore({
     }).concat(apiClient.middleware),
 });
 
-// The old app also kept the login in localStorage as PAYFLOW_USER; the token
-// now lives only in the persisted auth state (spec 008).
+// The old app also kept the login in localStorage as PAYFLOW_USER (spec 008).
 localStorage.removeItem('PAYFLOW_USER');
 
 export const persistor = persistStore(store);
