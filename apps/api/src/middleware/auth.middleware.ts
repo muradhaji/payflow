@@ -30,7 +30,14 @@ export const protect = async (
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET) as {
       id: string;
+      typ?: string;
     };
+
+    // Only access tokens (spec 010): older tokens without typ end once.
+    if (decoded.typ !== 'access') {
+      res.status(401).json({ message: ERROR_MESSAGES.AUTH.TOKEN_INVALID });
+      return;
+    }
 
     const user = await User.findById(decoded.id);
 
