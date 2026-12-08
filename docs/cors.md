@@ -2,6 +2,8 @@
 
 How the API decides which websites may call it from a browser. The code is in [`apps/api/src/config/cors.ts`](../apps/api/src/config/cors.ts) (added in [002/T7](specs/002-backend-hardening.md#tasks)).
 
+> **Since [spec 009](specs/009-cookie-auth.md)** the web app no longer calls the API across origins: it calls `/api` on its own address, and Vercel's rewrite forwards the request to Render. So the web app's own requests need no CORS headers and send no preflight. The CORS setup stays for other callers, and its list of allowed origins is also what the API's origin check uses: a changing request (`POST`, `PUT`, `PATCH`, `DELETE`) whose `Origin` is not on the list answers `403 ORIGIN_NOT_ALLOWED`. The rest of this page describes the setup as it was built in spec 002.
+
 ## What CORS is
 
 An **origin** is scheme + host + port, e.g. `https://payflow-live.vercel.app`. Browsers enforce a rule: **JavaScript on one origin may not read responses from another origin** unless that server allows it with a response header:

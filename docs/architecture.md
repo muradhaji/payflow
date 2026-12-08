@@ -30,9 +30,9 @@ render.yaml                 API deploy config
 
 | | Web (`apps/web`) | API (`apps/api`) |
 |---|---|---|
-| Stack | React 19, Vite 6, Mantine 8, Redux Toolkit (RTK Query) + redux-persist, react-hook-form + Zod (`zodResolver`), i18next, dayjs | Node, Express 5, Mongoose 8 (MongoDB Atlas), bcryptjs, jsonwebtoken, Swagger (`swagger-jsdoc`, `swagger-ui-express`), `helmet`, `express-rate-limit`; request validation with the shared Zod schemas |
+| Stack | React 19, Vite 6, Mantine 8, Redux Toolkit (RTK Query) + redux-persist, react-hook-form + Zod (`zodResolver`), i18next, dayjs | Node, Express 5, Mongoose 8 (MongoDB Atlas), bcryptjs, jsonwebtoken, Swagger (`swagger-jsdoc`, `swagger-ui-express`), `helmet`, `express-rate-limit`, `cookie-parser`; request validation with the shared Zod schemas |
 | Language | TypeScript (strict), ESM | TypeScript (strict), compiled to CommonJS with `tsc` |
-| Config | `VITE_API_BASE_URL` (baked into the build) | `PORT`, `MONGO_URI`, `JWT_SECRET`; `MONGO_URI_TEST` for the tests only |
+| Config | none: the API is reached at `/api` on the web app's own address | `PORT`, `MONGO_URI`, `JWT_SECRET`, `CORS_ORIGINS`, `CORS_ORIGIN_PATTERN`; `COOKIE_SECURE=false` for local development only; `MONGO_URI_TEST` for the tests only |
 | Tests / lint | ESLint only, no tests | Vitest + supertest contract tests ([below](#api-tests-spec-003)), no lint |
 
 ## Hosting
@@ -41,7 +41,7 @@ render.yaml                 API deploy config
 |---|---|---|
 | Provider | Vercel (Hobby) | Render (free web service, Oregon) |
 | URL | https://payflow-live.vercel.app | https://payflow-api-gpwu.onrender.com |
-| Config | Vercel dashboard (below) + `apps/web/vercel.json` (SPA rewrite) | [`render.yaml`](../render.yaml) |
+| Config | Vercel dashboard (below) + `apps/web/vercel.json` (`/api/*` rewrite to Render, then the SPA rewrite) | [`render.yaml`](../render.yaml) |
 | Deploys | every push to `main` that affects `@payflow/web` (`nx-ignore`) | every push to `main` that touches `apps/api/**` or root config, after CI passes |
 
 **Vercel settings** (Settings → Build and Deployment):
@@ -49,7 +49,9 @@ render.yaml                 API deploy config
 - Install: `cd ../.. && npm ci --workspace=@payflow/web --include-workspace-root --include=dev`
 - Build: `npx nx build @payflow/web`, output `dist`
 - Ignored build step: `cd ../.. && npx nx-ignore@latest @payflow/web`. Vercel runs it inside `apps/web`; without `cd ../..` it cannot find `nx.json`, crashes, and Vercel builds every commit.
-- Node.js 22.x; env `VITE_API_BASE_URL` = the API URL (Production and Preview)
+- Node.js 22.x; no environment variables (the old `VITE_API_BASE_URL` is unused since [009/T4](specs/009-cookie-auth.md#tasks))
+
+**The `/api` rewrite** ([spec 009](specs/009-cookie-auth.md)): Vercel forwards `https://payflow-live.vercel.app/api/*` to Render, so the browser sees one site and the login cookie is first-party (there is no custom domain). It is part of the free plan; Vercel waits up to 120 seconds for Render. Vercel caches proxied answers by default, so the API marks every answer `Cache-Control: private, no-store`. Previews call the production API the same way, and are behind Vercel's login.
 
 **Render** starts the API with `cd apps/api && node dist/index.js`, because Swagger reads `src/routes/*.ts` relative to the start folder. The free plan sleeps after about 15 minutes idle, so the first request can take up to a minute.
 
@@ -77,7 +79,7 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 
 1. `nvm use` (Node 22), then `npm ci`.
 2. Copy `apps/api/.env.example` to `apps/api/.env` and fill in the `payflow-dev` connection string and a dev `JWT_SECRET`.
-3. Copy `apps/web/.env.example` to `apps/web/.env.local`.
+3. The web app needs no `.env`: the Vite dev server forwards `/api` to the API (`apps/web/vite.config.ts`), as Vercel does in production. Keep `COOKIE_SECURE=false` in `apps/api/.env` (from `.env.example`), or Safari drops the login cookie on `http://localhost`.
 4. `npm run dev` starts the web app on http://localhost:5173 and the API on http://localhost:5050. Port 5000 is taken by AirPlay Receiver on macOS.
 5. API tests: add `MONGO_URI_TEST` (the `payflow-ci` connection string) to `apps/api/.env`, then run `npx nx test @payflow/api`.
 
@@ -91,15 +93,18 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 
 | Method | Path | Auth |
 |---|---|---|
-| POST | `/api/auth/signup`, `/api/auth/login` | – |
-| DELETE | `/api/auth/me` | Bearer JWT |
-| GET, POST | `/api/installments` | Bearer JWT |
-| PATCH | `/api/installments/payments` (set paid state) | Bearer JWT |
-| GET, PUT, DELETE | `/api/installments/:id` | Bearer JWT |
+| POST | `/api/auth/signup`, `/api/auth/login` (set the login cookie) | – |
+| POST | `/api/auth/logout` (clears the login cookie, `204`) | – |
+| DELETE | `/api/auth/me` | login cookie |
+| GET, POST | `/api/installments` | login cookie |
+| PATCH | `/api/installments/payments` (set paid state) | login cookie |
+| GET, PUT, DELETE | `/api/installments/:id` | login cookie |
 
 **API docs:** Swagger UI at [`/api-docs`](https://payflow-api-gpwu.onrender.com/api-docs), built at startup from JSDoc comments in `src/routes/*.ts`.
 
-Errors are returned as `{ message: ERROR_CODE }`. The web app translates the codes with i18n. JWTs are HS256 and valid for 30 days; the web app keeps the token in its persisted Redux auth state (`localStorage`, key `persist:auth`).
+Errors are returned as `{ message: ERROR_CODE }`. The web app translates the codes with i18n.
+
+**Login** ([spec 009](specs/009-cookie-auth.md)): a JWT (HS256, 30 days) in the `payflow_session` cookie: `HttpOnly`, `SameSite=Lax`, `Path=/api`, `Secure` (unless `COOKIE_SECURE=false`). Login and sign-up set it and answer only `_id` and `username`; logout and account deletion clear it. The API reads only the cookie; an `Authorization` header is ignored. Page scripts never see the token. Changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) with an `Origin` outside the CORS list answer `403 ORIGIN_NOT_ALLOWED`, which backs up `SameSite=Lax` against cross-site request forgery.
 
 ## Shared schemas (spec 004)
 
@@ -118,8 +123,8 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 - **Endpoints:** sign-up, login, delete account; list, one, create, update and delete installments; set payments paid. Request and response types come from `@payflow/schemas`.
 - **Cache:** the list and each installment are cached under the `Installment` tag (`LIST` and the id). Mutations invalidate what they change, so every page refetches by itself. An update invalidates only on success, so a failed save keeps what the user typed. The edit form always loads the installment fresh, because its `__v` is the version it sends.
 - **Errors:** every failure becomes `{ status, code }`, the API's error code or `UNKNOWN`; pages show it with `apiErrorMessage` or the `apiErrorMessages.*` texts.
-- **Token:** read from the auth state in `prepareHeaders`. Login and sign-up set it through matchers in the auth slice; `signOut` clears it, resets the cache and purges the persisted state.
-- **Session expiry:** a `401` with `TOKEN_INVALID`, `TOKEN_NOT_PROVIDED` or `USER_NOT_FOUND` dispatches `sessionExpired`: the auth slice drops the user and token, the cache is reset, the private routes go to **Log in**, and the login page shows the session message. Other `401`s (wrong password) do not log out.
+- **Login:** the client calls `/api` on the web app's own address, so the browser sends the `httpOnly` login cookie by itself ([spec 009](specs/009-cookie-auth.md)). The auth state keeps only the user (persisted, version 1); login and sign-up set it through matchers in the auth slice. `signOut` calls `POST /api/auth/logout`, then clears the user, resets the cache and purges the persisted state.
+- **Session expiry:** a `401` with `TOKEN_INVALID`, `TOKEN_NOT_PROVIDED` or `USER_NOT_FOUND` dispatches `sessionExpired`: the auth slice drops the user, the cache is reset, the private routes go to **Log in**, and the login page shows the session message. Other `401`s (wrong password) do not log out.
 - **Pay and cancel:** **COMPLETE** and **CANCEL** share `useSetPaymentsPaid`; pages clear their selection after each request.
 
 ## Payments in order (spec 007)
@@ -153,7 +158,7 @@ The server owns whether a payment is paid and when. How it was built: [spec 005]
 - **Errors** ([002/T3](specs/002-backend-hardening.md#tasks), [002/T4](specs/002-backend-hardening.md#tasks)): Express 5 passes errors from `async` handlers to one error handler (`middleware/error.middleware.ts`), which answers `500 UNKNOWN` and logs the error. A duplicate username at the database answers `400 USERNAME_EXISTS`. A request without a JSON body gets `req.body = {}`.
 - **Input guards** ([002/T4](specs/002-backend-hardening.md#tasks)): username and password must be strings; invalid ids answer `404`. Full request validation moved to the shared schemas in [spec 004](specs/004-shared-schemas.md) ([above](#shared-schemas-spec-004)).
 - **Login** ([002/T5](specs/002-backend-hardening.md#tasks)): unknown user and wrong password both answer `401 INVALID_CREDENTIALS`.
-- **Rate limit** ([002/T6](specs/002-backend-hardening.md#tasks)): login (failed attempts only) and sign-up (all attempts): 10 per IP in 15 minutes, then `429 TOO_MANY_REQUESTS`. Counts are kept in memory, which fits one server. `trust proxy` is set to 1 for Render's proxy.
+- **Rate limit** ([002/T6](specs/002-backend-hardening.md#tasks)): login (failed attempts only) and sign-up (all attempts): 10 per IP in 15 minutes, then `429 TOO_MANY_REQUESTS`; failed logins are also limited to 10 per username in 15 minutes, from any address ([009/T3](specs/009-cookie-auth.md#tasks)). Counts are kept in memory, which fits one server. `trust proxy` is 2: requests pass Vercel's rewrite and Render's proxy, so `X-Forwarded-For` reads "visitor, vercel". A caller who skips Vercel can fake that address, which is why the per-username limit exists.
 - **CORS** ([002/T7](specs/002-backend-hardening.md#tasks)): browsers may call the API only from `CORS_ORIGINS` (exact origins), origins matching `CORS_ORIGIN_PATTERN` (Vercel previews), and the API's own origin (Swagger). Values are in `render.yaml`; local default is `http://localhost:5173`. How it works, with diagrams: [`cors.md`](cors.md).
 - **Headers** ([002/T7](specs/002-backend-hardening.md#tasks)): `helmet` defaults (CSP, HSTS, `nosniff`, frame and referrer policies); no `X-Powered-By`.
 
@@ -183,4 +188,4 @@ Still open (details in the [assessment findings](archive/assessment-2026-11.md#4
 
   Any of these goes together with allowing only Render's published outbound IP ranges for production, and the developer's current IP (the Atlas "Add current IP address" button) for local development.
 
-Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`. Fixed in [spec 007](specs/007-ordered-payments.md): payments paid out of order, which broke the edit form's rebuild; rebuilt unpaid payments getting new ids; the card header checkbox; the web build's hook warnings. Fixed in [spec 008](specs/008-api-client.md): an expired login leaving the app looking logged in, the previous user's installments staying in memory after logout, and the token stored twice. Fixed in [spec 006](specs/006-dates-and-money.md): [M1, M2](archive/assessment-2026-11.md#4-findings) (calendar dates stored as moments, float money) and the installment input quirks (impossible dates, float totals, untrimmed titles, fractional month counts).
+Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`. Fixed in [spec 007](specs/007-ordered-payments.md): payments paid out of order, which broke the edit form's rebuild; rebuilt unpaid payments getting new ids; the card header checkbox; the web build's hook warnings. Fixed in [spec 009](specs/009-cookie-auth.md): the login token readable by page scripts in `localStorage` (now an `httpOnly` cookie). Fixed in [spec 008](specs/008-api-client.md): an expired login leaving the app looking logged in, the previous user's installments staying in memory after logout, and the token stored twice. Fixed in [spec 006](specs/006-dates-and-money.md): [M1, M2](archive/assessment-2026-11.md#4-findings) (calendar dates stored as moments, float money) and the installment input quirks (impossible dates, float totals, untrimmed titles, fractional month counts).
