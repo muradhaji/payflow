@@ -76,7 +76,7 @@ flowchart TD
 
 1. `origins.includes(origin)`: an **exact** match. `https://payflow-live.vercel.app.evil.com` does not match.
 2. `pattern?.test(origin) ?? false`: does it match the preview pattern? Skipped (and counted as "no") when no pattern is set.
-3. `` origin === `${req.protocol}://${req.get('host')}` ``: is the caller the API itself? Swagger at `/api-docs` is served by the API and calls it, and browsers send an `Origin` even then. `req.protocol` is `https` on Render only because of `app.set('trust proxy', 1)`: Render's proxy talks plain `http` to the server and passes the original scheme in a header.
+3. `` origin === `${req.protocol}://${req.get('host')}` ``: is the caller the API itself? Swagger at `/api-docs` is served by the API and calls it, and browsers send an `Origin` even then. `req.protocol` is `https` on Render only because of `app.set('trust proxy', …)` (2 since [009/T3](specs/009-cookie-auth.md#tasks)): Render's proxy talks plain `http` to the server and passes the original scheme in a header.
 
 **The decision (`corsOptions`).** The `cors` package calls this for every request:
 
@@ -99,7 +99,7 @@ The `cors` package answers `OPTIONS` preflights itself with `204`, so they never
 
 - **It protects users:** another website cannot use a visitor's browser to call the PayFlow API and read the answers.
 - **It does not stop non-browser clients.** curl, scripts and servers ignore CORS. The protection against those is authentication (JWT), input checks and the login rate limit (see [`architecture.md`](architecture.md#api-safety-spec-002)).
-- **For PayFlow the benefit is moderate:** logins are stored in `localStorage` and sent as an `Authorization` header, not as cookies, so a foreign site could not use a visitor's login anyway. CORS mainly keeps unknown websites out, as an extra layer.
+- **Since [spec 009](specs/009-cookie-auth.md) the login is a cookie,** which a browser also attaches to requests that other sites start. CORS still stops those sites from reading the answers, `SameSite=Lax` keeps the cookie off most of their requests, and the origin check refuses their changing requests (`403 ORIGIN_NOT_ALLOWED`) using this same list of allowed origins. (Before spec 009 the login was an `Authorization` header from `localStorage`, which other sites could not use at all.)
 
 ## Common changes
 
