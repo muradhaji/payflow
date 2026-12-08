@@ -1,7 +1,15 @@
 import { randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { Types } from 'mongoose';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { api, createUser, deleteUser } from './helpers';
 
 // Every route that needs a login, checked with missing and bad tokens.
@@ -79,6 +87,10 @@ describe.each(protectedRoutes)(
         () => sign(someId, randomBytes(32).toString('hex'), '30d'),
       ],
       ['an expired token', () => sign(someId, process.env.JWT_SECRET!, -60)],
+      [
+        'a valid token from before spec 010 (no typ: access)',
+        () => sign(someId, process.env.JWT_SECRET!, '30d'),
+      ],
     ])('answers 401 TOKEN_INVALID for %s', async (_case, token) => {
       const res = await send(method, path, {
         Cookie: `payflow_session=${token()}`,
@@ -94,3 +106,31 @@ describe.each(protectedRoutes)(
     });
   }
 );
+
+describe('access token lifetime (spec 010)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('works for 15 minutes, then answers 401 TOKEN_INVALID (the client refreshes)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const user = await createUser();
+    try {
+      vi.setSystemTime(new Date(Date.now() + 14 * 60 * 1000));
+      const fresh = await api()
+        .get('/api/installments')
+        .set('Cookie', user.cookie);
+      expect(fresh.status).toBe(200);
+
+      vi.setSystemTime(new Date(Date.now() + 2 * 60 * 1000));
+      const stale = await api()
+        .get('/api/installments')
+        .set('Cookie', user.cookie);
+      expect(stale.status).toBe(401);
+      expect(stale.body).toEqual({ message: 'TOKEN_INVALID' });
+    } finally {
+      vi.useRealTimers();
+      await deleteUser(user);
+    }
+  });
+});

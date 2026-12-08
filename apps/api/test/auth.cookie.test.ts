@@ -11,7 +11,8 @@ import {
 // The login cookie (spec 009): login and sign-up set it, protected routes
 // read it, and logout and account deletion clear it.
 const COOKIE = 'payflow_session';
-const THIRTY_DAYS = 30 * 24 * 60 * 60;
+// The access token lasts 15 minutes (spec 010).
+const FIFTEEN_MINUTES = 15 * 60;
 
 const setCookie = (res: request.Response): string => {
   const header = res.headers['set-cookie'] as unknown as string[] | undefined;
@@ -43,14 +44,14 @@ afterAll(async () => {
 });
 
 describe('the login cookie', () => {
-  it('is set by sign-up with HttpOnly, SameSite=Lax, Path=/api and 30 days', async () => {
+  it('is set by sign-up with HttpOnly, SameSite=Lax, Path=/api and 15 minutes', async () => {
     const { res } = await newAgent();
     const cookie = setCookie(res);
     expect(cookie).toMatch(new RegExp(`^${COOKIE}=[^;]+`));
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('SameSite=Lax');
     expect(cookie).toContain('Path=/api');
-    expect(cookie).toContain(`Max-Age=${THIRTY_DAYS}`);
+    expect(cookie).toContain(`Max-Age=${FIFTEEN_MINUTES}`);
   });
 
   it('is set by login', async () => {
