@@ -12,18 +12,15 @@ import {
 let owner: TestUser;
 let other: TestUser;
 
-const auth = (user: TestUser) => `Bearer ${user.token}`;
+const auth = (user: TestUser) => user.cookie;
 const create = (user: TestUser, body: object = installmentPayload()) =>
-  api().post('/api/installments').set('Authorization', auth(user)).send(body);
+  api().post('/api/installments').set('Cookie', auth(user)).send(body);
 const get = (user: TestUser, id: string) =>
-  api().get(`/api/installments/${id}`).set('Authorization', auth(user));
+  api().get(`/api/installments/${id}`).set('Cookie', auth(user));
 const update = (user: TestUser, id: string, body: object) =>
-  api()
-    .put(`/api/installments/${id}`)
-    .set('Authorization', auth(user))
-    .send(body);
+  api().put(`/api/installments/${id}`).set('Cookie', auth(user)).send(body);
 const remove = (user: TestUser, id: string) =>
-  api().delete(`/api/installments/${id}`).set('Authorization', auth(user));
+  api().delete(`/api/installments/${id}`).set('Cookie', auth(user));
 
 // The exact shape of an installment in every response.
 const installmentShape = (user: TestUser, body = installmentPayload()) => ({
@@ -327,7 +324,7 @@ describe('GET /api/installments', () => {
 
       const res = await api()
         .get('/api/installments')
-        .set('Authorization', auth(user));
+        .set('Cookie', auth(user));
 
       expect(res.status).toBe(200);
       expect(res.body.map((i: { _id: string }) => i._id)).toEqual([
@@ -409,7 +406,7 @@ describe('PUT /api/installments/:id with paid payments', () => {
     const created = (await create(owner)).body;
     const paidRes = await api()
       .patch('/api/installments/payments')
-      .set('Authorization', auth(owner))
+      .set('Cookie', auth(owner))
       .send({
         paid: true,
         payments: [

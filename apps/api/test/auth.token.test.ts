@@ -17,7 +17,13 @@ const protectedRoutes = [
   ['DELETE', `/api/installments/${someId}`],
 ] as const;
 
-function send(method: string, path: string, authorization?: string) {
+// The login is the payflow_session cookie (spec 009); the Bearer header is
+// no longer accepted.
+function send(
+  method: string,
+  path: string,
+  headers: Record<string, string> = {}
+) {
   const req = {
     GET: () => api().get(path),
     POST: () => api().post(path),
@@ -25,13 +31,13 @@ function send(method: string, path: string, authorization?: string) {
     PATCH: () => api().patch(path),
     DELETE: () => api().delete(path),
   }[method]!();
-  return authorization ? req.set('Authorization', authorization) : req;
+  return req.set(headers);
 }
 
 const sign = (id: string, secret: string, expiresIn: number | `${number}d`) =>
   jwt.sign({ id }, secret, { expiresIn });
 
-let deletedUserToken: string;
+let deletedUserCookie: string;
 
 beforeAll(async () => {
   // The auth check logs every rejected token; keep the test output readable.
@@ -40,7 +46,7 @@ beforeAll(async () => {
   // One sign-up for the whole file (the sign-up limit is 10 per file).
   const user = await createUser();
   await deleteUser(user);
-  deletedUserToken = user.token;
+  deletedUserCookie = user.cookie;
 });
 
 afterAll(() => {
@@ -51,10 +57,17 @@ describe.each(protectedRoutes)(
   '%s %s without a valid login',
   (method, path) => {
     it.each([
-      ['no Authorization header', undefined],
-      ['a non-Bearer header', 'Basic dXNlcjpwYXNz'],
-    ])('answers 401 TOKEN_NOT_PROVIDED for %s', async (_case, header) => {
-      const res = await send(method, path, header);
+      ['no cookie', {}],
+      ['an empty cookie', { Cookie: 'payflow_session=' }],
+      ['another cookie only', { Cookie: 'theme=dark' }],
+      [
+        'a valid token as a Bearer header',
+        {
+          Authorization: `Bearer ${sign(someId, process.env.JWT_SECRET!, '30d')}`,
+        },
+      ],
+    ])('answers 401 TOKEN_NOT_PROVIDED for %s', async (_case, headers) => {
+      const res = await send(method, path, headers);
       expect(res.status).toBe(401);
       expect(res.body).toEqual({ message: 'TOKEN_NOT_PROVIDED' });
     });
@@ -67,13 +80,15 @@ describe.each(protectedRoutes)(
       ],
       ['an expired token', () => sign(someId, process.env.JWT_SECRET!, -60)],
     ])('answers 401 TOKEN_INVALID for %s', async (_case, token) => {
-      const res = await send(method, path, `Bearer ${token()}`);
+      const res = await send(method, path, {
+        Cookie: `payflow_session=${token()}`,
+      });
       expect(res.status).toBe(401);
       expect(res.body).toEqual({ message: 'TOKEN_INVALID' });
     });
 
     it('answers 401 USER_NOT_FOUND for the token of a deleted user', async () => {
-      const res = await send(method, path, `Bearer ${deletedUserToken}`);
+      const res = await send(method, path, { Cookie: deletedUserCookie });
       expect(res.status).toBe(401);
       expect(res.body).toEqual({ message: 'USER_NOT_FOUND' });
     });

@@ -20,23 +20,19 @@ type Ref = { installmentId: string; paymentId: string };
 const setPaid = (user: TestUser, body?: unknown) =>
   api()
     .patch('/api/installments/payments')
-    .set('Authorization', `Bearer ${user.token}`)
+    .set('Cookie', user.cookie)
     .send(body as object);
 
 async function createInstallment(user: TestUser, title = 'Test phone') {
   const res = await api()
     .post('/api/installments')
-    .set('Authorization', `Bearer ${user.token}`)
+    .set('Cookie', user.cookie)
     .send(installmentPayload(title));
   return res.body;
 }
 
 const getInstallment = async (user: TestUser, id: string) =>
-  (
-    await api()
-      .get(`/api/installments/${id}`)
-      .set('Authorization', `Bearer ${user.token}`)
-  ).body;
+  (await api().get(`/api/installments/${id}`).set('Cookie', user.cookie)).body;
 
 const ref = (installment: { _id: string }, paymentId: string): Ref => ({
   installmentId: installment._id,
@@ -314,7 +310,7 @@ describe('PATCH /api/installments/payments', () => {
 
     const res = await api()
       .post('/api/installments/toggle')
-      .set('Authorization', `Bearer ${owner.token}`)
+      .set('Cookie', owner.cookie)
       .send([ref(installment, installment.monthlyPayments[0]._id)]);
 
     expect(res.status).toBe(404);

@@ -25,11 +25,11 @@ export type SuccessCode = ValuesOf<typeof SUCCESS_MESSAGES>;
 
 // Response bodies, as JSON: ids and dates are strings.
 
-// POST /api/auth/signup and /api/auth/login.
+// POST /api/auth/signup and /api/auth/login. The login itself is the
+// httpOnly payflow_session cookie, never in the body (spec 009).
 export interface AuthResponse {
   _id: string;
   username: string;
-  token: string;
 }
 
 // Every error, and the answer of the delete routes.

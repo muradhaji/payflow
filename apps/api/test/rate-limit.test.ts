@@ -59,9 +59,7 @@ describe('sign-up limit', () => {
   });
 
   it('does not limit other routes', async () => {
-    const res = await api()
-      .get('/api/installments')
-      .set('Authorization', `Bearer ${user.token}`);
+    const res = await api().get('/api/installments').set('Cookie', user.cookie);
     expect(res.status).toBe(200);
   });
 });

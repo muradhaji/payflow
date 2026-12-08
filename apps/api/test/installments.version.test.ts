@@ -15,26 +15,25 @@ import {
 // nothing. A save that loses a race answers 409 too.
 let owner: TestUser;
 
-const auth = () => `Bearer ${owner.token}`;
+const auth = () => owner.cookie;
 const create = async () =>
   (
     await api()
       .post('/api/installments')
-      .set('Authorization', auth())
+      .set('Cookie', auth())
       .send(installmentPayload())
   ).body;
 const get = async (id: string) =>
-  (await api().get(`/api/installments/${id}`).set('Authorization', auth()))
-    .body;
+  (await api().get(`/api/installments/${id}`).set('Cookie', auth())).body;
 const update = (id: string, body: object) =>
-  api().put(`/api/installments/${id}`).set('Authorization', auth()).send(body);
+  api().put(`/api/installments/${id}`).set('Cookie', auth()).send(body);
 const payFirst = (installment: {
   _id: string;
   monthlyPayments: { _id: string }[];
 }) =>
   api()
     .patch('/api/installments/payments')
-    .set('Authorization', auth())
+    .set('Cookie', auth())
     .send({
       paid: true,
       payments: [

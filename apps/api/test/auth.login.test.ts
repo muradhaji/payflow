@@ -3,6 +3,7 @@ import {
   api,
   createUser,
   deleteUser,
+  sessionCookie,
   TEST_PASSWORD,
   TestUser,
   uniqueUsername,
@@ -22,7 +23,7 @@ describe('POST /api/auth/login', () => {
     await deleteUser(user);
   });
 
-  it('answers 200 with id, username and a working token', async () => {
+  it('answers 200 with id and username, and a working login cookie (no token in the body)', async () => {
     const res = await login({
       username: user.username,
       password: TEST_PASSWORD,
@@ -32,12 +33,11 @@ describe('POST /api/auth/login', () => {
     expect(res.body).toEqual({
       _id: user._id,
       username: user.username,
-      token: expect.any(String),
     });
 
     const list = await api()
       .get('/api/installments')
-      .set('Authorization', `Bearer ${res.body.token}`);
+      .set('Cookie', sessionCookie(res));
     expect(list.status).toBe(200);
   });
 

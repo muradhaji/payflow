@@ -10,10 +10,20 @@ export const api = () => request(app);
 // Meets the sign-up rules: 8–20 characters, letters and at least one digit.
 export const TEST_PASSWORD = 'Testpass123';
 
+// cookie: the login cookie as a Cookie header value (spec 009), e.g.
+// "payflow_session=eyJ…". Send it with .set('Cookie', user.cookie).
 export interface TestUser {
   _id: string;
   username: string;
-  token: string;
+  cookie: string;
+}
+
+// The login cookie from a login or sign-up answer, ready for a Cookie header.
+export function sessionCookie(res: request.Response): string {
+  const header = res.headers['set-cookie'] as unknown as string[] | undefined;
+  const cookie = header?.find((c) => c.startsWith('payflow_session='));
+  if (!cookie) throw new Error('No login cookie in the answer');
+  return cookie.split(';')[0];
 }
 
 // Usernames allow only lowercase letters and digits, 6–20 characters.
@@ -33,14 +43,14 @@ export async function createUser(): Promise<TestUser> {
       `Sign-up failed: ${res.status} ${JSON.stringify(res.body)}`
     );
   }
-  return res.body;
+  return { ...res.body, cookie: sessionCookie(res) };
 }
 
 // Deletes the user and all their installments through the API.
 export async function deleteUser(user: TestUser): Promise<void> {
   await api()
     .delete('/api/auth/me')
-    .set('Authorization', `Bearer ${user.token}`)
+    .set('Cookie', user.cookie)
     .send({ password: TEST_PASSWORD });
 }
 

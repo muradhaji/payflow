@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { User } from '../src/models/user.model';
 import {
+  sessionCookie,
   api,
   deleteUser,
   TEST_PASSWORD,
@@ -18,7 +19,7 @@ describe('POST /api/auth/signup', () => {
     if (user) await deleteUser(user);
   });
 
-  it('creates the user and answers 201 with id, username and token', async () => {
+  it('creates the user and answers 201 with id and username (no token in the body)', async () => {
     const username = uniqueUsername();
     const res = await signup({ username, password: TEST_PASSWORD });
 
@@ -26,9 +27,8 @@ describe('POST /api/auth/signup', () => {
     expect(res.body).toEqual({
       _id: expect.any(String),
       username,
-      token: expect.any(String),
     });
-    user = res.body;
+    user = { ...res.body, cookie: sessionCookie(res) };
 
     // The password is stored hashed, never as sent.
     const stored = await User.findById(res.body._id);
