@@ -14,7 +14,7 @@ import {
 // saved before 006 was migrated with scripts/migrate-006-dates.ts.
 let owner: TestUser;
 
-const auth = () => `Bearer ${owner.token}`;
+const auth = () => owner.cookie;
 
 beforeAll(async () => {
   owner = await createUser();
@@ -28,7 +28,7 @@ describe('calendar dates', () => {
   it('stores new dates as YYYY-MM-DD strings', async () => {
     const res = await api()
       .post('/api/installments')
-      .set('Authorization', auth())
+      .set('Cookie', auth())
       .send(installmentPayload());
 
     const stored = await Installment.collection.findOne({

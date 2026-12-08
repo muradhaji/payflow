@@ -108,8 +108,6 @@ router.post(
  *                   type: string
  *                 username:
  *                   type: string
- *                 token:
- *                   type: string
  *       400:
  *         description: Invalid username
  *       401:
@@ -132,7 +130,7 @@ router.post(
  *     summary: Delete current user
  *     tags: [Auth]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     requestBody:
  *       required: true
  *       content:

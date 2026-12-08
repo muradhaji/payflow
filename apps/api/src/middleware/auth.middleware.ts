@@ -12,18 +12,11 @@ export const protect = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    // The login cookie (spec 009); the Bearer header is accepted until the
-    // web app has moved to the cookie.
-    const authHeader = req.headers.authorization;
-    const cookieToken: unknown = req.cookies?.[SESSION_COOKIE];
-    const token =
-      typeof cookieToken === 'string' && cookieToken
-        ? cookieToken
-        : authHeader?.startsWith('Bearer ')
-          ? authHeader.split(' ')[1]
-          : undefined;
+    // The login is only the httpOnly cookie (spec 009); an Authorization
+    // header is ignored.
+    const token: unknown = req.cookies?.[SESSION_COOKIE];
 
-    if (!token) {
+    if (typeof token !== 'string' || !token) {
       res.status(401).json({ message: ERROR_MESSAGES.AUTH.TOKEN_NOT_PROVIDED });
       return;
     }

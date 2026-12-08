@@ -14,16 +14,13 @@ import {
 describe('DELETE /api/auth/me', () => {
   let user: TestUser;
   const deleteMe = (body?: object) =>
-    api()
-      .delete('/api/auth/me')
-      .set('Authorization', `Bearer ${user.token}`)
-      .send(body);
+    api().delete('/api/auth/me').set('Cookie', user.cookie).send(body);
 
   beforeAll(async () => {
     user = await createUser();
     const created = await api()
       .post('/api/installments')
-      .set('Authorization', `Bearer ${user.token}`)
+      .set('Cookie', user.cookie)
       .send(installmentPayload());
     expect(created.status).toBe(201);
   });

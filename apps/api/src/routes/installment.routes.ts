@@ -30,7 +30,7 @@ const router = express.Router();
  *     summary: Create a new installment
  *     tags: [Installments]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -87,7 +87,7 @@ router.post('/', protect, validate(installmentSchema), createInstallment);
  *       back from the latest paid one.
  *     tags: [Installments]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -135,7 +135,7 @@ router.patch(
  *     summary: Get all installments for the logged-in user
  *     tags: [Installments]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     responses:
  *       200:
  *         description: List of installments
@@ -149,7 +149,7 @@ router.get('/', protect, getInstallments);
  *     summary: Get a single installment by ID
  *     tags: [Installments]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -171,7 +171,7 @@ router.get('/:id', protect, checkInstallmentExists, getInstallmentById);
  *     summary: Update an installment
  *     tags: [Installments]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -232,7 +232,7 @@ router.put(
  *     summary: Delete an installment
  *     tags: [Installments]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     parameters:
  *       - in: path
  *         name: id

@@ -17,7 +17,7 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
   const token = generateToken(user._id.toString());
 
   setSessionCookie(res, token);
-  res.status(201).json({ _id: user._id, username: user.username, token });
+  res.status(201).json({ _id: user._id, username: user.username });
 };
 
 export const login = async (req: Request, res: Response): Promise<void> => {
@@ -33,11 +33,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   const token = generateToken(req.user!._id.toString());
 
   setSessionCookie(res, token);
-  res.status(200).json({
-    _id: req.user!._id,
-    username: req.user!.username,
-    token,
-  });
+  res.status(200).json({ _id: req.user!._id, username: req.user!.username });
 };
 
 // Page scripts can't remove an httpOnly cookie, so logging out needs the
