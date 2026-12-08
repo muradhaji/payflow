@@ -47,18 +47,57 @@ const SESSION_CODES: string[] = [
   ERROR_MESSAGES.AUTH.USER_NOT_FOUND,
 ];
 
+type RawResult = Awaited<ReturnType<typeof rawBaseQuery>>;
+
+const errorCode = (result: RawResult): string => {
+  const data = result.error?.data as { message?: unknown } | undefined;
+  return typeof data?.message === 'string'
+    ? data.message
+    : ERROR_MESSAGES.UNKNOWN;
+};
+
+const isSessionError = (result: RawResult): boolean =>
+  result.error?.status === 401 && SESSION_CODES.includes(errorCode(result));
+
+// One refresh at a time (spec 010): requests that fail together wait for the
+// same refresh. The API rotates the refresh cookie, so a second refresh with
+// the old one would look like a copied token.
+let refreshing: Promise<boolean> | null = null;
+
+const refreshLogin = (
+  api: Parameters<typeof rawBaseQuery>[1],
+  extraOptions: Parameters<typeof rawBaseQuery>[2]
+): Promise<boolean> => {
+  refreshing ??= Promise.resolve(
+    rawBaseQuery(
+      { url: API_ENDPOINTS.AUTH.REFRESH, method: 'POST' },
+      api,
+      extraOptions
+    )
+  )
+    .then((result) => !result.error)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+};
+
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
   args,
   api,
   extraOptions
 ) => {
-  const result = await rawBaseQuery(args, api, extraOptions);
+  let result = await rawBaseQuery(args, api, extraOptions);
+
+  // The access token lasts minutes (spec 010): on a session 401, get a new
+  // one with the refresh cookie and try once more.
+  if (isSessionError(result) && (await refreshLogin(api, extraOptions))) {
+    result = await rawBaseQuery(args, api, extraOptions);
+  }
   if (!result.error) return { data: result.data, meta: result.meta };
 
-  const data = result.error.data as { message?: unknown } | undefined;
-  const code =
-    typeof data?.message === 'string' ? data.message : ERROR_MESSAGES.UNKNOWN;
-  if (result.error.status === 401 && SESSION_CODES.includes(code)) {
+  const code = errorCode(result);
+  if (isSessionError(result)) {
     api.dispatch(sessionExpired());
     api.dispatch(apiClient.util.resetApiState());
   }
