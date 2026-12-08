@@ -19,11 +19,13 @@ As a user, I can log in with my username and password.
 As a user, I stay logged in after closing the browser, for **30 days**.
 - When my login stops working (after 30 days, or my account was deleted elsewhere), the next request logs me out and opens **Log in** with "Your session has expired. Please log in again." *(Added in [008/T5](../specs/008-api-client.md#tasks).)*
 - A wrong password (on **Log in** or **Delete account**) does not end the session.
+- My login is kept in a cookie that page scripts cannot read, so a malicious script can't copy it. *(Changed in [spec 009](../specs/009-cookie-auth.md); people logged in before it logged in once more.)*
 
 ## US-AUTH-04 Log out
 As a user, I can log out from the user menu.
 - If I am on a private page, I am sent to **Log in**. Otherwise I stay where I am.
 - Logging out clears the loaded installments, so the next user on the same tab never sees them. *(Fixed in [008/T2](../specs/008-api-client.md#tasks).)*
+- Logging out removes the login cookie from my browser (the API clears it, since page scripts can't). *(Added in [spec 009](../specs/009-cookie-auth.md).)*
 
 ## US-AUTH-05 Delete my account
 As a user, I can delete my account and all my installments.
@@ -41,7 +43,8 @@ As a user, my account is protected from someone trying many passwords. *(Added i
 - After **10 failed logins** from one internet address within **15 minutes**, further login attempts from that address are refused for the rest of the 15 minutes, and the page shows "Too many attempts. Please try again in a few minutes."
 - Successful logins do not count, so normal use is never blocked.
 - Sign-up has the same limit, counting every attempt, to slow down mass account creation.
-- Other people are not affected: the limit applies per internet address.
+- Failed logins are also limited per account: after **10 failed logins for one username** within **15 minutes**, from any address, that account's login waits for the rest of the 15 minutes. *(Added in [009/T3](../specs/009-cookie-auth.md#tasks), so a faked address does not help a password guesser.)*
+- Other people are not affected by the per-address limit. Someone who knows my username can block my login for up to 15 minutes by failing on purpose; this was accepted in spec 009.
 
 ## Rules
 | Field | Rule |
