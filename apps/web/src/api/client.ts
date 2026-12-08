@@ -135,6 +135,10 @@ export const apiClient = createApi({
     logout: build.mutation<void, void>({
       query: () => ({ url: API_ENDPOINTS.AUTH.LOGOUT, method: 'POST' }),
     }),
+    // Ends every login of the user, on every device (spec 010).
+    logoutAll: build.mutation<void, void>({
+      query: () => ({ url: API_ENDPOINTS.AUTH.LOGOUT_ALL, method: 'POST' }),
+    }),
     deleteAccount: build.mutation<MessageResponse, DeleteAccountInput>({
       query: (body) => ({
         url: API_ENDPOINTS.AUTH.DELETE_ME,

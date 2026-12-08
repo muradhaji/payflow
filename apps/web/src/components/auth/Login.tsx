@@ -9,6 +9,7 @@ import {
   Card,
   Flex,
   Loader,
+  Checkbox,
   PasswordInput,
   Stack,
   Text,
@@ -37,6 +38,9 @@ const Login = () => {
     formState: { errors: formErrors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
+    // Unchecked by default (spec 010): without it the login ends when the
+    // browser closes, and after 24 hours at the latest.
+    defaultValues: { remember: false },
   });
 
   const onSubmit = async (data: LoginInput) => {
@@ -116,6 +120,12 @@ const Login = () => {
                 disabled={loading}
                 radius='sm'
                 size='md'
+              />
+
+              <Checkbox
+                label={t('forms.login.remember')}
+                {...formRegister('remember')}
+                disabled={loading}
               />
 
               <Button

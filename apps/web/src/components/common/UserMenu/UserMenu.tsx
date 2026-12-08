@@ -90,6 +90,7 @@ const UserMenu = () => {
               </Button>
 
               <LogOutButton />
+              <LogOutButton everywhere />
             </>
           ) : (
             <Button

@@ -135,6 +135,7 @@ export const az = {
       signupLink: 'Qeydiyyatdan keçin',
       sessionExpired:
         'Sessiyanın vaxtı bitib. Zəhmət olmasa, yenidən daxil olun.',
+      remember: 'Məni xatırla',
       fields: {
         username: {
           label: 'İstifadəçi adı',
@@ -309,6 +310,9 @@ export const az = {
     },
     logout: {
       label: 'ÇIXIŞ ET',
+    },
+    logoutAll: {
+      label: 'BÜTÜN CİHAZLARDA ÇIXIŞ ET',
     },
     signup: {
       label: 'QEYDİYYATDAN KEÇ',
