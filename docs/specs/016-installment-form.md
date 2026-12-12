@@ -63,7 +63,7 @@
 - Dates in the form are written as in the lists.
 
 **Surprises**
-- An amount ending in 0 after the decimal point (`262.50`) was refused as "not a number", in the old form too. Nobody had reported it; filling the amounts up to two decimals made it show in the first test.
+- An amount ending in 0 after the decimal point (`262.50`) was refused as "not a number", in the old form too. (Found out in [spec 018](018-browser-tests.md): only when saving with Enter from inside the field; the **Save** button always worked.) Nobody had reported it; filling the amounts up to two decimals made it show in the first test.
 
 **Next time**
 - Type test amounts like a user would, with trailing zeros, not only amounts like 199.99.
