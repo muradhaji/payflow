@@ -118,6 +118,8 @@ const mantineRoles = {
   '--pf-hero': 'var(--mantine-color-brand-6)',
   '--pf-on-hero': '#FFFFFF',
   '--pf-hero-soft': 'rgba(255, 255, 255, 0.28)',
+  // Behind white text: the soft one would be too light for it.
+  '--pf-hero-quiet': 'rgba(255, 255, 255, 0.18)',
 
   // The background of quiet buttons; a panel sets its own.
   '--pf-quiet': 'var(--pf-panel)',

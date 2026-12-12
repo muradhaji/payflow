@@ -6,7 +6,7 @@
 
 ## Why
 - **The web app has no automated tests.** Every check so far was made by hand: by Claude in a local browser, or by Murad with the 14 steps of the [smoke test](../smoke-test.md) after every spec. Those checks are gone once they are done; nothing stops a later change from breaking what works today.
-- **Bugs reached production this way:** the selected language and theme were unreadable in dark mode from [011/T4](011-design-system.md#tasks) until [spec 012](012-currency.md), and an amount like `262.50` was refused until [spec 016](016-installment-form.md).
+- **Bugs reached production this way:** the selected language and theme were unreadable in dark mode from [011/T4](011-design-system.md#tasks) until [spec 012](012-currency.md), and an amount like `262.50`, saved with Enter, was refused until [spec 016](016-installment-form.md).
 - The API has contract tests since [spec 003](003-api-contract-tests.md), but they don't see the pages.
 
 ## What
@@ -48,5 +48,5 @@
 ## Tasks
 - [x] T1 The project `apps/web-e2e`: start script with the database guard, accounts per test, the flows of sign-up, login and adding an installment; the CI job and `ci-ok`.
 - [x] T2 The rest of the flows: edit and delete, dashboard, **Payments** tabs, language, theme and currency.
-- [ ] T3 Accessibility rules and sideways scrolling on every page, in both themes; fix what they find, or list it here if it is large. Prove that the two old bugs would fail CI.
+- [x] T3 Accessibility rules and sideways scrolling on every page, in both themes; fix what they find, or list it here if it is large. Prove that the two old bugs would fail CI.
 - [ ] T4 Update [`architecture.md`](../architecture.md) (also the line about `VITE_API_BASE_URL`, which is deleted), [`ci.md`](../ci.md), the short smoke test and `roadmap.md`; set status to `done`.

@@ -31,7 +31,7 @@
 
 .quiet,
 .quiet:hover {
-  background-color: var(--pf-hero-soft);
+  background-color: var(--pf-hero-quiet);
   color: var(--pf-on-hero);
 }
 

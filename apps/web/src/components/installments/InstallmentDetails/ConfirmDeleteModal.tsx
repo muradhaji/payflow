@@ -23,6 +23,7 @@ const ConfirmDeleteModal = ({
     <Modal
       opened={opened}
       onClose={onClose}
+      closeButtonProps={{ 'aria-label': t('accountMenu.close') }}
       title={
         <Text fw={700} size='xl' style={{ overflowWrap: 'anywhere' }}>
           {t('modals.installment.delete.title', { title })}
