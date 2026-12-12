@@ -1,495 +1,140 @@
-import { useCallback, useEffect } from 'react';
-import dayjs from 'dayjs';
-
-import { useParams, useNavigate } from 'react-router-dom';
-
-import {
-  useForm,
-  Controller,
-  useFieldArray,
-  type FieldErrors,
-  type FieldError,
-} from 'react-hook-form';
+import { useCallback } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { skipToken } from '@reduxjs/toolkit/query';
+import { useTranslation } from 'react-i18next';
 
-import {
-  TextInput,
-  NumberInput,
-  Loader,
-  LoadingOverlay,
-  Button,
-  Card,
-  Paper,
-  Grid,
-  Stack,
-  Text,
-  Box,
-} from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
-
+import { Skeleton } from '@mantine/core';
+import { showNotification } from '@mantine/notifications';
 import { IconCheck, IconX } from '@tabler/icons-react';
 
-import { useTranslation } from 'react-i18next';
-import { showNotification } from '@mantine/notifications';
-
-import utilStyles from '../../../styles/utils.module.css';
-
-import type {
-  InstallmentFormValues,
-  MonthlyPaymentFormValues,
-} from '../../../types/installment';
-
-import { skipToken } from '@reduxjs/toolkit/query';
+import {
+  ERROR_MESSAGES,
+  fieldsValid,
+  installmentSchema,
+  rebuildSchedule,
+  type Installment,
+} from '@payflow/schemas';
 
 import {
   useGetInstallmentQuery,
   useUpdateInstallmentMutation,
   type ApiError,
 } from '../../../api/client';
-
-import AmountInput from '../../common/Amount/AmountInput';
-import PageHeader from '../../common/PageHeader/PageHeader';
-
-import { useCurrency } from '../../../hooks/useCurrency';
-import { useFormatAmount } from '../../../utils/formatAmount';
-import { DATE_FORMATS } from '../../../constants/format';
-import {
-  ERROR_MESSAGES,
-  fieldsValid,
-  hasCents,
-  installmentSchema,
-  VALIDATION,
-  sumAmounts,
-  rebuildSchedule,
-  type SchedulePayment,
-} from '@payflow/schemas';
+import { useSplitCurrency } from '../../../hooks/useCurrency';
+import type { InstallmentFormValues } from '../../../types/installment';
 import { apiErrorMessage } from '../../../utils/apiError';
+
+import InstallmentForm, {
+  type ScheduleInput,
+} from '../InstallmentForm/InstallmentForm';
+import InstallmentNotFound from '../InstallmentNotFound';
 
 // Edit only: payments already paid stay, so the month count cannot go below
 // their number. The API does not check this (payment state is spec 005).
 // Runs even when the payment count or total is wrong, so both errors show.
-const editInstallmentSchema = installmentSchema.refine(
-  ({ monthCount, monthlyPayments }) =>
-    monthCount >= monthlyPayments.filter((payment) => payment?.paid).length,
-  {
-    message: ERROR_MESSAGES.INSTALLMENT.MONTH_COUNT_MIN,
-    path: ['monthCount'],
-    when: (payload) =>
-      Array.isArray(
-        (payload.value as { monthlyPayments?: unknown })?.monthlyPayments
-      ) && fieldsValid('monthCount')(payload),
-  }
+const resolver = zodResolver(
+  installmentSchema.refine(
+    ({ monthCount, monthlyPayments }) =>
+      monthCount >= monthlyPayments.filter((payment) => payment?.paid).length,
+    {
+      message: ERROR_MESSAGES.INSTALLMENT.MONTH_COUNT_MIN,
+      path: ['monthCount'],
+      when: (payload) =>
+        Array.isArray(
+          (payload.value as { monthlyPayments?: unknown })?.monthlyPayments
+        ) && fieldsValid('monthCount')(payload),
+    }
+  )
 );
 
-const EditInstallment = () => {
-  const navigate = useNavigate();
-  const { id } = useParams<{ id: string }>();
+const EditForm = ({ installment }: { installment: Installment }) => {
   const { t } = useTranslation();
-  const formatAmount = useFormatAmount();
-  const currency = useCurrency();
-  // Only a currency without cents splits differently, so changing between
-  // the others keeps the amounts typed so far.
-  const splitCurrency = hasCents(currency) ? undefined : currency;
+  const navigate = useNavigate();
+  const splitCurrency = useSplitCurrency();
+  const [updateInstallment, { isLoading }] = useUpdateInstallmentMutation();
 
-  // Always loaded fresh: saving sends its version (spec 005).
-  const { data: selectedInstallment, isFetching: getInstallmentByIdLoading } =
-    useGetInstallmentQuery(id ?? skipToken, {
-      refetchOnMountOrArgChange: true,
+  const details = `/payments/details/${installment._id}`;
+
+  // Starts from the saved payments, which keep their ids also while a field
+  // is briefly empty during typing. Payments are paid in order (spec 007), so
+  // the paid ones are the first months and stay as they are.
+  const buildPayments = useCallback(
+    ({ amount, monthCount, startDate }: ScheduleInput) =>
+      amount === installment.amount && monthCount === installment.monthCount
+        ? installment.monthlyPayments
+        : rebuildSchedule(
+            amount,
+            monthCount,
+            startDate,
+            installment.monthlyPayments,
+            splitCurrency
+          ),
+    [installment, splitCurrency]
+  );
+
+  const handleSave = async (values: InstallmentFormValues) => {
+    const result = await updateInstallment({
+      id: installment._id,
+      body: values,
+      version: installment.__v,
     });
-  const [updateInstallment, { isLoading: updateInstallmentLoading }] =
-    useUpdateInstallmentMutation();
 
-  const {
-    control,
-    register,
-    handleSubmit,
-    reset,
-    watch,
-    getValues,
-    trigger,
-    formState: { errors },
-  } = useForm<InstallmentFormValues>({
-    resolver: zodResolver(editInstallmentSchema),
-  });
-
-  const { fields: monthlyPayments, replace } = useFieldArray({
-    control,
-    name: 'monthlyPayments',
-  });
-
-  const amount = watch('amount');
-  const monthCount = watch('monthCount');
-  const startDate = watch('startDate');
-  const watchedMonthlyPayments = watch('monthlyPayments');
-
-  useEffect(() => {
-    if (!id) {
-      navigate('/payments');
-    }
-  }, [id, navigate]);
-
-  useEffect(() => {
-    if (selectedInstallment) {
-      reset({
-        title: selectedInstallment.title,
-        amount: selectedInstallment.amount,
-        startDate: dayjs(selectedInstallment.startDate).format(
-          DATE_FORMATS.START_DATE
-        ),
-        monthCount: selectedInstallment.monthCount,
-        monthlyPayments: selectedInstallment.monthlyPayments.map((p) => {
-          return { ...p, date: dayjs(p.date).format(DATE_FORMATS.START_DATE) };
-        }),
+    if ('data' in result) {
+      showNotification({
+        message: t('notifications.api.installment.edit.success'),
+        color: 'var(--pf-accent)',
+        icon: <IconCheck />,
       });
-    }
-  }, [selectedInstallment, reset]);
-
-  // Rebuilds the unpaid payments when the total or the month count changes.
-  // It starts from the saved payments, which keep their ids even while a
-  // field is briefly empty during typing. Payments are paid in order (spec
-  // 007), so the paid ones are the first months and stay as they are.
-  const generateMonthlyPayments =
-    useCallback((): MonthlyPaymentFormValues[] => {
-      const current = getValues('monthlyPayments') ?? [];
-      if (!selectedInstallment || !amount || !monthCount || !startDate) {
-        return current;
-      }
-      const saved = selectedInstallment.monthlyPayments as SchedulePayment[];
-      if (
-        amount === selectedInstallment.amount &&
-        monthCount === selectedInstallment.monthCount
-      ) {
-        return saved;
-      }
-      return rebuildSchedule(
-        amount,
-        monthCount,
-        startDate,
-        saved,
-        splitCurrency
-      );
-    }, [
-      selectedInstallment,
-      amount,
-      monthCount,
-      startDate,
-      splitCurrency,
-      getValues,
-    ]);
-
-  useEffect(() => {
-    const newPayments = generateMonthlyPayments();
-    if (
-      JSON.stringify(newPayments) !==
-      JSON.stringify(getValues('monthlyPayments'))
-    ) {
-      replace(newPayments);
-    }
-  }, [generateMonthlyPayments, getValues, replace]);
-
-  useEffect(() => {
-    trigger('monthlyPayments');
-  }, [amount, monthCount, trigger]);
-
-  const onFormSubmit = async (
-    newData: InstallmentFormValues
-  ): Promise<void> => {
-    if (!id || !selectedInstallment) {
+      navigate(details);
       return;
     }
 
-    try {
-      const result = await updateInstallment({
-        id,
-        body: newData,
-        version: selectedInstallment.__v,
-      });
-
-      if ('data' in result) {
-        showNotification({
-          message: t('notifications.api.installment.edit.success'),
-          color: 'var(--pf-accent)',
-          icon: <IconCheck />,
-        });
-        navigate(`/payments/details/${id}`);
-      } else {
-        showNotification({
-          message: apiErrorMessage(
-            t,
-            (result.error as ApiError).code,
-            t('notifications.api.installment.edit.error')
-          ),
-          color: 'danger',
-          icon: <IconX />,
-        });
-        console.error(result.error);
-      }
-    } catch (error) {
-      showNotification({
-        message: t('notifications.api.installment.edit.error'),
-        color: 'danger',
-        icon: <IconX />,
-      });
-      console.error(error);
-    }
+    showNotification({
+      message: apiErrorMessage(
+        t,
+        (result.error as ApiError).code,
+        t('notifications.api.installment.edit.error')
+      ),
+      color: 'danger',
+      icon: <IconX />,
+    });
+    console.error(result.error);
   };
 
-  const onFormError = (errors: FieldErrors<InstallmentFormValues>) => {
-    if (errors.monthlyPayments?.root) {
-      showNotification({
-        message: t(
-          `forms.installment.errors.form.${errors.monthlyPayments?.root.message}`,
-          {
-            sum: formatAmount(
-              sumAmounts(watchedMonthlyPayments.map((p) => p.amount))
-            ),
-            amount: formatAmount(amount),
-          }
-        ),
-        color: 'danger',
-        icon: <IconX />,
-      });
-    }
-  };
-
-  const getErrorMessage = (
-    error?: FieldError,
-    translateParams?: Record<string, unknown>
-  ) => {
-    if (!error?.message) return undefined;
-
-    return t(`forms.installment.errors.form.${error.message}`, translateParams);
-  };
+  const { title, amount, startDate, monthCount, monthlyPayments } = installment;
 
   return (
-    <Stack gap='md'>
-      <PageHeader
-        title={t('components.installments.edit.pageTitle')}
-        breadcrumbs={[
-          { label: t('breadcrumbs.payments'), to: '/payments/all' },
-          {
-            label: t('breadcrumbs.editPayment'),
-            to: '/payments/edit',
-            active: true,
-          },
-        ]}
-        actions={
-          <Button
-            type='submit'
-            form='edit-payment-form'
-            loading={updateInstallmentLoading}
-          >
-            {t('buttons.installment.save.label')}
-          </Button>
-        }
-      />
-
-      <Box pos='relative' maw={900} mx='auto' w='100%'>
-        <LoadingOverlay
-          visible={getInstallmentByIdLoading || updateInstallmentLoading}
-          loaderProps={{
-            children: getInstallmentByIdLoading ? (
-              <Loader size='sm' type='dots' />
-            ) : (
-              <></>
-            ),
-          }}
-          className={utilStyles.radiusMd}
-        />
-
-        <Card
-          component='form'
-          id='edit-payment-form'
-          onSubmit={handleSubmit(onFormSubmit, onFormError)}
-          p={{ base: 'lg', sm: 'xl' }}
-        >
-          <Grid>
-            <Grid.Col span={{ base: 12, md: 6 }}>
-              <Stack gap='md'>
-                <Box>
-                  <Text size='sm' fw={500} mb={4}>
-                    {t('forms.installment.fields.title.label')}
-                  </Text>
-                  <TextInput
-                    id='name'
-                    placeholder={t(
-                      'forms.installment.fields.title.placeholder'
-                    )}
-                    {...register('title')}
-                    size='md'
-                    error={getErrorMessage(errors.title)}
-                  />
-                </Box>
-
-                <Box>
-                  <Text size='sm' fw={500} mb={4}>
-                    {t('forms.installment.fields.amount.label')}
-                  </Text>
-                  <Controller
-                    control={control}
-                    name='amount'
-                    render={({ field }) => (
-                      <AmountInput
-                        id='totalAmount'
-                        placeholder={t(
-                          'forms.installment.fields.amount.placeholder'
-                        )}
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        error={getErrorMessage(errors.amount)}
-                      />
-                    )}
-                  />
-                </Box>
-
-                <Box>
-                  <Text size='sm' fw={500} mb={4}>
-                    {t('forms.installment.fields.startDate.label')}
-                  </Text>
-                  <Controller
-                    control={control}
-                    name='startDate'
-                    render={({ field }) => (
-                      <DatePickerInput
-                        disabled
-                        value={field.value ? dayjs(field.value).toDate() : null}
-                        onChange={(date) =>
-                          field.onChange(
-                            date
-                              ? dayjs(date).format(DATE_FORMATS.START_DATE)
-                              : ''
-                          )
-                        }
-                        valueFormat={DATE_FORMATS.START_DATE_SHOW}
-                        placeholder={t(
-                          'forms.installment.fields.startDate.placeholder'
-                        )}
-                        id='startDate'
-                        size='md'
-                        error={getErrorMessage(errors.startDate)}
-                      />
-                    )}
-                  />
-                </Box>
-
-                <Box>
-                  <Text size='sm' fw={500} mb={4}>
-                    {t('forms.installment.fields.monthCount.label')}
-                  </Text>
-                  <Controller
-                    control={control}
-                    name='monthCount'
-                    render={({ field }) => (
-                      <NumberInput
-                        id='monthCount'
-                        placeholder={t(
-                          'forms.installment.fields.monthCount.placeholder'
-                        )}
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        hideControls
-                        error={getErrorMessage(errors.monthCount, {
-                          count: Math.max(
-                            VALIDATION.INSTALLMENT.MONTH_COUNT_MIN,
-                            monthlyPayments.filter((payment) => payment.paid)
-                              .length
-                          ),
-                        })}
-                        allowNegative={false}
-                        allowDecimal={false}
-                        size='md'
-                      />
-                    )}
-                  />
-                </Box>
-              </Stack>
-            </Grid.Col>
-
-            <Grid.Col span={{ base: 12, md: 6 }}>
-              {monthlyPayments.length > 0 ? (
-                <Paper p='md' radius='lg' bg='var(--pf-inner)'>
-                  <Text size='sm' fw={600} mb='sm'>
-                    {t('forms.installment.fields.monthlyPayments.label')}
-                  </Text>
-                  <Stack gap='sm'>
-                    {monthlyPayments.map((field, index) => (
-                      <Grid key={field.id} gutter='xs' align='top'>
-                        <Grid.Col span={'content'}>
-                          <Controller
-                            control={control}
-                            name={`monthlyPayments.${index}.date`}
-                            render={({ field }) => (
-                              <DatePickerInput
-                                disabled={monthlyPayments[index].paid}
-                                placeholder={t(
-                                  'forms.installment.fields.monthlyPayments.date.placeholder'
-                                )}
-                                value={
-                                  field.value
-                                    ? dayjs(field.value).toDate()
-                                    : null
-                                }
-                                onChange={(date) =>
-                                  field.onChange(
-                                    date
-                                      ? dayjs(date).format(
-                                          DATE_FORMATS.START_DATE
-                                        )
-                                      : ''
-                                  )
-                                }
-                                minDate={dayjs(field.value)
-                                  .startOf('month')
-                                  .toDate()}
-                                maxDate={dayjs(field.value)
-                                  .endOf('month')
-                                  .toDate()}
-                                valueFormat={DATE_FORMATS.START_DATE_SHOW}
-                                error={getErrorMessage(
-                                  errors.monthlyPayments?.[index]?.date
-                                )}
-                                size='md'
-                              />
-                            )}
-                          />
-                        </Grid.Col>
-                        <Grid.Col span={'auto'}>
-                          <Controller
-                            control={control}
-                            name={`monthlyPayments.${index}.amount`}
-                            render={({ field }) => (
-                              <AmountInput
-                                disabled={monthlyPayments[index].paid}
-                                value={field.value}
-                                onChange={field.onChange}
-                                onBlur={field.onBlur}
-                                placeholder={t(
-                                  'forms.installment.fields.monthlyPayments.amount.placeholder'
-                                )}
-                                error={getErrorMessage(
-                                  errors.monthlyPayments?.[index]?.amount
-                                )}
-                              />
-                            )}
-                          />
-                        </Grid.Col>
-                      </Grid>
-                    ))}
-                  </Stack>
-                </Paper>
-              ) : (
-                <Text c='dimmed' ta='center' my='xl'>
-                  {t('forms.installment.fields.monthlyPayments.empty.title')}
-                </Text>
-              )}
-            </Grid.Col>
-          </Grid>
-        </Card>
-      </Box>
-    </Stack>
+    <InstallmentForm
+      title={t('components.installments.edit.pageTitle')}
+      defaultValues={{ title, amount, startDate, monthCount, monthlyPayments }}
+      resolver={resolver}
+      buildPayments={buildPayments}
+      keepWhileIncomplete
+      isEdit
+      onSave={handleSave}
+      saving={isLoading}
+      cancelTo={details}
+    />
   );
+};
+
+const EditInstallment = () => {
+  const { id } = useParams<{ id: string }>();
+
+  // Always loaded fresh: saving sends its version (spec 005).
+  const {
+    data: installment,
+    isFetching,
+    error,
+  } = useGetInstallmentQuery(id ?? skipToken, {
+    refetchOnMountOrArgChange: true,
+  });
+
+  if (isFetching) return <Skeleton h={420} radius='xl' />;
+  if (!installment) return <InstallmentNotFound error={error} />;
+
+  return <EditForm key={installment.__v} installment={installment} />;
 };
 
 export default EditInstallment;

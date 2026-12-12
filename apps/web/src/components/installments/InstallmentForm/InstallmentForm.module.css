@@ -1,0 +1,76 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form label {
+  padding-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.form [data-dates-input] {
+  text-transform: capitalize;
+}
+
+/* Locked, but still worth reading. */
+.form :is(input, button[data-dates-input]):disabled {
+  color: var(--pf-muted);
+  opacity: 1;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.paymentsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+}
+
+.sumError {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background-color: var(--pf-danger-soft);
+  color: var(--pf-danger);
+  font-weight: 600;
+}
+
+.payment {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.payment > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The amounts line up on the right. */
+.payment input {
+  font-weight: 650;
+  text-align: right;
+}
+
+/* A paid month reads as text, not as a field. */
+.payment :is(input, button):disabled {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+@media (min-width: 768px) {
+  .panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}

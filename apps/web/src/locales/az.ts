@@ -197,17 +197,20 @@ export const az = {
       },
     },
     installment: {
+      wrongSum:
+        'Aylıq ödənişlərin cəmi {{sum}}, ümumi məbləğ isə {{amount}} təşkil edir.',
+      locked: 'Ödənilmiş ayları və ilk ödənişin tarixini dəyişmək olmaz.',
       fields: {
         title: {
           label: 'Başlıq',
           placeholder: 'Başlığı daxil edin',
         },
         amount: {
-          label: 'Məbləğ',
+          label: 'Ümumi məbləğ',
           placeholder: 'Ümumi məbləği daxil edin',
         },
         startDate: {
-          label: 'Başlama tarixi',
+          label: 'İlk ödəniş',
           placeholder: 'Başlama tarixini seçin',
         },
         monthCount: {
@@ -220,9 +223,10 @@ export const az = {
             title: 'Aylıq ödənişlər forma doldurulduqdan sonra görsənəcək.',
           },
           date: {
-            placeholder: 'Tarix seçin',
+            label: 'Ödəniş {{number}}, tarix',
           },
           amount: {
+            label: 'Ödəniş {{number}}, məbləğ',
             placeholder: 'Məbləği daxil edin',
           },
         },
@@ -337,6 +341,9 @@ export const az = {
       save: {
         label: 'Yadda saxla',
       },
+      cancel: {
+        label: 'Ləğv et',
+      },
       edit: {
         label: 'Redaktə et',
       },
@@ -363,11 +370,6 @@ export const az = {
     cancel: {
       label: 'Ləğv et',
     },
-  },
-  breadcrumbs: {
-    payments: 'Ödənişlər',
-    addPayment: 'Əlavə et',
-    editPayment: 'Redaktə et',
   },
   tooltips: {
     monthSelector: 'Ödənişləri görmək üçün ay və ili seçin.',
