@@ -1,10 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 
-import {
-  createTheme,
-  localStorageColorSchemeManager,
-  MantineProvider,
-} from '@mantine/core';
+import { localStorageColorSchemeManager, MantineProvider } from '@mantine/core';
 import { DatesProvider } from '@mantine/dates';
 import { Notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
@@ -29,23 +25,10 @@ import InstallmentDetails from './components/installments/InstallmentDetails/Ins
 
 import Layout from './components/common/Layout/Layout';
 
-import '@mantine/core/styles.css';
-import '@mantine/dates/styles.css';
-import '@mantine/notifications/styles.css';
 import './App.css';
+import { cssVariablesResolver, PAGE_COLOR, theme } from './theme/theme';
 import { ModalsProvider } from '@mantine/modals';
 import { useEffect } from 'react';
-
-const theme = createTheme({
-  breakpoints: {
-    xs: '576px',
-    sm: '768px',
-    md: '992px',
-    lg: '1200px',
-    xl: '1400px',
-  },
-  cursorType: 'pointer',
-});
 
 const colorSchemeManager = localStorageColorSchemeManager({
   key: 'my-app-color-scheme',
@@ -59,17 +42,15 @@ function App() {
     const scheme = saved === 'dark' ? 'dark' : 'light';
     const metaTheme = document.querySelector('meta[name=theme-color]');
     if (metaTheme) {
-      metaTheme.setAttribute(
-        'content',
-        scheme === 'dark' ? '#141414' : '#ffffff'
-      );
+      metaTheme.setAttribute('content', PAGE_COLOR[scheme]);
     }
   }, []);
 
   return (
-    <div className='font-sans'>
+    <>
       <MantineProvider
         theme={theme}
+        cssVariablesResolver={cssVariablesResolver}
         colorSchemeManager={colorSchemeManager}
         defaultColorScheme='light'
       >
@@ -111,7 +92,7 @@ function App() {
           </ModalsProvider>
         </DatesProvider>
       </MantineProvider>
-    </div>
+    </>
   );
 }
 

@@ -7,11 +7,9 @@ import { Button, Container, Group, Stack, Text, Title } from '@mantine/core';
 import { Illustration } from './Illustration';
 
 import classes from './NotFound.module.css';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 
 const NotFound = () => {
   const { t } = useTranslation();
-  const { themedColor } = useThemeColors();
 
   return (
     <Container className={classes.root}>
@@ -33,12 +31,7 @@ const NotFound = () => {
             />
           </Text>
           <Group justify='center'>
-            <Button
-              color={themedColor('blue', 'blue.4')}
-              component={Link}
-              to='/'
-              size='md'
-            >
+            <Button component={Link} to='/' size='md'>
               {t('components.notFound.button')}
             </Button>
           </Group>

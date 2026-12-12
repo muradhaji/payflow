@@ -1,13 +1,4 @@
-import {
-  Center,
-  Flex,
-  Paper,
-  RingProgress,
-  Stack,
-  Text,
-  useMantineTheme,
-  type MantineColor,
-} from '@mantine/core';
+import { Center, Flex, Paper, RingProgress, Stack, Text } from '@mantine/core';
 
 import { type TablerIcon } from '@tabler/icons-react';
 
@@ -17,7 +8,8 @@ type StatsRingProps = {
   label: string;
   stats: number;
   percentage: number;
-  color: MantineColor;
+  /** A CSS color: it also colors the icon. */
+  color: string;
   Icon?: TablerIcon;
 } & Pick<LinkProps, 'to'>;
 
@@ -29,16 +21,8 @@ const FilterCard = ({
   color,
   Icon,
 }: StatsRingProps) => {
-  const theme = useMantineTheme();
-
-  const [base, shade] = color.includes('.')
-    ? (color.split('.') as [keyof typeof theme.colors, string])
-    : [color as keyof typeof theme.colors, '6'];
-  const parsedShade = parseInt(shade);
-  const hexColor = theme.colors[base]?.[parsedShade] ?? color;
-
   return (
-    <Paper component={Link} to={to} withBorder radius='sm' p='xs'>
+    <Paper component={Link} to={to} p='md' bg='var(--pf-panel)'>
       <Flex align='center' gap='sm' wrap='nowrap'>
         <RingProgress
           size={80}
@@ -48,7 +32,7 @@ const FilterCard = ({
           label={
             Icon ? (
               <Center>
-                <Icon size={24} color={hexColor} />
+                <Icon size={24} color={color} />
               </Center>
             ) : null
           }

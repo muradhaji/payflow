@@ -30,14 +30,12 @@ import PageHeader from '../common/PageHeader/PageHeader';
 import StatsCard from './StatsCard/StatsCard';
 import MonthlyStats from './MonthlyStats/MonthlyStats';
 import type { MonthlyData, YearlyData } from '../../types/stats';
-import { useThemeColors } from '../../hooks/useThemeColors';
 import { sumAmounts } from '@payflow/schemas';
 
 const Filters = () => {
   const { data: installments = [], isLoading: fetchInstallmentsLoading } =
     useGetInstallmentsQuery();
   const { t, i18n } = useTranslation();
-  const { themedColor } = useThemeColors();
 
   const { total, totalOverdue, totalCurrent, totalPaid, totalRemaining } =
     useMemo(() => {
@@ -129,7 +127,6 @@ const Filters = () => {
               component={Link}
               to='/payments/add'
               variant='filled'
-              color={themedColor('blue', 'blue.4')}
               size='xs'
             >
               <span>{t('buttons.installment.add.label')}</span>
@@ -158,7 +155,7 @@ const Filters = () => {
                   label={t('components.filters.cards.overdue')}
                   stats={totalOverdue}
                   percentage={calculatePercentageDecimal(totalOverdue, total)}
-                  color='red.5'
+                  color='var(--pf-danger)'
                   Icon={IconAlertSquareRounded}
                 />
               )}
@@ -167,7 +164,7 @@ const Filters = () => {
                 label={t('components.filters.cards.current')}
                 stats={totalCurrent}
                 percentage={calculatePercentageDecimal(totalCurrent, total)}
-                color='orange'
+                color='var(--pf-accent)'
                 Icon={IconCalendar}
               />
               <FilterCard
@@ -175,7 +172,7 @@ const Filters = () => {
                 label={t('components.filters.cards.paid')}
                 stats={totalPaid}
                 percentage={calculatePercentageDecimal(totalPaid, total)}
-                color='teal.5'
+                color='var(--pf-accent)'
                 Icon={IconSquareRoundedCheck}
               />
               <FilterCard
@@ -183,7 +180,7 @@ const Filters = () => {
                 label={t('components.filters.cards.remaining')}
                 stats={totalRemaining}
                 percentage={calculatePercentageDecimal(totalRemaining, total)}
-                color='gray.5'
+                color='var(--pf-muted)'
                 Icon={IconCalendarClock}
               />
               <FilterCard
@@ -191,7 +188,7 @@ const Filters = () => {
                 label={t('components.filters.cards.all')}
                 stats={total}
                 percentage={100}
-                color='indigo.5'
+                color='var(--pf-accent)'
                 Icon={IconLibrary}
               />
             </SimpleGrid>

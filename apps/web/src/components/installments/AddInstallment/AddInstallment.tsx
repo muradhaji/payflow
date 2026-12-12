@@ -36,7 +36,6 @@ import utilStyles from '../../../styles/utils.module.css';
 
 import PageHeader from '../../common/PageHeader/PageHeader';
 import EmptyState from '../../common/EmptyState/EmptyState';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 
 import { DATE_FORMATS } from '../../../constants/format';
 import {
@@ -57,7 +56,6 @@ const AddInstallment = () => {
     useCreateInstallmentMutation();
 
   const { t } = useTranslation();
-  const { themedColor } = useThemeColors();
 
   const {
     register,
@@ -106,14 +104,14 @@ const AddInstallment = () => {
       if (result.data) {
         showNotification({
           message: t('notifications.api.installment.add.success'),
-          color: 'green',
+          color: 'var(--pf-accent)',
           icon: <IconCheck />,
         });
         navigate(`/payments/details/${result.data._id}`);
       } else {
         showNotification({
           message: t('notifications.api.installment.add.error'),
-          color: 'red',
+          color: 'danger',
           icon: <IconX />,
         });
         console.error(result.error);
@@ -121,7 +119,7 @@ const AddInstallment = () => {
     } catch (error) {
       showNotification({
         message: t('notifications.api.installment.add.error'),
-        color: 'red',
+        color: 'danger',
         icon: <IconX />,
       });
       console.error(error);
@@ -138,7 +136,7 @@ const AddInstallment = () => {
             amount: amount,
           }
         ),
-        color: 'red',
+        color: 'danger',
         icon: <IconX />,
       });
     }
@@ -170,11 +168,10 @@ const AddInstallment = () => {
             type='submit'
             form='add-payment-form'
             variant='filled'
-            color={themedColor('blue', 'blue.4')}
             size='xs'
             loading={loading}
             loaderProps={{
-              children: <Loader size='sm' type='dots' color='white' />,
+              children: <Loader size='sm' type='dots' color='currentColor' />,
             }}
           >
             {t('buttons.installment.add.label')}
@@ -192,10 +189,8 @@ const AddInstallment = () => {
           component='form'
           id='add-payment-form'
           onSubmit={handleSubmit(onFormSubmit, onFormError)}
-          radius='md'
-          shadow='sm'
-          p='md'
-          withBorder
+          p='lg'
+          bg='var(--pf-panel)'
         >
           <Grid>
             <Grid.Col span={{ base: 12, md: 6 }}>
@@ -314,7 +309,7 @@ const AddInstallment = () => {
             </Grid.Col>
             <Grid.Col span={{ base: 12, md: 6 }}>
               {fields.length > 0 ? (
-                <Paper p='md' radius='md' withBorder>
+                <Paper p='md' radius='lg' bg='var(--pf-inner)'>
                   <Text size='sm' fw={600} mb='sm'>
                     {t('forms.installment.fields.monthlyPayments.label')}
                   </Text>
@@ -397,7 +392,7 @@ const AddInstallment = () => {
                 </Paper>
               ) : (
                 <EmptyState
-                  icon={<IconCalendarClock size={32} color='gray' />}
+                  icon={<IconCalendarClock size={32} color='var(--pf-muted)' />}
                   description={t(
                     'forms.installment.fields.monthlyPayments.empty.title'
                   )}

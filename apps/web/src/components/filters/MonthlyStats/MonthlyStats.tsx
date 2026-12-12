@@ -1,12 +1,5 @@
 import { useState, useMemo } from 'react';
-import {
-  Button,
-  Flex,
-  Grid,
-  Paper,
-  Text,
-  useMantineTheme,
-} from '@mantine/core';
+import { Button, Flex, Grid, Paper, Text } from '@mantine/core';
 import {
   IconChevronDown,
   IconChevronLeft,
@@ -17,7 +10,6 @@ import {
 import { useMediaQuery } from '@mantine/hooks';
 import EmptyState from '../../common/EmptyState/EmptyState';
 import { useTranslation } from 'react-i18next';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 
 interface MonthlyData {
   label: string;
@@ -35,8 +27,6 @@ interface MonthlyStatsProps {
 
 const MonthlyStats = ({ data }: MonthlyStatsProps) => {
   const { t } = useTranslation();
-  const { themedColor } = useThemeColors();
-  const { colors } = useMantineTheme();
   const isSmallScreen = useMediaQuery('(max-width: 36em)');
 
   const sortedData = useMemo(
@@ -68,7 +58,7 @@ const MonthlyStats = ({ data }: MonthlyStatsProps) => {
   };
 
   return (
-    <Paper withBorder radius='sm' p='sm'>
+    <Paper p='md' bg='var(--pf-panel)'>
       <Flex
         direction={{ base: 'column', xs: 'row' }}
         align={{ xs: 'stretch' }}
@@ -82,7 +72,6 @@ const MonthlyStats = ({ data }: MonthlyStatsProps) => {
         >
           <Button
             variant='subtle'
-            color={themedColor('blue', 'blue.4')}
             size='xs'
             disabled={
               !sortedData.length ||
@@ -98,13 +87,12 @@ const MonthlyStats = ({ data }: MonthlyStatsProps) => {
             )}
           </Button>
 
-          <Text size='xl' fw={700} c={themedColor('blue', 'blue.4')}>
+          <Text size='xl' fw={700} c='brand'>
             {year}
           </Text>
 
           <Button
             variant='subtle'
-            color={themedColor('blue', 'blue.4')}
             size='xs'
             disabled={
               !sortedData.length ||
@@ -127,24 +115,11 @@ const MonthlyStats = ({ data }: MonthlyStatsProps) => {
                 key={month.label}
                 span={12 / Math.min(currentYearData.months.length, 4)}
               >
-                <Paper
-                  radius='sm'
-                  shadow='md'
-                  p='xs'
-                  style={{
-                    background: `linear-gradient(-60deg, ${themedColor(
-                      colors.blue[3],
-                      colors.dark[3]
-                    )} 0%, ${themedColor(
-                      colors.blue[5],
-                      colors.dark[5]
-                    )} 100%)`,
-                  }}
-                >
-                  <Text ta='center' c='white' size='sm' fw={500}>
+                <Paper px={4} py='xs' radius='md' bg='var(--pf-selected)'>
+                  <Text ta='center' size='sm' fw={500}>
                     {month.label}
                   </Text>
-                  <Text ta='center' c='white' size='xs' fw={600}>
+                  <Text ta='center' size='xs' fw={600}>
                     {month.amount.toLocaleString()} ₼
                   </Text>
                 </Paper>
@@ -154,7 +129,7 @@ const MonthlyStats = ({ data }: MonthlyStatsProps) => {
         ) : (
           <Flex flex={1} align='center' justify='center'>
             <EmptyState
-              icon={<IconFolderX size={32} color={colors.gray[5]} />}
+              icon={<IconFolderX size={32} color='var(--pf-muted)' />}
               description={t('components.monthlyStats.empty.description', {
                 year,
               })}

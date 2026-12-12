@@ -78,7 +78,7 @@ const PaymentsCard = ({
   const filteredPayments = installment.monthlyPayments.filter(filterCondition);
 
   return (
-    <Card component={Stack} withBorder radius='sm' shadow='sm' gap='sm' p='lg'>
+    <Card component={Stack} gap='sm' p='lg'>
       <Flex justify='space-between' align='center' wrap='wrap' gap='xs'>
         <Title size='md'>{title}</Title>
         <Flex flex={1} justify='flex-end' align='center' gap='xs' wrap='nowrap'>
@@ -104,7 +104,7 @@ const PaymentsCard = ({
             <Button
               loading={loading}
               loaderProps={{
-                children: <Loader size='sm' type='dots' color='white' />,
+                children: <Loader size='sm' type='dots' color='currentColor' />,
               }}
               key='pay'
               variant='filled'

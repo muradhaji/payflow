@@ -1,12 +1,9 @@
-import { Menu, Button, useMantineTheme } from '@mantine/core';
+import { Menu, Button } from '@mantine/core';
 import { IconWorld } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 
 const LanguageSwitcher = () => {
   const { i18n } = useTranslation();
-  const { themedColor } = useThemeColors();
-  const { colors } = useMantineTheme();
 
   const changeLang = (lang: string) => {
     i18n.changeLanguage(lang);
@@ -17,14 +14,8 @@ const LanguageSwitcher = () => {
       <Menu.Target>
         <Button
           variant='subtle'
-          color={themedColor(colors.blue[6], colors.blue[4])}
           justify='flex-start'
-          leftSection={
-            <IconWorld
-              size={16}
-              color={themedColor(colors.blue[6], colors.blue[4])}
-            />
-          }
+          leftSection={<IconWorld size={16} />}
           size='xs'
         >
           {i18n.language.toUpperCase()}

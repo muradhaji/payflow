@@ -1,5 +1,4 @@
 .progressLabel {
-  font-family: Outfit, var(--mantine-font-family);
   line-height: 1;
   font-size: var(--mantine-font-size-sm);
 }
@@ -10,6 +9,5 @@
 }
 
 .statCount {
-  font-family: Outfit, var(--mantine-font-family);
   line-height: 1.3;
 }

@@ -50,7 +50,7 @@ const FilteredPaymentsTable = ({
         <Table.Td>
           <Text fw={500}>{formattedDate}</Text>
           {payment.paid && formattedPaidDate && (
-            <Text size='xs' c='teal.5'>
+            <Text size='xs' c='brand'>
               {t('components.paymentItem.paidLabel', {
                 date: formattedPaidDate,
               })}
@@ -67,12 +67,14 @@ const FilteredPaymentsTable = ({
   return (
     <Accordion
       variant='filled'
-      chevron={<IconSquareRoundedChevronDown color='gray' />}
+      chevron={<IconSquareRoundedChevronDown color='var(--pf-muted)' />}
       chevronSize={20}
     >
       <Accordion.Item value='payments'>
-        <Accordion.Control icon={<IconCalendarDollar size={20} color='gray' />}>
-          <Text size='sm' fw={600} c='gray'>
+        <Accordion.Control
+          icon={<IconCalendarDollar size={20} color='var(--pf-muted)' />}
+        >
+          <Text size='sm' fw={600} c='dimmed'>
             {t('components.filteredPaymentsTable.accordionLabel')}
           </Text>
         </Accordion.Control>

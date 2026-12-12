@@ -17,7 +17,6 @@ import {
 } from '@mantine/core';
 
 import { useSignupMutation, type ApiError } from '../../api/client';
-import { useThemeColors } from '../../hooks/useThemeColors';
 import { ERROR_MESSAGES, signupSchema } from '@payflow/schemas';
 
 // The shared sign-up schema plus the form-only confirm field. The match check
@@ -43,8 +42,6 @@ const SignUp = () => {
   const apiError = (error as ApiError | undefined)?.code;
   const { t: translate } = useTranslation();
 
-  const { themedColor } = useThemeColors();
-
   const {
     register: formRegister,
     handleSubmit,
@@ -64,22 +61,14 @@ const SignUp = () => {
 
   return (
     <Flex flex={1} align='center' justify='center' p='md'>
-      <Card
-        p='lg'
-        bg={themedColor('white', 'dark.7')}
-        withBorder
-        bdrs='sm'
-        shadow='md'
-        w='100%'
-        maw={400}
-      >
+      <Card p='lg' w='100%' maw={400}>
         <Stack gap='xl'>
           <Title order={2} size='h2' fw={700} ta='center'>
             <Trans
               i18nKey='forms.signup.title'
               components={{
-                1: <Text span c={themedColor('blue', 'blue.4')} inherit />,
-                2: <Text span c={themedColor('gray.9', 'dark.0')} inherit />,
+                1: <Text span c='brand' inherit />,
+                2: <Text span inherit />,
               }}
             />
           </Title>
@@ -101,7 +90,6 @@ const SignUp = () => {
                     : null
                 }
                 disabled={loading}
-                radius='sm'
                 size='md'
               />
 
@@ -120,7 +108,6 @@ const SignUp = () => {
                     : null
                 }
                 disabled={loading}
-                radius='sm'
                 size='md'
               />
 
@@ -139,7 +126,6 @@ const SignUp = () => {
                     : null
                 }
                 disabled={loading}
-                radius='sm'
                 size='md'
               />
 
@@ -149,16 +135,16 @@ const SignUp = () => {
                 size='sm'
                 loading={loading}
                 loaderProps={{
-                  children: <Loader size='sm' type='dots' color='white' />,
+                  children: (
+                    <Loader size='sm' type='dots' color='currentColor' />
+                  ),
                 }}
-                color={themedColor('blue', 'blue.4')}
-                radius='sm'
               >
                 {translate(`buttons.signup.label`)}
               </Button>
 
               {apiError && (
-                <Text c='red' size='sm'>
+                <Text c='danger' size='sm'>
                   {translate(`apiErrorMessages.${apiError}`, {
                     defaultValue: translate(
                       `apiErrorMessages.${ERROR_MESSAGES.UNKNOWN}`
@@ -173,7 +159,7 @@ const SignUp = () => {
                   size='sm'
                   component={Link}
                   to='/login'
-                  c={themedColor('blue', 'blue.4')}
+                  c='brand'
                   style={{ cursor: 'pointer', textDecoration: 'underline' }}
                 >
                   {translate('forms.signup.loginLink')}

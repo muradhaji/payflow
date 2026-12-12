@@ -1,29 +1,20 @@
 import { Card, Group, Text } from '@mantine/core';
-import { useThemeColors } from '../../../hooks/useThemeColors';
-
-const colorMap: Record<string, string> = {
-  overdue: 'red.5',
-  current: 'orange.5',
-  paid: 'teal.5',
-  default: 'indigo.5',
-};
+import {
+  FILTER_COLORS,
+  type FilterType,
+} from '../../../constants/filterColors';
 
 interface FilterHeaderProps {
   title: string;
   amount: number;
-  type: 'overdue' | 'current' | 'remaining' | 'paid' | 'all';
+  type: FilterType;
 }
 
 const FilterHeader = ({ title, amount, type }: FilterHeaderProps) => {
-  const { themedColor } = useThemeColors();
-
-  const color =
-    type === 'remaining'
-      ? themedColor('dark.5', 'gray.3')
-      : (colorMap[type] ?? colorMap.default);
+  const color = FILTER_COLORS[type];
 
   return (
-    <Card shadow='sm' radius='sm' withBorder mb='md' px='md' py='sm'>
+    <Card mb='md' px='md' py='sm'>
       <Group justify='space-between' gap='md' wrap='wrap'>
         <Text size='lg' fw={700} tt='uppercase'>
           {title}

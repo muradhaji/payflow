@@ -35,12 +35,10 @@ import { useSetPaymentsPaid } from '../../hooks/useSetPaymentsPaid';
 import { useInstallmenstsDateRange } from '../../hooks/useInstallmentsDateRange';
 import { useSelectedPayments } from '../../hooks/useSelectedPayments';
 import { useFilteredInstallments } from '../../hooks/useFilteredInstallments';
-import { useThemeColors } from '../../hooks/useThemeColors';
 import { sumAmounts } from '@payflow/schemas';
 
 const FilterCurrent = () => {
   const { t } = useTranslation();
-  const { themedColor } = useThemeColors();
 
   const { data: installments = [], isLoading: fetchInstallmentsLoading } =
     useGetInstallmentsQuery();
@@ -113,20 +111,19 @@ const FilterCurrent = () => {
           <Tooltip label={t('buttons.completePayments.tooltip')}>
             <Button
               variant='filled'
-              color={themedColor('blue', 'blue.4')}
               size='xs'
               onClick={handleSubmit}
               disabled={!(selectedPaymentsAmount > 0)}
               rightSection={
                 selectedPaymentsAmount > 0 && (
-                  <Badge variant='white' color={themedColor('blue', 'blue.4')}>
+                  <Badge variant='white'>
                     {` ${selectedPaymentsAmount} ₼`}
                   </Badge>
                 )
               }
               loading={completePaymentsLoading}
               loaderProps={{
-                children: <Loader size='sm' type='dots' color='white' />,
+                children: <Loader size='sm' type='dots' color='currentColor' />,
               }}
             >
               {t('buttons.completePayments.label')}
@@ -174,7 +171,7 @@ const FilterCurrent = () => {
           </>
         ) : (
           <EmptyState
-            icon={<IconFolderCheck size={48} color='gray' />}
+            icon={<IconFolderCheck size={48} color='var(--pf-muted)' />}
             title={t('components.filters.current.empty.title')}
             description={t('components.filters.current.empty.description')}
           />

@@ -19,7 +19,7 @@ const EmptyState = ({
 }: EmptyStateProps) => {
   const { t } = useTranslation();
 
-  const defaultIcon = <IconFolderX size={48} color='gray' />;
+  const defaultIcon = <IconFolderX size={48} color='var(--pf-muted)' />;
   const defaultTitle = t('components.emptyState.default.title');
   const defaultDescription = t('components.emptyState.default.description');
 
@@ -40,7 +40,7 @@ const EmptyState = ({
           </Text>
         )}
         {renderDescription && (
-          <Text size='sm' c='gray.6' ta='center'>
+          <Text size='sm' c='dimmed' ta='center'>
             {renderDescription}
           </Text>
         )}

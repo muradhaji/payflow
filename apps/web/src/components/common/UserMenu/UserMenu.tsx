@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { Menu, Button, Stack, useMantineTheme } from '@mantine/core';
+import { Menu, Button, Stack } from '@mantine/core';
 
 import {
   IconLogin,
@@ -11,7 +11,6 @@ import {
 } from '@tabler/icons-react';
 
 import { useAuth } from '../../../hooks/useAuth';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 import { useAppDispatch } from '../../../app/hooks';
 
 import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher';
@@ -24,15 +23,12 @@ const UserMenu = () => {
   const dispatch = useAppDispatch();
   const { isAuthenticated, user } = useAuth();
   const { t } = useTranslation();
-  const { themedColor } = useThemeColors();
-  const { colors } = useMantineTheme();
 
   return (
     <Menu shadow='md' position='bottom-end'>
       <Menu.Target>
         <Button
           variant='filled'
-          color={themedColor(colors.blue[6], colors.blue[4])}
           rightSection={<IconMenu2 size={18} />}
           size='xs'
           tt='uppercase'
@@ -46,14 +42,8 @@ const UserMenu = () => {
           <Button
             component={Link}
             to='/payments'
-            leftSection={
-              <IconWallet
-                size={16}
-                color={themedColor(colors.blue[6], colors.blue[4])}
-              />
-            }
+            leftSection={<IconWallet size={16} />}
             variant='subtle'
-            color={themedColor(colors.blue[6], colors.blue[4])}
             size='xs'
             justify='flex-start'
           >
@@ -76,13 +66,8 @@ const UserMenu = () => {
                   dispatch(openDeleteModal());
                 }}
                 variant='subtle'
-                leftSection={
-                  <IconUserX
-                    size={16}
-                    color={themedColor(colors.red[6], colors.red[4])}
-                  />
-                }
-                color={themedColor(colors.red[6], colors.red[4])}
+                leftSection={<IconUserX size={16} />}
+                color='danger'
                 size='xs'
                 justify='flex-start'
               >
@@ -95,14 +80,8 @@ const UserMenu = () => {
           ) : (
             <Button
               variant='subtle'
-              color={themedColor(colors.blue[6], colors.blue[4])}
               justify='flex-start'
-              leftSection={
-                <IconLogin
-                  size={16}
-                  color={themedColor(colors.blue[6], colors.blue[4])}
-                />
-              }
+              leftSection={<IconLogin size={16} />}
               component={Link}
               to='/login'
               size='xs'

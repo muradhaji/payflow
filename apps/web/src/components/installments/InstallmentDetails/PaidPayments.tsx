@@ -11,11 +11,11 @@ const PaidPayments = ({ installment }: { installment: Installment }) => {
   const buttonProps = {
     label: t('buttons.cancelPayments.label'),
     tooltip: t('buttons.cancelPayments.tooltip'),
-    color: 'red',
+    color: 'danger',
   };
 
   const emptyProps = {
-    icon: <IconFolderX size={32} color='gray' />,
+    icon: <IconFolderX size={32} color='var(--pf-muted)' />,
     title: t('components.paymentsCard.paid.empty.title'),
   };
 

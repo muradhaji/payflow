@@ -4,20 +4,18 @@ import PaymentsCard from './PaymentsCard';
 
 import type { Installment } from '@payflow/schemas';
 import { IconFolderCheck } from '@tabler/icons-react';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 
 const UnpaidPayments = ({ installment }: { installment: Installment }) => {
   const { t } = useTranslation();
-  const { themedColor } = useThemeColors();
 
   const buttonProps = {
     label: t('buttons.completePayments.label'),
     tooltip: t('buttons.completePayments.tooltip'),
-    color: themedColor('blue', 'blue.4'),
+    color: 'brand',
   };
 
   const emptyProps = {
-    icon: <IconFolderCheck size={32} color='gray' />,
+    icon: <IconFolderCheck size={32} color='var(--pf-muted)' />,
     title: t('components.paymentsCard.unpaid.empty.title'),
   };
 

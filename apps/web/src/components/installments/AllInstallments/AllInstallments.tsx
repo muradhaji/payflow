@@ -8,13 +8,11 @@ import { useGetInstallmentsQuery } from '../../../api/client';
 import InstallmentCard from '../InstallmentCard/InstallmentCard';
 import PageHeader from '../../common/PageHeader/PageHeader';
 import EmptyState from '../../common/EmptyState/EmptyState';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 
 const AllInstallments = () => {
   const { data: installments = [], isLoading: fetchInstallmentsLoading } =
     useGetInstallmentsQuery();
   const { t } = useTranslation();
-  const { themedColor } = useThemeColors();
 
   return (
     <>
@@ -35,7 +33,6 @@ const AllInstallments = () => {
               component={Link}
               to='/payments/add'
               variant='filled'
-              color={themedColor('blue', 'blue.4')}
               size='xs'
             >
               {t('buttons.installment.add.label')}
