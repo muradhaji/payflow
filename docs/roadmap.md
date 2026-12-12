@@ -21,6 +21,7 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [012](specs/012-currency.md) | Currency: one per account, any of the 155 in ISO 4217, saved on the user in the database and chosen in the account menu; only the sign changes, amounts are not converted (decided with the [011 design](specs/011-design-system.md#the-approved-design)) | G3 Frontend | done |
 | [013](specs/013-payments-page.md) | Payments page: five filter pages become tabs, **Mark as paid** with **Undo**, blocked payments explained, one set of words (installment, payment) | G3 Frontend | done |
 | [014](specs/014-dashboard.md) | Dashboard: what is left to pay, what is due now with one button, payments per month, a first page for new users | G3 Frontend | done |
-| 015+ | Page redesigns and feature changes (one spec each), following the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | planned |
+| [015](specs/015-installment-details.md) | Installment details: what is left in a blue panel, remaining payments first | G3 Frontend | in progress |
+| 016+ | Page redesigns and feature changes (one spec each), following the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | planned |
 
 **Later:** generate the API docs from the shared schemas, replacing today's hand-written Swagger comments; mobile app (Expo); staging environment; move the API from CommonJS to native ESM (today it loads the ESM shared library through Node 22's `require(esm)`, see [spec 004](specs/004-shared-schemas.md#how)); close Atlas `0.0.0.0/0` (options in [`architecture.md`](architecture.md#known-issues)).
