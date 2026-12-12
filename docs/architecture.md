@@ -1,10 +1,10 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 011](specs/011-design-system.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 012](specs/012-currency.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
-Installment tracker. A user creates an installment (title, total amount in AZN, number of months, start date). The app splits it into monthly payments, and the user marks payments as paid. Views: overdue, current month, remaining, paid, monthly stats. UI in Azerbaijani (default) and English.
+Installment tracker. A user creates an installment (title, total amount in the account's currency, number of months, start date). The app splits it into monthly payments, and the user marks payments as paid. Views: overdue, current month, remaining, paid, monthly stats. UI in Azerbaijani (default) and English.
 
 ## Repository
 
@@ -85,9 +85,9 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 
 ## Entities
 
-- **User**: `username` (unique, 6–20 chars, `[a-z0-9]`), `password` (bcrypt hash).
-- **Installment**: `user`, `title` (3–50, saved trimmed), `amount` (AZN, at most 2 decimals), `monthCount` (whole number), `startDate` (`YYYY-MM-DD` string), `monthlyPayments[]`, timestamps.
-- **MonthlyPayment** (embedded): `date` (`YYYY-MM-DD` string), `amount` (AZN, at most 2 decimals), `paid`, `paidDate` (a moment in time, set by the server).
+- **User**: `username` (unique, 6–20 chars, `[a-z0-9]`), `password` (bcrypt hash), `currency` (ISO 4217 code, see [Currency](#currency-spec-012)).
+- **Installment**: `user`, `title` (3–50, saved trimmed), `amount` (at most 2 decimals), `monthCount` (whole number), `startDate` (`YYYY-MM-DD` string), `monthlyPayments[]`, timestamps.
+- **MonthlyPayment** (embedded): `date` (`YYYY-MM-DD` string), `amount` (at most 2 decimals), `paid`, `paidDate` (a moment in time, set by the server).
 
 ## API
 
@@ -97,7 +97,7 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 | POST | `/api/auth/refresh` (rotates the refresh cookie, `204`) | refresh cookie |
 | POST | `/api/auth/logout` (ends this login, clears both cookies, `204`) | – |
 | POST | `/api/auth/logout-all` (ends every login of the user, `204`) | login cookie |
-| DELETE | `/api/auth/me` | login cookie |
+| GET, PATCH, DELETE | `/api/auth/me` (read the user, change the currency, delete the account) | login cookie |
 | GET, POST | `/api/installments` | login cookie |
 | PATCH | `/api/installments/payments` (set paid state) | login cookie |
 | GET, PUT, DELETE | `/api/installments/:id` | login cookie |
@@ -110,7 +110,7 @@ Errors are returned as `{ message: ERROR_CODE }`. The web app translates the cod
 - `payflow_session` (`Path=/api`): the access token, a JWT (HS256) with `typ: 'access'`, valid for **15 minutes**. Tokens without `typ` (from before spec 010) are refused.
 - `payflow_refresh` (`Path=/api/auth`): a random value, stored only as a SHA-256 hash in `refreshtokens` (TTL index on `expiresAt`). Each login is a **family**; `POST /api/auth/refresh` rotates the token. A used token that comes back more than 10 seconds later deletes its family (reuse detection); sooner, it is a second tab and gets `204` with nothing new. Remembered logins (login with `remember: true`, and every sign-up) last 30 days from the last refresh; others get a session cookie and end 24 hours after the login. Lifetimes are in `apps/api/src/config/tokens.ts`; refresh is limited to 60 per address in 15 minutes.
 
-Login and sign-up set both cookies and answer only `_id` and `username`. Logout deletes the family and clears both cookies; logout-all deletes every family of the user; account deletion removes them too. A copied access token still works until its 15 minutes end. The API reads only the cookie; an `Authorization` header is ignored. Page scripts never see the token. Changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) with an `Origin` outside the CORS list answer `403 ORIGIN_NOT_ALLOWED`, which backs up `SameSite=Lax` against cross-site request forgery.
+Login and sign-up set both cookies and answer only `_id`, `username` and `currency`. Logout deletes the family and clears both cookies; logout-all deletes every family of the user; account deletion removes them too. A copied access token still works until its 15 minutes end. The API reads only the cookie; an `Authorization` header is ignored. Page scripts never see the token. Changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) with an `Origin` outside the CORS list answer `403 ORIGIN_NOT_ALLOWED`, which backs up `SameSite=Lax` against cross-site request forgery.
 
 ## Shared schemas (spec 004)
 
@@ -138,11 +138,11 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 
 - **The design** is a private [mockup](https://claude.ai/artifact/Jo6YdvdbT2vU5KAaRj6P7p), the source of truth for colors, type, spacing and layout ([why](specs/011-design-system.md#the-approved-design)). Read it before changing the UI.
 - **Styling:** the Mantine theme, Mantine props and CSS modules; nothing else. Mantine's styles are imported in `main.tsx` before the app, so the app's own classes win.
-- **Tokens** live in `apps/web/src/theme/theme.ts`: the color ramps, font (Onest, bundled with the app), sizes, radius and component defaults, and the `--pf-*` variables for color roles with their light and dark values. Components use the roles or the `brand`, `danger` and `gray` colors, never a hex value. The one exception is the loading spinner, which shows before the theme is loaded.
+- **Tokens** live in `apps/web/src/theme/theme.ts`: the color ramps, font (Onest, bundled with the app, plus a 4 KB subset of Inter for currency signs Onest lacks), sizes, radius and component defaults, and the `--pf-*` variables for color roles with their light and dark values. Components use the roles or the `brand`, `danger` and `gray` colors, never a hex value. The one exception is the loading spinner, which shows before the theme is loaded.
 - **Button variants** on top of Mantine's: `soft` (quiet actions) and `strong` (the main action on selected payments).
 - **Shell:** `Layout` holds the header, the page, the footer, the phone bottom bar (below 768 px) and the account menu. Every route renders inside it.
 - **Shared components** in `components/common/`: `PageHeader`, `EmptyState`, `Amount` and `AmountInput`, `PaymentRows`, `SelectionActions`. The four payments views share `FilteredPayments`.
-- **Amounts** are shown only through `formatAmount` (`utils/formatAmount.ts`), which takes the currency as a parameter, always AZN for now.
+- **Amounts** are shown only through `formatAmount` (`utils/formatAmount.ts`), in the account's currency ([spec 012](specs/012-currency.md)).
 - **Theme:** Mantine's color scheme, `auto` by default; a choice is kept in `localStorage` under `my-app-color-scheme`.
 
 ## Payments in order (spec 007)
@@ -159,8 +159,15 @@ How it was built: [spec 007](specs/007-ordered-payments.md#how).
 How it was built: [spec 006](specs/006-dates-and-money.md#how).
 
 - **Calendar dates** (`startDate`, each payment's `date`) are plain `YYYY-MM-DD` strings in requests, in the database and in responses; only real days are accepted (Zod's `z.iso.date()`). The web app reads them with `dayjs('2026-10-01')`, a local calendar day, so every time zone shows the same day and month. Moments in time (`paidDate`, `createdAt`, `updatedAt`) stay `Date` values.
-- **Money** stays in AZN as numbers with at most 2 decimals (`…_DECIMALS`). All money arithmetic, in the API and the web app, goes through `libs/schemas/src/money.ts`: `toMinorUnits`, `fromMinorUnits`, `hasAtMostTwoDecimals`, `sumAmounts` (adds up in whole minor units) and `splitAmount` (even split rounded down to the minor unit, leftover to the last payment).
+- **Money** is stored as numbers with at most 2 decimals (`…_DECIMALS`). All money arithmetic, in the API and the web app, goes through `libs/schemas/src/money.ts`: `toMinorUnits`, `fromMinorUnits`, `hasAtMostTwoDecimals`, `sumAmounts` (adds up in whole minor units) and `splitAmount` (even split rounded down to the minor unit, leftover to the last payment).
 - **Data migration:** dates saved before spec 006 were converted once with `apps/api/scripts/migrate-006-dates.ts` (dry run, backup, apply, verify, restore) on all three databases (2026-12-02).
+
+## Currency (spec 012)
+
+- **One currency per account**, on the user (`currency`, an ISO 4217 code, `AZN` by default; users from before have none stored and read as `AZN`). Installments hold no currency, and changing it changes no amount.
+- **The list** is `CURRENCIES` in `libs/schemas/src/currency.ts`: code and sign, in menu order. The API validates with it (`CURRENCY_INVALID`) and the web app builds its menu and signs from it. A new sign must exist in one of the web app's fonts; otherwise the currency shows its code.
+- **Without cents** (`hasCents`, e.g. JPY): `splitAmount`, `buildSchedule` and `rebuildSchedule` take the currency and split a whole total into whole amounts. The API keeps "at most 2 decimals" for every currency.
+- **The web app** stores the user, with the currency, in the auth slice and reloads it at start with `GET /api/auth/me`, so changes from other devices arrive. `useCurrency` reads it.
 
 ## Payment state (spec 005)
 

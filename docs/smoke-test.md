@@ -4,18 +4,19 @@ A manual check of the main user flows. Run it before the migration (baseline), a
 
 Use a throwaway account: username `smoketest01`, with a password you keep in your password manager. Do not write the password here.
 
-| # | Step | Expected result | Baseline (date: –) | After cutover (date: 2026-11-24) | After spec 004 (date: 2026-11-29) | After spec 005 (date: 2026-11-30) | After spec 006 (date: 2026-12-02) | After spec 007 (date: 2026-12-03) | After spec 008 (date: 2026-12-07) | After spec 009 (date: 2026-12-08) | After spec 010 (date: 2026-12-08) | After spec 011 (date: 2026-12-12) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Open the production site. The first request may take up to 60 s while the free Render API wakes up. | The home page loads | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
-| 2 | Sign up as `smoketest01` | You are logged in and see the payments area | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
-| 3 | Log out, then log in again | Login works | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
-| 4 | Add an installment: title "Smoke test", 300 ₼, 3 months, start next month | 3 payments of 100 ₼ each. The details page opens. | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
-| 5 | Edit it: new title, amount 450 | The schedule updates to 3 × 150 ₼ and the details page shows the new title | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
-| 6 | Under **Remaining**, select one payment and mark it paid | Success notification; the payment appears under **Paid** with today's date | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
-| 7 | Under **Paid**, cancel that payment | It goes back to **Remaining** | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
-| 8 | Switch the language az ↔ en and the theme between Auto, Light and Dark | The UI updates; nothing breaks | not run | passed | passed (the switcher label looks odd; older than spec 004, to be described by Murad) | passed | passed | passed | passed | passed | passed | passed |
-| 9 | Delete the installment | It disappears from **All** | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
-| 10 | Delete the account (account menu, enter password) | You are logged out; logging in again fails | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| # | Step | Expected result | Baseline (date: –) | After cutover (date: 2026-11-24) | After spec 004 (date: 2026-11-29) | After spec 005 (date: 2026-11-30) | After spec 006 (date: 2026-12-02) | After spec 007 (date: 2026-12-03) | After spec 008 (date: 2026-12-07) | After spec 009 (date: 2026-12-08) | After spec 010 (date: 2026-12-08) | After spec 011 (date: 2026-12-12) | After spec 012 (date: 2026-12-12) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---| --- |
+| 1 | Open the production site. The first request may take up to 60 s while the free Render API wakes up. | The home page loads | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 2 | Sign up as `smoketest01` | You are logged in and see the payments area | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 3 | Log out, then log in again | Login works | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 4 | Add an installment: title "Smoke test", 300 ₼, 3 months, start next month | 3 payments of 100 ₼ each. The details page opens. | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 5 | Edit it: new title, amount 450 | The schedule updates to 3 × 150 ₼ and the details page shows the new title | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 6 | Under **Remaining**, select one payment and mark it paid | Success notification; the payment appears under **Paid** with today's date | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 7 | Under **Paid**, cancel that payment | It goes back to **Remaining** | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 8 | Switch the language az ↔ en and the theme between Auto, Light and Dark | The UI updates; nothing breaks | not run | passed | passed (the switcher label looks odd; older than spec 004, to be described by Murad) | passed | passed | passed | passed | passed | passed | passed | passed |
+| 9 | In the account menu, change the currency to USD and confirm, then reload. Change it back to AZN. | A dialog says that amounts are not converted; then every amount shows `$`, also after the reload | – | – | – | – | – | – | – | – | – | – | passed |
+| 10 | Delete the installment | It disappears from **All** | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 11 | Delete the account (account menu, enter password) | You are logged out; logging in again fails | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed | passed |
 
 Notes on anything that failed already at baseline (so the migration is not blamed for it):
 
