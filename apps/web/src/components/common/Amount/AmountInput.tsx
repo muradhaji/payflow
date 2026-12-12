@@ -55,7 +55,7 @@ const AmountInput = ({
       value={isFocused ? typed : value}
       onChange={(next) => {
         if (focusedRef.current) setTyped(next);
-        onChange?.(next === '' ? '' : Number(next));
+        onChange?.(next as number);
       }}
       // Not onFocus: the number field calls that one later, on a timer, when a
       // change may already have come in.

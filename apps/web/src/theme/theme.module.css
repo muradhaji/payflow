@@ -34,10 +34,6 @@
 }
 
 /* Set here because Mantine's own label color is white in both themes. */
-.segment[data-active],
-.segment[data-active]:hover {
-  color: var(--pf-page);
-}
 
 .segment:not([data-active]) {
   color: var(--pf-text);
