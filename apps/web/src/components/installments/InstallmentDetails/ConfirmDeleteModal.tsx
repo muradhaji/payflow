@@ -1,15 +1,18 @@
-import { Modal, Button, Text, Group } from '@mantine/core';
+import { Button, Group, Modal, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 
 interface ConfirmDeleteModalProps {
   opened: boolean;
+  /** The installment's title. */
+  title: string;
   onClose: () => void;
-  onConfirm: () => Promise<void>;
+  onConfirm: () => void;
   confirmLoading: boolean;
 }
 
 const ConfirmDeleteModal = ({
   opened,
+  title,
   onClose,
   onConfirm,
   confirmLoading,
@@ -20,19 +23,23 @@ const ConfirmDeleteModal = ({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={<Text fw={600}>{t('modals.installment.delete.title')}</Text>}
+      title={
+        <Text fw={700} size='xl' style={{ overflowWrap: 'anywhere' }}>
+          {t('modals.installment.delete.title', { title })}
+        </Text>
+      }
       centered
     >
-      <Text size='sm' mb='md'>
+      <Text c='dimmed' mb='md'>
         {t('modals.installment.delete.message')}
       </Text>
 
-      <Group justify='right' gap='xs'>
+      <Group grow gap='xs'>
         <Button variant='soft' onClick={onClose} disabled={confirmLoading}>
-          {t('buttons.cancel.label')}
+          {t('modals.installment.delete.cancel')}
         </Button>
         <Button color='danger' onClick={onConfirm} loading={confirmLoading}>
-          {t('buttons.confirm.label')}
+          {t('modals.installment.delete.confirm')}
         </Button>
       </Group>
     </Modal>

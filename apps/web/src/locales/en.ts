@@ -22,19 +22,14 @@ export const en = {
       edit: {
         pageTitle: 'Edit installment',
       },
-      card: {
-        badge: {
-          paid: 'PAID',
-          active: 'ACTIVE',
-        },
-      },
       details: {
-        pageTitle: 'Installment details',
-        label: {
-          amount: 'Amount',
-          startDate: 'Start date',
-          createdAt: 'Created',
-          updatedAt: 'Updated',
+        back: 'Back to payments',
+        leftOf: 'left of {{total}}',
+        started: 'Started {{date}}',
+        starts: 'Starts {{date}}',
+        notFound: {
+          title: 'Installment not found',
+          description: 'It may have been deleted.',
         },
       },
     },
@@ -367,7 +362,6 @@ export const en = {
   },
   breadcrumbs: {
     payments: 'Payments',
-    details: 'Details',
     addPayment: 'Add',
     editPayment: 'Edit',
   },
@@ -420,9 +414,11 @@ export const en = {
     },
     installment: {
       delete: {
-        title: 'Delete installment',
+        title: 'Delete {{title}}?',
         message:
-          'This removes the installment with all its monthly payments. It cannot be undone.',
+          'This removes it with all its monthly payments. It cannot be undone.',
+        cancel: 'Cancel',
+        confirm: 'Delete',
       },
     },
     auth: {

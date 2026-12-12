@@ -1,15 +1,12 @@
-import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { sumAmounts, type Installment } from '@payflow/schemas';
 
 import { useCurrency } from '../../hooks/useCurrency';
-import {
-  amountStyle,
-  formatAmount,
-  formatNumber,
-} from '../../utils/formatAmount';
+import { formatAmount, formatNumber } from '../../utils/formatAmount';
 
+import Hero from '../common/Hero/Hero';
+import HeroAmount from '../common/Hero/HeroAmount';
 import YearBars from './YearBars';
 
 import classes from './Dashboard.module.css';
@@ -26,31 +23,14 @@ const LeftToPay = ({ installments }: { installments: Installment[] }) => {
   const left = sum(false);
   const paid = sum(true);
 
-  // The cents and a sign after them are written smaller. Whole amounts in a
-  // currency without cents have none.
-  const { prefix, suffix, decimal } = amountStyle(currency, language);
-  const number = formatNumber(left, currency, language);
-  const cents = number.at(-3) === decimal ? number.slice(-3) : '';
-  const large = prefix + number.slice(0, number.length - cents.length);
-  const small = cents + suffix;
-
-  // The amount shrinks to fit the panel (see .left).
-  const length = large.length + small.length / 2;
-
   return (
-    <section className={classes.hero}>
+    <Hero className={classes.hero}>
       <div className={classes.heroPart}>
         <h1 className={classes.heading}>
           <span className={classes.label}>
             {t('components.dashboard.left')}
           </span>
-          <span
-            className={classes.left}
-            style={{ '--length': length } as CSSProperties}
-          >
-            {large}
-            <span className={classes.small}>{small}</span>
-          </span>
+          <HeroAmount value={left} />
         </h1>
         <span className={classes.label}>
           {t('components.dashboard.paid', {
@@ -61,7 +41,7 @@ const LeftToPay = ({ installments }: { installments: Installment[] }) => {
       </div>
 
       <YearBars payments={payments} />
-    </section>
+    </Hero>
   );
 };
 
