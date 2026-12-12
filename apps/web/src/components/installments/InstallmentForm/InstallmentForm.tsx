@@ -31,6 +31,7 @@ import type {
 import { useFormatAmount } from '../../../utils/formatAmount';
 
 import AmountInput from '../../common/Amount/AmountInput';
+import FormMessage from '../../common/FormMessage/FormMessage';
 import DateInput from './DateInput';
 
 import classes from './InstallmentForm.module.css';
@@ -231,12 +232,14 @@ const InstallmentForm = ({
           </div>
 
           {isSumWrong && (
-            <p ref={sumErrorRef} role='alert' className={classes.sumError}>
-              {t('forms.installment.wrongSum', {
-                sum: formatAmount(sum),
-                amount: formatAmount(amount || 0),
-              })}
-            </p>
+            <div className={classes.sumError}>
+              <FormMessage ref={sumErrorRef}>
+                {t('forms.installment.wrongSum', {
+                  sum: formatAmount(sum),
+                  amount: formatAmount(amount || 0),
+                })}
+              </FormMessage>
+            </div>
           )}
 
           {fields.length === 0 && (

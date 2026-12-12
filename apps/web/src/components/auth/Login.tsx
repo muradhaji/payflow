@@ -1,162 +1,78 @@
-import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useNavigate } from 'react-router-dom';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
-import {
-  Button,
-  Card,
-  Flex,
-  Loader,
-  Checkbox,
-  PasswordInput,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core';
+import { Checkbox, PasswordInput, TextInput } from '@mantine/core';
 
+import { loginSchema, type LoginInput } from '@payflow/schemas';
+
+import { useLoginMutation } from '../../api/client';
 import { useAppSelector } from '../../app/hooks';
-import { useLoginMutation, type ApiError } from '../../api/client';
-import { ERROR_MESSAGES, loginSchema, type LoginInput } from '@payflow/schemas';
+
+import AuthPage from './AuthPage';
 
 const Login = () => {
-  const navigate = useNavigate();
   const { t } = useTranslation();
-
-  const user = useAppSelector((state) => state.auth.user);
   const sessionExpired = useAppSelector((state) => state.auth.sessionExpired);
-  const [login, { isLoading: loading, error }] = useLoginMutation();
-  const apiError = (error as ApiError | undefined)?.code;
+  const [login, { isLoading, error }] = useLoginMutation();
 
   const {
-    register: formRegister,
+    register,
     handleSubmit,
-    formState: { errors: formErrors },
+    formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     // Unchecked by default (spec 010): without it the login ends when the
     // browser closes, and after 24 hours at the latest.
-    defaultValues: { remember: false },
+    defaultValues: { username: '', password: '', remember: false },
   });
 
-  const onSubmit = async (data: LoginInput) => {
-    try {
-      await login(data).unwrap();
-      navigate('/payments', { replace: true });
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      navigate('/payments', { replace: true });
-    }
-  }, [user, navigate]);
+  const errorText = (code?: string) =>
+    code && t(`forms.login.errors.form.${code}`);
 
   return (
-    <Flex flex={1} align='center' justify='center' p='md'>
-      <Card p='lg' w='100%' maw={400}>
-        <Stack gap='xl'>
-          <Title order={2} size='h2' fw={700} ta='center'>
-            <Trans
-              i18nKey='forms.login.title'
-              components={{
-                1: <Text span c='brand' inherit />,
-                2: <Text span inherit />,
-              }}
-            />
-          </Title>
-
-          {sessionExpired && !apiError && (
-            <Text c='brand' size='sm' ta='center'>
-              {t('forms.login.sessionExpired')}
-            </Text>
-          )}
-
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
-            <Stack gap='md'>
-              <TextInput
-                label={t('forms.login.fields.username.label')}
-                labelProps={{ mb: 'xs' }}
-                placeholder={t('forms.login.fields.username.placeholder')}
-                {...formRegister('username')}
-                error={
-                  formErrors.username
-                    ? t(
-                        `forms.login.errors.form.${formErrors.username.message}`
-                      )
-                    : null
-                }
-                disabled={loading}
-                size='md'
-              />
-
-              <PasswordInput
-                label={t('forms.login.fields.password.label')}
-                labelProps={{ mb: 'xs' }}
-                placeholder={t('forms.login.fields.password.placeholder')}
-                {...formRegister('password')}
-                error={
-                  formErrors.password
-                    ? t(
-                        `forms.login.errors.form.${formErrors.password.message}`
-                      )
-                    : null
-                }
-                disabled={loading}
-                size='md'
-              />
-
-              <Checkbox
-                label={t('forms.login.remember')}
-                {...formRegister('remember')}
-                disabled={loading}
-              />
-
-              <Button
-                type='submit'
-                fullWidth
-                size='sm'
-                loading={loading}
-                loaderProps={{
-                  children: (
-                    <Loader size='sm' type='dots' color='currentColor' />
-                  ),
-                }}
-              >
-                {t(`buttons.login.label`)}
-              </Button>
-
-              {apiError && (
-                <Text c='danger' size='sm'>
-                  {t(`apiErrorMessages.${apiError}`, {
-                    defaultValue: t(
-                      `apiErrorMessages.${ERROR_MESSAGES.UNKNOWN}`
-                    ),
-                  })}
-                </Text>
-              )}
-
-              <Flex justify='center' gap='xs'>
-                <Text size='sm'>{t('forms.login.signupPrompt')}</Text>
-                <Text
-                  size='sm'
-                  component={Link}
-                  to='/signup'
-                  c='brand'
-                  style={{ cursor: 'pointer', textDecoration: 'underline' }}
-                >
-                  {t('forms.login.signupLink')}
-                </Text>
-              </Flex>
-            </Stack>
-          </form>
-        </Stack>
-      </Card>
-    </Flex>
+    <AuthPage
+      title={t('forms.login.title')}
+      submitLabel={t('buttons.login.label')}
+      other={{
+        prompt: t('forms.login.signupPrompt'),
+        label: t('forms.login.signupLink'),
+        to: '/signup',
+      }}
+      notice={sessionExpired ? t('forms.login.sessionExpired') : undefined}
+      error={error}
+      loading={isLoading}
+      // A successful login stores the user, and AuthPage opens the dashboard.
+      onSubmit={handleSubmit(async (data) => {
+        await login(data);
+      })}
+    >
+      <TextInput
+        {...register('username')}
+        autoComplete='username'
+        autoCapitalize='none'
+        label={t('forms.login.fields.username.label')}
+        placeholder={t('forms.login.fields.username.placeholder')}
+        error={errorText(errors.username?.message)}
+        disabled={isLoading}
+        size='md'
+      />
+      <PasswordInput
+        {...register('password')}
+        autoComplete='current-password'
+        label={t('forms.login.fields.password.label')}
+        placeholder={t('forms.login.fields.password.placeholder')}
+        error={errorText(errors.password?.message)}
+        disabled={isLoading}
+        size='md'
+      />
+      <Checkbox
+        {...register('remember')}
+        label={t('forms.login.remember')}
+        disabled={isLoading}
+        size='md'
+      />
+    </AuthPage>
   );
 };
 

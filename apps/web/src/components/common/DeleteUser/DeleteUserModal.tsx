@@ -3,13 +3,13 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
-import { Modal, Button, Text, Group, PasswordInput } from '@mantine/core';
+import { Button, Group, Modal, PasswordInput, Text } from '@mantine/core';
 
 import { deleteAccountSchema, type DeleteAccountInput } from '@payflow/schemas';
 
-interface DeleteUserModal {
+interface DeleteUserModalProps {
   opened: boolean;
   onClose: () => void;
   onConfirm: (data: DeleteAccountInput) => Promise<void>;
@@ -21,11 +21,11 @@ const DeleteUserModal = ({
   onClose,
   onConfirm,
   confirmLoading,
-}: DeleteUserModal) => {
+}: DeleteUserModalProps) => {
   const { t } = useTranslation();
 
   const {
-    register: formRegister,
+    register,
     handleSubmit,
     formState: { errors },
     reset,
@@ -46,35 +46,38 @@ const DeleteUserModal = ({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={<Text fw={600}>{t('modals.auth.delete.title')}</Text>}
+      title={
+        <Text fw={700} size='xl'>
+          {t('modals.auth.delete.title')}
+        </Text>
+      }
       centered
     >
-      <Text size='sm' mb='md'>
-        <Trans
-          i18nKey={'modals.auth.delete.message'}
-          components={{ 1: <br /> }}
-        />
+      <Text c='dimmed' mb='md'>
+        {t('modals.auth.delete.message')}
       </Text>
       <form onSubmit={handleSubmit(onConfirm)} noValidate>
         <PasswordInput
-          {...formRegister('password')}
+          {...register('password')}
+          autoComplete='current-password'
           size='md'
           mb='md'
+          label={t('forms.login.fields.password.label')}
+          labelProps={{ fw: 600, pb: 8 }}
           placeholder={t('forms.login.fields.password.placeholder')}
           disabled={confirmLoading}
-          required
           error={
             errors.password?.message &&
-            t(`forms.login.errors.form.${errors.password?.message}`)
+            t(`forms.login.errors.form.${errors.password.message}`)
           }
         />
 
-        <Group justify='right' gap='xs'>
+        <Group grow gap='xs'>
           <Button variant='soft' onClick={onClose} disabled={confirmLoading}>
-            {t('buttons.cancel.label')}
+            {t('modals.auth.delete.cancel')}
           </Button>
           <Button type='submit' color='danger' loading={confirmLoading}>
-            {t('buttons.confirm.label')}
+            {t('modals.auth.delete.confirm')}
           </Button>
         </Group>
       </form>

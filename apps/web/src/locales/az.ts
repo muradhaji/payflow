@@ -3,11 +3,9 @@ import { ERROR_MESSAGES, SUCCESS_MESSAGES, VALIDATION } from '@payflow/schemas';
 export const az = {
   components: {
     home: {
-      intro: {
-        title: 'Ödənişlərinizi İzləyin, <1 /> Büdcənizi Tam Nəzarətdə Saxlayın',
-        description:
-          'PayFlow şəxsi ödənişlərinizi izləmək üçün sadə və effektiv bir platformadır. <1 /> Ödənişlərinizi asanlıqla qeyd edin, indiyə qədər etdiyiniz ödənişləri izləyin və qalan məbləğləri daim nəzarətdə saxlayın.',
-      },
+      title: 'Ödənişlərinizi izləyin, büdcənizi nəzarətdə saxlayın',
+      description:
+        'Nə aldığınızı və neçə aya ödəyəcəyinizi yazın. PayFlow məbləği aylara bölür və növbəti ödənişi göstərir.',
     },
     emptyState: {
       default: {
@@ -110,14 +108,16 @@ export const az = {
     },
     notFound: {
       title: 'Burada görünəcək heç nə yoxdur',
-      description:
-        'Açmağa çalışdığınız səhifə mövcud deyil. <1 /> Ünvanı səhv daxil etmiş ola bilərsiniz və ya səhifə başqa ünvana köçürülüb.',
-      button: 'Məni ana səhifəyə qaytar',
+      description: 'Bu səhifə mövcud deyil və ya köçürülüb.',
+      button: 'Ana səhifəyə qayıt',
     },
   },
   forms: {
+    auth: {
+      headline: 'Hər taksit, aybaay',
+    },
     login: {
-      title: '<1>Pay</1><2>Flow</2>-a daxil olun',
+      title: 'Daxil olun',
       signupPrompt: 'Hesabınız yoxdur?',
       signupLink: 'Qeydiyyatdan keçin',
       sessionExpired:
@@ -154,7 +154,7 @@ export const az = {
       },
     },
     signup: {
-      title: '<1>Pay</1><2>Flow</2> üçün qeydiyyat',
+      title: 'Qeydiyyat',
       loginPrompt: 'Artıq hesabınız var?',
       loginLink: 'Daxil olun',
       fields: {
@@ -326,7 +326,7 @@ export const az = {
       label: 'Daxil ol',
     },
     signup: {
-      label: 'Qeydiyyatdan keç',
+      label: 'Hesab yarat',
     },
     getStarted: {
       label: 'İndi başla',
@@ -363,12 +363,6 @@ export const az = {
       label: 'Hamısını seç',
       clear: 'Təmizlə',
       tooltip: 'Bütün ödənişləri seçin',
-    },
-    confirm: {
-      label: 'Təsdiqlə',
-    },
-    cancel: {
-      label: 'Ləğv et',
     },
   },
   tooltips: {
@@ -429,9 +423,11 @@ export const az = {
     },
     auth: {
       delete: {
-        title: 'Hesabı sil',
+        title: 'Hesab silinsin?',
         message:
-          'Hesabınızı silmək bütün məlumatlarınızı daimi olaraq siləcək! <1/> Hesabınızı silmək üçün şifrənizi təsdiqləməlisiniz.',
+          'Hesabınız və bütün taksitləriniz silinəcək. Bunu geri qaytarmaq mümkün deyil.',
+        cancel: 'Ləğv et',
+        confirm: 'Sil',
       },
     },
   },

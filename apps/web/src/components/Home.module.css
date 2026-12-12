@@ -1,0 +1,46 @@
+.home {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  overflow: hidden;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.text h1 {
+  max-width: 11em;
+  margin: 0;
+  font-size: clamp(38px, 11vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.text p {
+  max-width: 34em;
+  margin: 0;
+  font-size: 18px;
+}
+
+.quiet,
+.quiet:hover {
+  background-color: var(--pf-hero-soft);
+  color: var(--pf-on-hero);
+}
+
+@media (min-width: 768px) {
+  .home {
+    min-height: 660px;
+  }
+
+  .text h1 {
+    font-size: clamp(56px, 7vw, 84px);
+  }
+}

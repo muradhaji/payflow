@@ -40,3 +40,27 @@
     --size: 68px;
   }
 }
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 150px;
+}
+
+.bars span {
+  flex: 1;
+  border-radius: 18px;
+  background-color: var(--pf-hero-soft);
+}
+
+.bars span[data-highlight] {
+  background-color: var(--pf-on-hero);
+}
+
+@media (min-width: 768px) {
+  .bars {
+    gap: 10px;
+    height: 190px;
+  }
+}

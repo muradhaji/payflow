@@ -1,30 +1,26 @@
 .root {
-  padding-top: 80px;
-  padding-bottom: 80px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 20px;
+  text-align: center;
 }
 
-.inner {
-  position: relative;
+.code {
+  color: var(--pf-accent);
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1;
 }
 
-.image {
-  position: absolute;
-  inset: 0;
-  opacity: 0.75;
-  color: var(--pf-panel);
-}
+@media (min-width: 768px) {
+  .root {
+    min-height: 660px;
+  }
 
-.content {
-  padding-top: 220px;
-  position: relative;
-  z-index: 1;
-}
-
-.title {
-  font-size: 38px;
-}
-
-.description {
-  max-width: 540px;
-  margin: auto;
+  .code {
+    font-size: 84px;
+  }
 }
