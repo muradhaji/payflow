@@ -21,7 +21,6 @@
 }
 
 .segments {
-  --sc-label-color: var(--pf-page);
   background-color: var(--pf-panel);
 }
 
@@ -32,6 +31,12 @@
   min-height: 46px;
   font-size: var(--mantine-font-size-md);
   font-weight: 600;
+}
+
+/* Set here because Mantine's own label color is white in both themes. */
+.segment[data-active],
+.segment[data-active]:hover {
+  color: var(--pf-page);
 }
 
 .segment:not([data-active]) {

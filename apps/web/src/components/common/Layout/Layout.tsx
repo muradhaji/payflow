@@ -4,6 +4,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { Text, useComputedColorScheme } from '@mantine/core';
 
 import { PAGE_COLOR } from '../../../theme/theme';
+import { useGetMeQuery } from '../../../api/client';
 import { useAuth } from '../../../hooks/useAuth';
 
 import AccountMenu from '../AccountMenu/AccountMenu';
@@ -16,6 +17,9 @@ import classes from './Layout.module.css';
 // with the page; on phones a logged-in user gets the floating bottom bar.
 export default function Layout() {
   const { isAuthenticated } = useAuth();
+  // The stored user may be old: another device can change the currency.
+  useGetMeQuery(undefined, { skip: !isAuthenticated });
+
   const [menuOpened, menu] = useDisclosure(false);
 
   const scheme = useComputedColorScheme('light', {

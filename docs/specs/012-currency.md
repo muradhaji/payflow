@@ -60,5 +60,5 @@ Every amount is in manats, and the sign is fixed in the web app. Someone who pay
 
 ## Tasks
 - [x] T1 Library and API: `CURRENCIES` (ISO 4217), `currencySchema` and `CURRENCY_INVALID` (with en and az texts); splitting in whole units for currencies without cents; `currency` on the user; `GET` and `PATCH /api/auth/me`; login and sign-up answer the currency; Swagger. Tests first.
-- [ ] T2 Web: the font for the signs; load the user at start; currency in `useFormatAmount`, `AmountInput` and the schedule of the add and edit forms; the **Currency** control, the dialog and the notifications in the account menu. Read the current mockup first. Manual check at 360, 768 and 1280 px, in both languages and themes, with AZN, USD, JPY, CHF and INR.
+- [x] T2 Web: the font for the signs; load the user at start; currency in `useFormatAmount`, `AmountInput` and the schedule of the add and edit forms; the **Currency** control, the dialog and the notifications in the account menu. Read the current mockup first. Manual check at 360, 768 and 1280 px, in both languages and themes, with AZN, USD, JPY, CHF and INR.
 - [ ] T3 Update the feature files in `product/` (US-PREF-03, installment rules, account menu), [`architecture.md`](../architecture.md) (API table, entities, amounts) and `roadmap.md`; add a currency step to the smoke test and run it; set status to `done`.

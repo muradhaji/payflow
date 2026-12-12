@@ -1,0 +1,18 @@
+/* Currency signs that Onest lacks (spec 012): a 4 KB subset of Inter, under
+   the SIL Open Font License (currency-signs.LICENSE.txt). The browser loads
+   it only when a page shows one of these signs. Made from the package
+   @fontsource-variable/inter 5.3.2 with fontTools:
+
+   python3 -m fontTools.subset files/inter-latin-ext-wght-normal.woff2 \
+     --unicodes="U+20A1,U+20A6,U+20A9-20AB,U+20AD-20AE,U+20B1-20B2,U+20B5,U+20B9,U+20BE" \
+     --flavor=woff2 --output-file=currency-signs.woff2 */
+@font-face {
+  font-family: 'Currency Signs';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./currency-signs.woff2?no-inline') format('woff2-variations');
+  unicode-range:
+    U+20A1, U+20A6, U+20A9-20AB, U+20AD-20AE, U+20B1-20B2, U+20B5, U+20B9,
+    U+20BE;
+}

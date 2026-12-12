@@ -50,11 +50,13 @@ import {
 import AmountInput from '../../common/Amount/AmountInput';
 import PageHeader from '../../common/PageHeader/PageHeader';
 
+import { useCurrency } from '../../../hooks/useCurrency';
 import { useFormatAmount } from '../../../utils/formatAmount';
 import { DATE_FORMATS } from '../../../constants/format';
 import {
   ERROR_MESSAGES,
   fieldsValid,
+  hasCents,
   installmentSchema,
   VALIDATION,
   sumAmounts,
@@ -84,6 +86,10 @@ const EditInstallment = () => {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
   const formatAmount = useFormatAmount();
+  const currency = useCurrency();
+  // Only a currency without cents splits differently, so changing between
+  // the others keeps the amounts typed so far.
+  const splitCurrency = hasCents(currency) ? undefined : currency;
 
   // Always loaded fresh: saving sends its version (spec 005).
   const { data: selectedInstallment, isFetching: getInstallmentByIdLoading } =
@@ -155,8 +161,21 @@ const EditInstallment = () => {
       ) {
         return saved;
       }
-      return rebuildSchedule(amount, monthCount, startDate, saved);
-    }, [selectedInstallment, amount, monthCount, startDate, getValues]);
+      return rebuildSchedule(
+        amount,
+        monthCount,
+        startDate,
+        saved,
+        splitCurrency
+      );
+    }, [
+      selectedInstallment,
+      amount,
+      monthCount,
+      startDate,
+      splitCurrency,
+      getValues,
+    ]);
 
   useEffect(() => {
     const newPayments = generateMonthlyPayments();

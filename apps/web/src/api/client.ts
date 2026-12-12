@@ -14,6 +14,7 @@ import {
   type MessageResponse,
   type SetPaymentsPaidInput,
   type SignupInput,
+  type UpdateUserInput,
 } from '@payflow/schemas';
 
 import { API_ENDPOINTS } from '../constants/common';
@@ -139,9 +140,20 @@ export const apiClient = createApi({
     logoutAll: build.mutation<void, void>({
       query: () => ({ url: API_ENDPOINTS.AUTH.LOGOUT_ALL, method: 'POST' }),
     }),
+    // Both answers update the stored user in the auth slice.
+    getMe: build.query<AuthResponse, void>({
+      query: () => API_ENDPOINTS.AUTH.ME,
+    }),
+    updateMe: build.mutation<AuthResponse, UpdateUserInput>({
+      query: (body) => ({
+        url: API_ENDPOINTS.AUTH.ME,
+        method: 'PATCH',
+        body,
+      }),
+    }),
     deleteAccount: build.mutation<MessageResponse, DeleteAccountInput>({
       query: (body) => ({
-        url: API_ENDPOINTS.AUTH.DELETE_ME,
+        url: API_ENDPOINTS.AUTH.ME,
         method: 'DELETE',
         body,
       }),
@@ -217,6 +229,8 @@ export const apiClient = createApi({
 export const {
   useSignupMutation,
   useLoginMutation,
+  useGetMeQuery,
+  useUpdateMeMutation,
   useDeleteAccountMutation,
   useGetInstallmentsQuery,
   useGetInstallmentQuery,
