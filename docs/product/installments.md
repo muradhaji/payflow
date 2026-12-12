@@ -8,8 +8,8 @@ As a user, I can add an installment, and the app creates the monthly schedule fo
 - The schedule appears as I type: one payment per month, on the same day of the month as the start date.
 - The total is split evenly, rounded down to the cent, and the leftover cents go to the **last** payment. Example: 100 ₼ over 3 months gives 33.33, 33.33 and 33.34. In a currency without cents, a whole total is split into whole amounts: ¥1,000 gives 333, 333 and 334.
 - I can change each payment's amount, and its date within the same month.
-- I can only save if the payments add up exactly to the total. Otherwise I see "Sum of monthly payments (X) must equal total amount (Y)."
-- On success I am taken to the installment's details.
+- I can only save if the payments add up exactly to the total. While they don't, I see "Monthly payments add up to X, but the total is Y." above them. *(Checked while typing since [spec 016](../specs/016-installment-form.md).)*
+- On success I am taken to the installment's details. **Cancel** leaves without saving, to the **All** tab of **Payments**.
 
 ## US-INST-02 See all my installments
 As a user, I can see all my installments as cards, newest first, in the **All** tab of **Payments**.
@@ -26,10 +26,11 @@ As a user, I can open an installment and see what is left of it. *(New layout si
 
 ## US-INST-04 Edit an installment
 As a user, I can change an installment's title, total amount and number of months.
-- The start date cannot be changed.
+- The first date cannot be changed; the form says so.
 - Paid payments are locked: their date and amount cannot be changed, they cannot be removed, and editing cannot mark a payment paid or unpaid. The server enforces this ("Paid payments cannot be changed.") and keeps each paid date as stored (since [spec 005](../specs/005-payment-state.md)).
 - Changing the total or the number of months rebuilds the **unpaid** payments: the remaining amount is split evenly over the remaining months, using the same rounding as [US-INST-01](installments.md#us-inst-01-add-an-installment). The paid payments are the first months (they are paid in order, see [US-PAY-01](payments.md#us-pay-01-mark-payments-as-paid)) and stay as they are; unpaid payments keep their IDs. Opening the form without changing the total or the number of months keeps the schedule as saved, including amounts set by hand.
-- The number of months cannot be lower than the number of paid payments.
+- The number of months cannot be lower than the number of paid payments; the error shows at once.
+- **Cancel** leaves without saving, back to the installment.
 - If the installment changed after I opened the form (for example, a payment was marked as paid in another browser tab), saving changes nothing and I see "This installment was changed elsewhere. Reload the page and try again."
 
 ## US-INST-05 Delete an installment
@@ -56,4 +57,4 @@ Since [spec 006](../specs/006-dates-and-money.md), the app and the server check 
 | Details | `/payments/details/:id` | The installment's title |
 | Edit | `/payments/edit/:id` | "Edit installment" |
 
-- Add and Edit use the same form: the fields at the top, and below them the schedule as rows of date and amount.
+- Add and Edit use the same form: the fields with **Save** and **Cancel** in one panel, and the schedule as rows of date and amount in another, side by side on larger screens.
