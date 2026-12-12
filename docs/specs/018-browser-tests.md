@@ -47,6 +47,6 @@
 
 ## Tasks
 - [x] T1 The project `apps/web-e2e`: start script with the database guard, accounts per test, the flows of sign-up, login and adding an installment; the CI job and `ci-ok`.
-- [ ] T2 The rest of the flows: edit and delete, dashboard, **Payments** tabs, language, theme and currency.
+- [x] T2 The rest of the flows: edit and delete, dashboard, **Payments** tabs, language, theme and currency.
 - [ ] T3 Accessibility rules and sideways scrolling on every page, in both themes; fix what they find, or list it here if it is large. Prove that the two old bugs would fail CI.
 - [ ] T4 Update [`architecture.md`](../architecture.md) (also the line about `VITE_API_BASE_URL`, which is deleted), [`ci.md`](../ci.md), the short smoke test and `roadmap.md`; set status to `done`.
