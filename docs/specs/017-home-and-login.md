@@ -1,6 +1,6 @@
 # 017 — Home, login, sign-up and not found
 
-**Status:** in progress · **Goal:** G3 · **Affects:** web · **Stories:** changes the screens of [accounts](../product/auth.md#screens) and the [other pages](../product/dashboard.md#other-pages)
+**Status:** done · **Goal:** G3 · **Affects:** web · **Stories:** changes the screens of [accounts](../product/auth.md#screens) and the [other pages](../product/dashboard.md#other-pages)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -52,4 +52,20 @@
 
 ## Tasks
 - [x] T1 Web: the four pages and the dialog. Read the current mockup first.
-- [ ] T2 Update the feature files in `product/` (accounts, dashboard), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T2 Update the feature files in `product/` (accounts, dashboard), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- With this spec every page of the [approved design](011-design-system.md#the-approved-design) is built: specs 011 to 017, each live on its own.
+- The shared pieces paid off: the blue panel is now on six pages, and the box for form messages came from the installment form.
+- A known bug went away on the side: a logged-in user could open the sign-up page.
+
+**Changed on purpose**
+- The blue panel beside the forms starts at 992 px, because half a tablet is too narrow for it.
+
+**Surprises**
+- None. A checkbox that looked wrong in a screenshot was checked by its computed colors, as the retro of [spec 012](012-currency.md) asked, and was right.
+
+**Next time**
+- The design is complete, so the next specs come from the roadmap's **Later** list, not from the mockup.
