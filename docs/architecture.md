@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 017](specs/017-home-and-login.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 018](specs/018-browser-tests.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -14,6 +14,7 @@ One Nx monorepo, `muradhaji/payflow`, using npm workspaces. Nx runs and caches e
 apps/
   web/    @payflow/web   React web app        (was muradhaji/payflow-frontend, archived)
   api/    @payflow/api   Express API          (was muradhaji/payflow-backend, archived)
+  web-e2e/ @payflow/web-e2e  browser tests of the two together
 libs/
   schemas/ @payflow/schemas  shared Zod schemas, error codes and types (used by web and api)
 docs/     product docs, specs, roadmap, this file
@@ -33,7 +34,7 @@ render.yaml                 API deploy config
 | Stack | React 19, Vite 6, Mantine 8, Redux Toolkit (RTK Query) + redux-persist, react-hook-form + Zod (`zodResolver`), i18next, dayjs | Node, Express 5, Mongoose 8 (MongoDB Atlas), bcryptjs, jsonwebtoken, Swagger (`swagger-jsdoc`, `swagger-ui-express`), `helmet`, `express-rate-limit`, `cookie-parser`; request validation with the shared Zod schemas |
 | Language | TypeScript (strict), ESM | TypeScript (strict), compiled to CommonJS with `tsc` |
 | Config | none: the API is reached at `/api` on the web app's own address | `PORT`, `MONGO_URI`, `JWT_SECRET`, `CORS_ORIGINS`, `CORS_ORIGIN_PATTERN`; `COOKIE_SECURE=false` for local development only; `MONGO_URI_TEST` for the tests only |
-| Tests / lint | ESLint only, no tests | Vitest + supertest contract tests ([below](#api-tests-spec-003)), no lint |
+| Tests / lint | ESLint; browser tests ([below](#browser-tests-spec-018)) | Vitest + supertest contract tests ([below](#api-tests-spec-003)), no lint |
 
 ## Hosting
 
@@ -49,7 +50,7 @@ render.yaml                 API deploy config
 - Install: `cd ../.. && npm ci --workspace=@payflow/web --include-workspace-root --include=dev`
 - Build: `npx nx build @payflow/web`, output `dist`
 - Ignored build step: `cd ../.. && npx nx-ignore@latest @payflow/web`. Vercel runs it inside `apps/web`; without `cd ../..` it cannot find `nx.json`, crashes, and Vercel builds every commit.
-- Node.js 22.x; no environment variables (the old `VITE_API_BASE_URL` is unused since [009/T4](specs/009-cookie-auth.md#tasks))
+- Node.js 22.x; no environment variables
 
 **The `/api` rewrite** ([spec 009](specs/009-cookie-auth.md)): Vercel forwards `https://payflow-live.vercel.app/api/*` to Render, so the browser sees one site and the login cookie is first-party (there is no custom domain). It is part of the free plan; Vercel waits up to 120 seconds for Render. Vercel caches proxied answers by default, so the API marks every answer `Cache-Control: private, no-store`. Previews call the production API the same way, and are behind Vercel's login.
 
@@ -57,7 +58,7 @@ render.yaml                 API deploy config
 
 ## CI and branch rules
 
-- **CI** (GitHub Actions, [`ci.yml`](../.github/workflows/ci.yml)): on every PR and push to `main`, three jobs run in parallel: `quality` (format and doc links), `build` (lint and build) and `test` (API tests), for the apps a change affects. A gate job, `ci-ok`, passes only if all three succeeded. How it works, with diagrams: [`ci.md`](ci.md).
+- **CI** (GitHub Actions, [`ci.yml`](../.github/workflows/ci.yml)): on every PR and push to `main`, four jobs run in parallel: `quality` (format and doc links), `build` (lint and build), `test` (API tests) and `browser` ([browser tests](#browser-tests-spec-018)), for the apps a change affects. A gate job, `ci-ok`, passes only if all of them succeeded. How it works, with diagrams: [`ci.md`](ci.md).
 - **Formatting:** Prettier with `.prettierrc.json` (single quotes, trailing commas "es5"). Markdown is not formatted. Editors with a Prettier extension pick up the config automatically.
 - **`main` is protected** (ruleset `protect-main`): changes only via pull request, `ci-ok` must pass on an up-to-date branch, no force push, no deletion. The owner merges.
 
@@ -147,7 +148,7 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 - **Add and edit form** ([spec 016](specs/016-installment-form.md)): one `InstallmentForm`; each page gives it the starting values, the rules (a Zod resolver), how to build the schedule and what saving does.
 - **Log in and Sign up** ([spec 017](specs/017-home-and-login.md)) share `AuthPage`, which also sends a logged-in user to the dashboard.
 - **Messages about a whole form** are `FormMessage` in `components/common/`.
-- **Amount fields** are always `AmountInput`, never Mantine's `NumberInput`: that one reports "262.50" as text, which the schemas refuse.
+- **Amount fields** are always `AmountInput`, never Mantine's `NumberInput`: that one reports "262.50" as text, which the schemas refuse, and calls `onFocus` late, on a timer.
 - **Amounts** are shown only through `formatAmount` (`utils/formatAmount.ts`), in the account's currency ([spec 012](specs/012-currency.md)).
 - **Theme:** Mantine's color scheme, `auto` by default; a choice is kept in `localStorage` under `my-app-color-scheme`.
 
@@ -205,6 +206,16 @@ Contract tests in `apps/api/test/` check the status code, error code and respons
   - Compare error codes as plain strings (`'INVALID_CREDENTIALS'`), not the constants: the web app relies on the exact text.
   - Keep each file under 10 sign-ups and 10 failed logins: the rate-limit counts live in memory, per test file. The limits themselves are tested in `rate-limit.test.ts`.
   - A known bug is pinned as today's behavior with a "known bug" comment, listed below, and changed on purpose by the spec that fixes it.
+
+## Browser tests (spec 018)
+
+Playwright tests in `apps/web-e2e` use the app as a person does, in a computer's and a phone's size: the main flows, and for every page in both themes the WCAG A and AA rules that axe can check (colors, labels) and sideways scrolling.
+
+- **Run:** `npx nx e2e @payflow/web-e2e`. It builds both apps and starts them on their own ports, so `npm run dev` can stay open. The first time, download the browser: `npx playwright install --only-shell chromium`. Needs `MONGO_URI_TEST` in `apps/api/.env`.
+- **Real API, real database:** `payflow-test`, as in the [API tests](#api-tests-spec-003); `servers/api.cjs` stops for any other.
+- **Accounts:** the `account` fixture signs up a new user, logs the page in and deletes the user afterwards. `api` prepares data for it (`support/data.ts`). Each test sends its own invented address, so the sign-up limit doesn't stop the suite.
+- **Writing tests:** find elements by role and label, not by class. Build dates from today. Try a new test against the bug it is for: a test that never failed proves little.
+- **When one fails in CI:** download `playwright-report` from the run's page and open it with `npx playwright show-report <folder>`; it has every step with pictures. A test that passes only on the retry is marked flaky: look for the cause, it may be the app.
 
 ## Known issues
 
