@@ -1,0 +1,131 @@
+/* Scrolls sideways on phones, up to the edges of the screen. */
+.tabs {
+  margin-inline: -16px;
+  padding-inline: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabList {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: var(--pf-panel);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tab[aria-current] {
+  background-color: var(--pf-text);
+  color: var(--pf-page);
+}
+
+.month {
+  min-width: 160px;
+  height: 48px;
+  border: 0;
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 700;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.total {
+  flex: 1 1 100%;
+}
+
+.toolbar > button {
+  flex: 1 0 auto;
+}
+
+.cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panelHeader:not(:last-child) {
+  padding-bottom: 12px;
+}
+
+.panelLink {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 4px 6px;
+}
+
+.panelText {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panelSum {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-right: 14px;
+}
+
+.panelAction {
+  min-height: 44px;
+  margin: -10px -10px -12px 0;
+  padding: 0 10px;
+  color: var(--pf-accent);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .tabs {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .tab {
+    padding: 0 20px;
+    font-size: 16px;
+  }
+
+  .total {
+    flex: 1 1 160px;
+  }
+
+  .toolbar > button {
+    flex: 0 0 auto;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}

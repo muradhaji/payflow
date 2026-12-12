@@ -78,7 +78,7 @@ const InstallmentDetails = () => {
         icon: <IconCheck />,
       });
       setDeleteModalOpened(false);
-      navigate('/payments');
+      navigate('/payments/all');
     } else {
       showNotification({
         message: t('notifications.api.installment.delete.error'),
@@ -93,7 +93,7 @@ const InstallmentDetails = () => {
       <PageHeader
         title={t('components.installments.details.pageTitle')}
         breadcrumbs={[
-          { label: t('breadcrumbs.payments'), to: '/payments' },
+          { label: t('breadcrumbs.payments'), to: '/payments/all' },
           {
             label: t('breadcrumbs.details'),
             to: `/installments/details/${id}`,

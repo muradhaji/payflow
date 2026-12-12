@@ -28,19 +28,18 @@ export const amountStyle = (currency: Currency, language?: string) => {
 };
 
 /**
- * An amount with its currency, e.g. `2,419.93 ₼` or `$2,419.93` in English
- * and `2 419,93 ₼` in Azerbaijani. Always 2 decimals, or none for a whole
- * amount in a currency without cents: `¥2,400`.
+ * An amount without its currency. Always 2 decimals, or none for a whole
+ * amount in a currency without cents.
  */
-export const formatAmount = (
+export const formatNumber = (
   amount: number,
   currency: Currency,
   language?: string
 ): string => {
-  const { group, decimal, prefix, suffix } = amountStyle(currency, language);
+  const { group, decimal } = amountStyle(currency, language);
   const decimals = !hasCents(currency) && Number.isInteger(amount) ? 0 : 2;
 
-  const number = new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })
@@ -51,8 +50,20 @@ export const formatAmount = (
       return value;
     })
     .join('');
+};
 
-  return prefix + number + suffix;
+/**
+ * An amount with its currency, e.g. `2,419.93 ₼` or `$2,419.93` in English
+ * and `2 419,93 ₼` in Azerbaijani.
+ */
+export const formatAmount = (
+  amount: number,
+  currency: Currency,
+  language?: string
+): string => {
+  const { prefix, suffix } = amountStyle(currency, language);
+
+  return prefix + formatNumber(amount, currency, language) + suffix;
 };
 
 /**

@@ -16,13 +16,10 @@ export const SelectAllButton = ({
 
   return (
     <Tooltip label={t('buttons.selectAll.tooltip')}>
-      <Button
-        px='md'
-        variant='soft'
-        onClick={onToggleAll}
-        aria-pressed={isAllSelected}
-      >
-        {t('buttons.selectAll.label')}
+      <Button px='md' variant='soft' onClick={onToggleAll}>
+        {t(
+          isAllSelected ? 'buttons.selectAll.clear' : 'buttons.selectAll.label'
+        )}
       </Button>
     </Tooltip>
   );

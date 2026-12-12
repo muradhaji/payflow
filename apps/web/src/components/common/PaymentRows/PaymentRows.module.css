@@ -15,14 +15,33 @@
   background-color: var(--pf-selected);
 }
 
-.date {
+/* The status moves under the date when both don't fit on one line. */
+.text {
+  display: flex;
   flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
   min-width: 0;
-  white-space: nowrap;
+}
+
+.status {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.status[data-status='overdue'] {
+  color: var(--pf-danger);
 }
 
 .paidDate {
-  display: block;
+  flex-basis: 100%;
   font-size: var(--mantine-font-size-sm);
   color: var(--pf-accent);
+}
+
+.amount {
+  min-width: 70px;
+  text-align: right;
 }

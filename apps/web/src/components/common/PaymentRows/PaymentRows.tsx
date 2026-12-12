@@ -15,9 +15,16 @@ interface PaymentRowsProps {
   onToggle: (payment: MonthlyPayment) => void;
 }
 
-const DATE_FORMAT = 'D MMM, YYYY';
+const DATE_FORMAT = 'D MMM YYYY';
 
-/** A list of payments to select: date, paid date and amount. */
+/** Unpaid payments of earlier months are overdue, this month's are due now. */
+const paymentStatus = ({ paid, date }: MonthlyPayment) => {
+  if (paid) return null;
+  if (dayjs(date).isBefore(dayjs(), 'month')) return 'overdue';
+  return dayjs(date).isSame(dayjs(), 'month') ? 'dueNow' : null;
+};
+
+/** A list of payments to select: date, status or paid date, and amount. */
 const PaymentRows = ({ payments, isSelected, onToggle }: PaymentRowsProps) => {
   const { t } = useTranslation();
 
@@ -25,6 +32,7 @@ const PaymentRows = ({ payments, isSelected, onToggle }: PaymentRowsProps) => {
     <Stack gap={4}>
       {payments.map((payment) => {
         const selected = isSelected(payment._id);
+        const status = paymentStatus(payment);
 
         return (
           <label
@@ -33,8 +41,15 @@ const PaymentRows = ({ payments, isSelected, onToggle }: PaymentRowsProps) => {
             data-selected={selected || undefined}
           >
             <Checkbox checked={selected} onChange={() => onToggle(payment)} />
-            <span className={`${classes.date} ${utilStyles.capitalize}`}>
-              {dayjs(payment.date).format(DATE_FORMAT)}
+            <span className={classes.text}>
+              <span className={utilStyles.capitalize}>
+                {dayjs(payment.date).format(DATE_FORMAT)}
+              </span>
+              {status && (
+                <span className={classes.status} data-status={status}>
+                  {t(`components.paymentItem.status.${status}`)}
+                </span>
+              )}
               {payment.paid && payment.paidDate && (
                 <span className={classes.paidDate}>
                   {t('components.paymentItem.paidLabel', {
@@ -43,8 +58,8 @@ const PaymentRows = ({ payments, isSelected, onToggle }: PaymentRowsProps) => {
                 </span>
               )}
             </span>
-            <Text span fw={650}>
-              <Amount value={payment.amount} />
+            <Text span fw={650} className={classes.amount}>
+              <Amount value={payment.amount} plain />
             </Text>
           </label>
         );
