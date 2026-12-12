@@ -56,5 +56,5 @@
 - **Rollback:** web only. Promote the previous Vercel deployment and revert the merge.
 
 ## Tasks
-- [ ] T1 Web: the new dashboard with its empty states; the old cards and charts removed. Read the current mockup first.
+- [x] T1 Web: the new dashboard with its empty states; the old cards and charts removed. Read the current mockup first.
 - [ ] T2 Update the feature files in `product/` (dashboard), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.

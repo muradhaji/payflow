@@ -11,7 +11,7 @@ import SignUp from './components/auth/SignUp';
 import PrivateRoute from './components/auth/PrivateRoute';
 import NotFound from './components/common/NotFound/NotFound';
 
-import Filters from './components/filters/Filters';
+import Dashboard from './components/dashboard/Dashboard';
 
 import PaymentsPage from './components/payments/PaymentsPage';
 import { PAYMENT_TABS } from './components/payments/tabs';
@@ -58,7 +58,7 @@ function App() {
                     </PrivateRoute>
                   }
                 >
-                  <Route index element={<Filters />} />
+                  <Route index element={<Dashboard />} />
 
                   {PAYMENT_TABS.map((tab) => (
                     <Route

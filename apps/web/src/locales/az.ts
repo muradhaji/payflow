@@ -52,14 +52,27 @@ export const az = {
         },
       },
     },
-    filters: {
-      pageTitle: 'İcmal',
-      cards: {
-        overdue: 'GECİKMİŞ',
-        current: 'BU AY',
-        remaining: 'QALAN',
-        paid: 'ÖDƏNMİŞ',
-        all: 'HAMISI',
+    dashboard: {
+      left: 'Qalan məbləğ',
+      paid: '{{paid}} / {{total}} ödənilib',
+      year: 'Bütün ödənişlər, {{year}}',
+      previousYear: 'Əvvəlki il',
+      nextYear: 'Növbəti il',
+      due: {
+        title: 'İndi ödənilməli',
+        empty: 'Bu ay ödəniləcək heç nə qalmayıb.',
+        overdue: 'Gecikib: {{date}}',
+        date: 'Ödəniş tarixi: {{date}}',
+      },
+      installments: {
+        title: 'Taksitlər',
+        seeAll: 'Hamısına bax',
+        finished: '{{count}} bitmiş',
+      },
+      first: {
+        title: 'İlk taksitinizi əlavə edin',
+        description:
+          'Nə aldığınızı, ümumi məbləği və ayların sayını yazın. Nə qədər qaldığını və növbəti ödənişi burada görəcəksiniz.',
       },
     },
     payments: {
@@ -99,16 +112,6 @@ export const az = {
       },
       blocked: 'Əvvəlcə bunu ödəyin: {{month}}',
       paidLabel: 'Ödənib: {{date}}',
-    },
-    statsCard: {
-      totalLabel: 'CƏMİ:',
-      paid: 'ÖDƏNMİŞ',
-      remaining: 'QALAN',
-    },
-    monthlyStats: {
-      empty: {
-        description: '{{year}} ilində ödəniş yoxdur.',
-      },
     },
     notFound: {
       title: 'Burada görünəcək heç nə yoxdur',
@@ -335,7 +338,6 @@ export const az = {
     installment: {
       add: {
         label: 'Əlavə et',
-        tooltip: 'Yeni taksit əlavə et',
       },
       save: {
         label: 'Yadda saxla',
