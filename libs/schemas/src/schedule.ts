@@ -1,3 +1,4 @@
+import type { Currency } from './currency.js';
 import { splitAmount, sumAmounts } from './money.js';
 
 // The monthly schedule of an installment (spec 007): one payment per month
@@ -19,9 +20,10 @@ export const addMonths = (date: string, months: number): string => {
 export const buildSchedule = (
   total: number,
   monthCount: number,
-  startDate: string
+  startDate: string,
+  currency?: Currency
 ): { date: string; amount: number }[] =>
-  splitAmount(total, monthCount).map((amount, i) => ({
+  splitAmount(total, monthCount, currency).map((amount, i) => ({
     date: addMonths(startDate, i),
     amount,
   }));
@@ -43,7 +45,8 @@ export const rebuildSchedule = <T extends SchedulePayment>(
   total: number,
   monthCount: number,
   startDate: string,
-  payments: T[]
+  payments: T[],
+  currency?: Currency
 ): (T | SchedulePayment)[] => {
   const sorted = [...payments].sort((a, b) => a.date.localeCompare(b.date));
   const paid = sorted.filter((p) => p.paid);
@@ -53,7 +56,7 @@ export const rebuildSchedule = <T extends SchedulePayment>(
 
   if (months <= 0 || rest <= 0) return paid;
 
-  const rebuilt = splitAmount(rest, months).map((amount, i) => ({
+  const rebuilt = splitAmount(rest, months, currency).map((amount, i) => ({
     ...(unpaid[i]?._id ? { _id: unpaid[i]._id } : {}),
     date: addMonths(startDate, paid.length + i),
     amount,

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 
+import type { Currency, updateUserSchema } from './currency.js';
 import type { deleteAccountSchema, loginSchema, signupSchema } from './auth.js';
 import type { installmentSchema, monthlyPaymentSchema } from './installment.js';
 import type { setPaymentsPaidSchema } from './payments.js';
@@ -9,6 +10,7 @@ import type { ERROR_MESSAGES, SUCCESS_MESSAGES } from './messages.js';
 
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type MonthlyPaymentInput = z.infer<typeof monthlyPaymentSchema>;
 export type InstallmentInput = z.infer<typeof installmentSchema>;
@@ -25,11 +27,12 @@ export type SuccessCode = ValuesOf<typeof SUCCESS_MESSAGES>;
 
 // Response bodies, as JSON: ids and dates are strings.
 
-// POST /api/auth/signup and /api/auth/login. The login itself is the
+// POST /api/auth/signup and /api/auth/login, GET and PATCH /api/auth/me. The login itself is the
 // httpOnly payflow_session cookie, never in the body (spec 009).
 export interface AuthResponse {
   _id: string;
   username: string;
+  currency: Currency;
 }
 
 // Every error, and the answer of the delete routes.

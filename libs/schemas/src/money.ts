@@ -1,3 +1,5 @@
+import { DEFAULT_CURRENCY, hasCents, type Currency } from './currency.js';
+
 // Money as numbers with at most 2 decimals (spec 006). All money arithmetic
 // goes through these helpers, in whole minor units (the currency's smallest
 // unit, e.g. 1 AZN = 100 minor units), so floating-point results like
@@ -22,10 +24,19 @@ export const sumAmounts = (amounts: number[]): number =>
 
 // Splits a total evenly over `count` payments, rounded down to the minor
 // unit; the leftover minor units go to the last payment (US-INST-01).
-// 100 over 3 → [33.33, 33.33, 33.34].
-export const splitAmount = (total: number, count: number): number[] => {
+// 100 over 3 → [33.33, 33.33, 33.34]. In a currency without cents (spec 012)
+// the payments are whole too: 1000 JPY over 3 → [333, 333, 334]. That needs a
+// whole total of at least 1 per payment; otherwise it splits into cents.
+export const splitAmount = (
+  total: number,
+  count: number,
+  currency: Currency = DEFAULT_CURRENCY
+): number[] => {
   const minorUnits = toMinorUnits(total);
-  const base = Math.floor(minorUnits / count);
+  const whole =
+    !hasCents(currency) && Number.isInteger(total) && total >= count;
+  const unit = whole ? 100 : 1;
+  const base = Math.floor(minorUnits / count / unit) * unit;
   return Array.from({ length: count }, (_, i) =>
     fromMinorUnits(i === count - 1 ? minorUnits - base * (count - 1) : base)
   );

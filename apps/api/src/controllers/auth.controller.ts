@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 
-import { User } from '../models/user.model';
+import { User, type IUser } from '../models/user.model';
 import { Installment } from '../models/installment.model';
 
 import { RefreshToken } from '../models/refreshToken.model';
@@ -16,7 +16,18 @@ import {
 } from '../utils/refreshToken';
 import { REFRESH_REUSE_GRACE_MS } from '../config/tokens';
 
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '@payflow/schemas';
+import {
+  ERROR_MESSAGES,
+  SUCCESS_MESSAGES,
+  type UpdateUserInput,
+} from '@payflow/schemas';
+
+// What the API tells about a user; never the password hash.
+const userBody = ({ _id, username, currency }: IUser) => ({
+  _id,
+  username,
+  currency,
+});
 
 export const signup = async (req: Request, res: Response): Promise<void> => {
   const { username, password } = req.body;
@@ -26,7 +37,7 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
 
   // Sign-up has no "remember me" box: it always remembers (spec 010).
   await startLogin(res, user._id, true);
-  res.status(201).json({ _id: user._id, username: user.username });
+  res.status(201).json(userBody(user));
 };
 
 export const login = async (req: Request, res: Response): Promise<void> => {
@@ -40,7 +51,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   }
 
   await startLogin(res, req.user!._id, req.body.remember === true);
-  res.status(200).json({ _id: req.user!._id, username: req.user!.username });
+  res.status(200).json(userBody(req.user!));
 };
 
 const clearLoginCookies = (res: Response): void => {
@@ -125,6 +136,28 @@ export const logoutAll = async (req: Request, res: Response): Promise<void> => {
   await RefreshToken.deleteMany({ user: req.user!._id });
   clearLoginCookies(res);
   res.status(204).end();
+};
+
+export const getMe = async (req: Request, res: Response): Promise<void> => {
+  res.status(200).json(userBody(req.user!));
+};
+
+// Only the currency can change; amounts are not converted (spec 012).
+export const updateMe = async (req: Request, res: Response): Promise<void> => {
+  const { currency } = req.body as UpdateUserInput;
+
+  const user = await User.findByIdAndUpdate(
+    req.user!._id,
+    { currency },
+    { returnDocument: 'after' }
+  );
+  // The account was deleted in the meantime, from another device.
+  if (!user) {
+    res.status(401).json({ message: ERROR_MESSAGES.AUTH.USER_NOT_FOUND });
+    return;
+  }
+
+  res.status(200).json(userBody(user));
 };
 
 export const deleteMe = async (req: Request, res: Response): Promise<void> => {
