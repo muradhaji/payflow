@@ -15,7 +15,6 @@ import FullPageSpinner from './components/common/FullPageSpinner/FullPageSpinner
 import { persistor, store } from './app/store.ts';
 
 import './i18n';
-import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

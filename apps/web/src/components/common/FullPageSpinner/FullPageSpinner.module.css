@@ -1,0 +1,19 @@
+.root {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Shown before the Mantine provider, so the theme's variables don't exist
+   yet: this is the brand color, the same in light and dark. */
+.icon {
+  color: #2438f5;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

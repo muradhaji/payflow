@@ -1,3 +1,10 @@
+/* Links look like the text around them; Mantine's own components and a `c` prop
+   still set their color. */
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
 /* MonthPickerInput Capitalize for az locale */
 .mantine-MonthPickerInput-input,
 .mantine-MonthPickerInput-monthsListControl {
