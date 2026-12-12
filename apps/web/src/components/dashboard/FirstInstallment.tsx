@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@mantine/core';
 
+import Hero from '../common/Hero/Hero';
 import { NAV_PATHS } from '../common/Layout/useNavItems';
 
 import classes from './Dashboard.module.css';
@@ -12,7 +13,7 @@ const FirstInstallment = () => {
   const { t } = useTranslation();
 
   return (
-    <section className={classes.first}>
+    <Hero className={classes.first}>
       <div className={classes.firstText}>
         <h1>{t('components.dashboard.first.title')}</h1>
         <p>{t('components.dashboard.first.description')}</p>
@@ -30,7 +31,7 @@ const FirstInstallment = () => {
           <span key={i} />
         ))}
       </div>
-    </section>
+    </Hero>
   );
 };
 

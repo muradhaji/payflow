@@ -22,19 +22,14 @@ export const az = {
       edit: {
         pageTitle: 'Taksiti redaktə et',
       },
-      card: {
-        badge: {
-          paid: 'Ödənib',
-          active: 'Aktiv',
-        },
-      },
       details: {
-        pageTitle: 'Taksit təfərrüatları',
-        label: {
-          amount: 'Məbləğ',
-          startDate: 'Başlama tarixi',
-          createdAt: 'Yaradılıb',
-          updatedAt: 'Yenilənib',
+        back: 'Ödənişlərə qayıt',
+        leftOf: 'qalıb, ümumi məbləğ {{total}}',
+        started: 'Başlama tarixi: {{date}}',
+        starts: 'Başlama tarixi: {{date}}',
+        notFound: {
+          title: 'Taksit tapılmadı',
+          description: 'Ola bilsin, silinib.',
         },
       },
     },
@@ -371,7 +366,6 @@ export const az = {
   },
   breadcrumbs: {
     payments: 'Ödənişlər',
-    details: 'Təfərrüatlar',
     addPayment: 'Əlavə et',
     editPayment: 'Redaktə et',
   },
@@ -424,9 +418,11 @@ export const az = {
     },
     installment: {
       delete: {
-        title: 'Taksiti sil',
+        title: '{{title}} silinsin?',
         message:
           'Taksit bütün aylıq ödənişləri ilə birlikdə silinəcək. Bunu geri qaytarmaq mümkün deyil.',
+        cancel: 'Ləğv et',
+        confirm: 'Sil',
       },
     },
     auth: {

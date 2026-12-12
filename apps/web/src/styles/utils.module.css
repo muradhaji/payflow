@@ -2,16 +2,8 @@
   user-select: none;
 }
 
-.pointerEventsNone {
-  pointer-events: none;
-}
-
 .capitalize {
   text-transform: capitalize !important;
-}
-
-.radiusSm {
-  border-radius: var(--mantine-radius-sm);
 }
 
 .radiusMd {
@@ -20,8 +12,4 @@
 
 .noWrap {
   white-space: nowrap;
-}
-
-.noShrink {
-  flex-shrink: 0;
 }

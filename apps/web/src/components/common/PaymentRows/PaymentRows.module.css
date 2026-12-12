@@ -48,6 +48,7 @@
 }
 
 .amount {
+  flex: none;
   min-width: 70px;
   text-align: right;
 }

@@ -1,0 +1,42 @@
+.hero {
+  padding: 24px 22px;
+  border-radius: 28px;
+  background-color: var(--pf-hero);
+  color: var(--pf-on-hero);
+}
+
+/* As large as the mockup, but never wider than its container: --length is
+   the number of characters, each at most 0.54em wide. */
+.amount {
+  --size: 54px;
+
+  font-size: min(var(--size), calc(100cqi / (var(--length) * 0.54)));
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  white-space: nowrap;
+}
+
+.amount[data-size='md'] {
+  --size: 38px;
+}
+
+.small {
+  font-size: 0.5em;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    padding: 40px 44px;
+    border-radius: 36px;
+  }
+
+  .amount {
+    --size: 84px;
+  }
+
+  .amount[data-size='md'] {
+    --size: 68px;
+  }
+}

@@ -1,17 +1,8 @@
-/* The blue panel, also of the first page. */
-.hero,
-.first {
-  background-color: var(--pf-hero);
-  color: var(--pf-on-hero);
-  border-radius: 28px;
-}
-
 .hero {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 24px 48px;
-  padding: 24px 22px;
 }
 
 .heroPart {
@@ -34,21 +25,6 @@
   font-size: 17px;
   font-weight: 500;
   letter-spacing: normal;
-}
-
-/* As large as the mockup, but never wider than the panel: --length is the
-   number of characters, each at most 0.54em wide. */
-.left {
-  font-size: min(54px, calc(100cqi / (var(--length) * 0.54)));
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
-  white-space: nowrap;
-}
-
-.small {
-  font-size: 0.5em;
-  letter-spacing: -0.02em;
 }
 
 .year {
@@ -255,7 +231,6 @@
   justify-content: space-between;
   gap: 32px;
   min-height: 600px;
-  padding: 24px 22px;
   overflow: hidden;
 }
 
@@ -294,16 +269,6 @@
 }
 
 @media (min-width: 768px) {
-  .hero,
-  .first {
-    padding: 40px 44px;
-    border-radius: 36px;
-  }
-
-  .left {
-    font-size: min(84px, calc(100cqi / (var(--length) * 0.54)));
-  }
-
   .monthAmount {
     height: 190px;
   }
