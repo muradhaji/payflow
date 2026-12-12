@@ -38,12 +38,16 @@ test('an installment is split over its months and opens its details', async ({
   await expect(page.getByRole('img', { name: '0 of 3 paid' })).toBeVisible();
 });
 
-test('an amount with a trailing zero is accepted', async ({ page }) => {
+test('an amount with a trailing zero is accepted, also with Enter', async ({
+  page,
+}) => {
   await page.getByLabel('Title').fill('Headphones');
-  // Typed key by key, as a person does: 262.50 was once refused (spec 016).
+  // Enter saves from inside the field, where the number field still holds the
+  // typed text: the form before spec 016 refused 262.50 here.
   await page.getByLabel('Total amount').pressSequentially('262.50');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.keyboard.press('Enter');
 
+  await expect(page.getByText('Installment added.')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('262.50');
 });
 
