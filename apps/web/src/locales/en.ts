@@ -17,17 +17,17 @@ export const en = {
     },
     installments: {
       all: {
-        pageTitle: 'All Debts',
+        pageTitle: 'All installments',
         empty: {
-          title: 'No payments found',
-          description: 'You have not added any payments yet.',
+          title: 'No installments yet',
+          description: 'Add your first one to see its payments here.',
         },
       },
       add: {
-        pageTitle: 'Add Payment',
+        pageTitle: 'Add installment',
       },
       edit: {
-        pageTitle: 'Edit Payment',
+        pageTitle: 'Edit installment',
       },
       card: {
         badge: {
@@ -36,7 +36,7 @@ export const en = {
         },
       },
       details: {
-        pageTitle: 'Payment Details',
+        pageTitle: 'Installment details',
         label: {
           amount: 'Amount',
           startDate: 'Start date',
@@ -47,20 +47,20 @@ export const en = {
     },
     paymentsCard: {
       paid: {
-        cardTitle: 'PAID',
+        cardTitle: 'Paid',
         empty: {
-          title: 'No payments completed',
+          title: 'No payments here.',
         },
       },
       unpaid: {
-        cardTitle: 'REMAINING',
+        cardTitle: 'Remaining',
         empty: {
-          title: 'All payments are completed',
+          title: 'No payments here.',
         },
       },
     },
     filters: {
-      pageTitle: 'Payments',
+      pageTitle: 'Dashboard',
       cards: {
         overdue: 'OVERDUE',
         current: 'THIS MONTH',
@@ -69,15 +69,15 @@ export const en = {
         all: 'ALL',
       },
       overdue: {
-        pageTitle: 'Overdue Debts',
+        pageTitle: 'Overdue payments',
         totalLabel: 'TOTAL AMOUNT',
         empty: {
-          title: 'No Overdue Payments',
+          title: 'No overdue payments',
           description: 'You have no overdue payments for previous months.',
         },
       },
       current: {
-        pageTitle: "This Month's Debts",
+        pageTitle: "This month's payments",
         totalLabel: 'TOTAL AMOUNT ({{month}})',
         empty: {
           title: 'All caught up!',
@@ -85,19 +85,19 @@ export const en = {
         },
       },
       remaining: {
-        pageTitle: 'Unpaid Debts',
+        pageTitle: 'Unpaid payments',
         totalLabel: 'TOTAL AMOUNT',
         empty: {
           title: 'No pending payments',
-          description: 'All upcoming payments have been completed.',
+          description: 'Every payment is marked as paid.',
         },
       },
       paid: {
-        pageTitle: 'Paid Debts',
+        pageTitle: 'Paid payments',
         totalLabel: 'TOTAL AMOUNT',
         empty: {
-          title: 'No payments made yet',
-          description: "You haven't completed any payments so far.",
+          title: 'No paid payments yet',
+          description: 'No payment is marked as paid so far.',
         },
       },
     },
@@ -108,13 +108,13 @@ export const en = {
       paidLabel: 'Paid: {{date}}',
     },
     statsCard: {
-      totalLabel: 'TOTAL DEBT:',
+      totalLabel: 'TOTAL:',
       paid: 'PAID',
       remaining: 'REMAINING',
     },
     monthlyStats: {
       empty: {
-        description: 'No debts recorded for the year {{year}}.',
+        description: 'No payments in {{year}}.',
       },
     },
     notFound: {
@@ -207,11 +207,11 @@ export const en = {
       fields: {
         title: {
           label: 'Title',
-          placeholder: 'Enter payment title',
+          placeholder: 'Enter a title',
         },
         amount: {
           label: 'Amount',
-          placeholder: 'Enter payment amount',
+          placeholder: 'Enter the total amount',
         },
         startDate: {
           label: 'Start Date',
@@ -325,55 +325,55 @@ export const en = {
   },
   buttons: {
     login: {
-      label: 'LOG IN',
+      label: 'Log in',
     },
     signup: {
-      label: 'SIGN UP',
+      label: 'Sign up',
     },
     getStarted: {
-      label: 'GET STARTED',
+      label: 'Get started',
     },
     otherProjects: {
-      label: 'VIEW OTHER PROJECTS',
+      label: 'View other projects',
     },
     installment: {
       add: {
-        label: 'ADD',
-        tooltip: 'Add new payment',
+        label: 'Add',
+        tooltip: 'Add a new installment',
       },
       save: {
-        label: 'SAVE',
+        label: 'Save',
       },
       edit: {
-        label: 'EDIT',
+        label: 'Edit',
       },
       delete: {
-        label: 'DELETE',
+        label: 'Delete',
       },
     },
-    completePayments: {
-      label: 'COMPLETE',
-      tooltip: 'Select payments to complete',
+    markPaid: {
+      label: 'Mark as paid',
+      tooltip: 'Select payments to mark as paid',
     },
-    cancelPayments: {
-      label: 'CANCEL',
-      tooltip: 'Select payments to cancel',
+    markUnpaid: {
+      label: 'Mark as unpaid',
+      tooltip: 'Select payments to mark as unpaid',
     },
     selectAll: {
-      label: 'ALL',
+      label: 'Select all',
       tooltip: 'Select all payments',
     },
     confirm: {
-      label: 'CONFIRM',
+      label: 'Confirm',
     },
     cancel: {
-      label: 'CANCEL',
+      label: 'Cancel',
     },
   },
   breadcrumbs: {
     payments: 'Payments',
     filterOverdue: 'Overdue',
-    filterCurrent: 'This Month',
+    filterCurrent: 'This month',
     filterPaid: 'Paid',
     filterRemaining: 'Unpaid',
     allPayments: 'All',
@@ -392,26 +392,28 @@ export const en = {
         success: 'Currency changed to {{currency}}.',
         error: 'The currency could not be changed.',
       },
-      completePayments: {
-        success: 'Payments completed successfully.',
-        error: 'Failed to complete payments.',
+      markPaid: {
+        success_one: '{{count}} payment marked as paid.',
+        success_other: '{{count}} payments marked as paid.',
+        error: 'The payments could not be marked as paid.',
       },
-      cancelPayments: {
-        success: 'Payments cancelled successfully.',
-        error: 'Failed to cancel payments.',
+      markUnpaid: {
+        success_one: '{{count}} payment marked as unpaid.',
+        success_other: '{{count}} payments marked as unpaid.',
+        error: 'The payments could not be marked as unpaid.',
       },
       installment: {
         add: {
-          success: 'Payment created successfully.',
-          error: 'Failed to create the payment.',
+          success: 'Installment added.',
+          error: 'The installment could not be added.',
         },
         edit: {
-          success: 'Payment updated successfully.',
-          error: 'Failed to update the payment.',
+          success: 'Installment saved.',
+          error: 'The installment could not be saved.',
         },
         delete: {
-          success: 'Payment deleted successfully.',
-          error: 'Failed to delete the payment.',
+          success: 'Installment deleted.',
+          error: 'The installment could not be deleted.',
         },
       },
     },
@@ -426,9 +428,9 @@ export const en = {
     },
     installment: {
       delete: {
-        title: 'Delete payment',
+        title: 'Delete installment',
         message:
-          'Are you sure you want to delete this payment? This action cannot be undone.',
+          'This removes the installment with all its monthly payments. It cannot be undone.',
       },
     },
     auth: {
@@ -485,11 +487,11 @@ export const en = {
     [ERROR_MESSAGES.INSTALLMENT.PAYMENT_NOT_FOUND]:
       'Some selected payments no longer exist. Reload the page and try again.',
     [ERROR_MESSAGES.INSTALLMENT.PAYMENTS_NOT_IN_ORDER]:
-      'Payments must be paid and cancelled in order, month by month.',
+      'Payments are marked as paid or unpaid in order, month by month.',
     [ERROR_MESSAGES.INSTALLMENT.PAID_PAYMENT_LOCKED]:
       'Paid payments cannot be changed.',
     [ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED]:
-      'This payment was changed elsewhere. Reload the page and try again.',
+      'This installment was changed elsewhere. Reload the page and try again.',
 
     [ERROR_MESSAGES.UNKNOWN]:
       'An unknown error occurred. Please try again later.',

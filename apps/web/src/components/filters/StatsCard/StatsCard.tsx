@@ -16,13 +16,13 @@ import Amount from '../../common/Amount/Amount';
 
 import classes from './StatsCard.module.css';
 
-type DebtStatsCardProps = {
+type StatsCardProps = {
   total: number;
   paid: number;
   remaining: number;
 };
 
-const StatsCard = ({ total, paid, remaining }: DebtStatsCardProps) => {
+const StatsCard = ({ total, paid, remaining }: StatsCardProps) => {
   const { t } = useTranslation();
 
   return (

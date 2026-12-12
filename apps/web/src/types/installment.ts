@@ -4,7 +4,7 @@ import type { InstallmentInput, MonthlyPaymentInput } from '@payflow/schemas';
 // This file keeps the web app's own types.
 
 // A selected payment; paymentAmount is used only by the web app (the totals
-// on the COMPLETE and CANCEL buttons).
+// on the Mark as paid and Mark as unpaid buttons).
 export interface IPaymentUpdate {
   installmentId: string;
   paymentId: string;

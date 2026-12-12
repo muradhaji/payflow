@@ -65,7 +65,7 @@
 - **Rollback:** promote the previous Vercel deployment and revert the merge. Nothing is stored differently.
 
 ## Tasks
-- [ ] T1 Web: the new words in the whole app, in both languages, including errors and messages; the dashboard's title.
+- [x] T1 Web: the new words in the whole app, in both languages, including errors and messages; the dashboard's title.
 - [ ] T2 Web: the Payments page with its tabs, month arrows and address, cards, row statuses, **All** with **Finished**, empty states. Read the current mockup first.
 - [ ] T3 Library and web: the blocked rule with tests, the text with its link; **Undo** after **Mark as paid**.
 - [ ] T4 Update the feature files in `product/` (dashboard, payments, installments), [`architecture.md`](../architecture.md), the smoke test's wording and `roadmap.md`; run the smoke test; set status to `done`.

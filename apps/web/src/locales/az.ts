@@ -17,17 +17,17 @@ export const az = {
     },
     installments: {
       all: {
-        pageTitle: 'Bütün Borclar',
+        pageTitle: 'Bütün taksitlər',
         empty: {
-          title: 'Ödəniş tapılmadı',
-          description: 'Hələ heç bir ödəniş əlavə etməmisiniz.',
+          title: 'Hələ taksit yoxdur',
+          description: 'Ödənişləri burada görmək üçün ilk taksiti əlavə edin.',
         },
       },
       add: {
-        pageTitle: 'Ödəniş Əlavə Et',
+        pageTitle: 'Taksit əlavə et',
       },
       edit: {
-        pageTitle: 'Ödənişi Redaktə Et',
+        pageTitle: 'Taksiti redaktə et',
       },
       card: {
         badge: {
@@ -36,7 +36,7 @@ export const az = {
         },
       },
       details: {
-        pageTitle: 'Ödəniş Təfərrüatları',
+        pageTitle: 'Taksit təfərrüatları',
         label: {
           amount: 'Məbləğ',
           startDate: 'Başlama tarixi',
@@ -47,20 +47,20 @@ export const az = {
     },
     paymentsCard: {
       paid: {
-        cardTitle: 'ÖDƏNİB',
+        cardTitle: 'Ödənib',
         empty: {
-          title: 'Hələ ödəmə edilməyib',
+          title: 'Burada ödəniş yoxdur.',
         },
       },
       unpaid: {
-        cardTitle: 'QALIB',
+        cardTitle: 'Qalıb',
         empty: {
-          title: 'Bütün ödənişlər tamamlanıb',
+          title: 'Burada ödəniş yoxdur.',
         },
       },
     },
     filters: {
-      pageTitle: 'Ödənişlər',
+      pageTitle: 'İcmal',
       cards: {
         overdue: 'GECİKMİŞ',
         current: 'BU AY',
@@ -69,35 +69,36 @@ export const az = {
         all: 'HAMISI',
       },
       overdue: {
-        pageTitle: 'Gecikmiş Borclar',
+        pageTitle: 'Gecikmiş ödənişlər',
         totalLabel: 'ÜMUMİ MƏBLƏĞ',
         empty: {
           title: 'Gecikmiş ödəniş yoxdur',
-          description: 'Əvvəlki aylara aid heç bir ödənilməmiş borc yoxdur.',
+          description: 'Əvvəlki aylara aid ödənilməmiş ödəniş yoxdur.',
         },
       },
       current: {
-        pageTitle: 'Bu Ayın Borcları',
+        pageTitle: 'Bu ayın ödənişləri',
         totalLabel: 'ÜMUMİ MƏBLƏĞ ({{month}})',
         empty: {
           title: 'Hamısı tamamlandı!',
-          description: 'Seçilmiş ay üçün ödənilməmiş borc yoxdur.',
+          description: 'Seçilmiş ay üçün ödənilməmiş ödəniş yoxdur.',
         },
       },
       remaining: {
-        pageTitle: 'Qalan Borclar',
+        pageTitle: 'Qalan ödənişlər',
         totalLabel: 'ÜMUMİ MƏBLƏĞ',
         empty: {
           title: 'Qalıq ödəniş yoxdur',
-          description: 'Bütün gələcək ödənişlər artıq tamamlanıb.',
+          description: 'Bütün ödənişlər ödənilmiş kimi qeyd edilib.',
         },
       },
       paid: {
-        pageTitle: 'Ödənmiş Borclar',
+        pageTitle: 'Ödənmiş ödənişlər',
         totalLabel: 'ÜMUMİ MƏBLƏĞ',
         empty: {
-          title: 'Hələ ödəniş yoxdur',
-          description: 'İndiyədək heç bir ödəniş tamamlanmayıb.',
+          title: 'Hələ ödənilmiş ödəniş yoxdur',
+          description:
+            'İndiyədək heç bir ödəniş ödənilmiş kimi qeyd edilməyib.',
         },
       },
     },
@@ -108,13 +109,13 @@ export const az = {
       paidLabel: 'Ödənib: {{date}}',
     },
     statsCard: {
-      totalLabel: 'TOPLAM BORC:',
+      totalLabel: 'CƏMİ:',
       paid: 'ÖDƏNMİŞ',
       remaining: 'QALAN',
     },
     monthlyStats: {
       empty: {
-        description: '{{year}} ili üçün borc məlumatı yoxdur.',
+        description: '{{year}} ilində ödəniş yoxdur.',
       },
     },
     notFound: {
@@ -209,11 +210,11 @@ export const az = {
       fields: {
         title: {
           label: 'Başlıq',
-          placeholder: 'Ödəniş başlığını daxil edin',
+          placeholder: 'Başlığı daxil edin',
         },
         amount: {
           label: 'Məbləğ',
-          placeholder: 'Ödəniş məbləğini daxil edin',
+          placeholder: 'Ümumi məbləği daxil edin',
         },
         startDate: {
           label: 'Başlama tarixi',
@@ -328,66 +329,66 @@ export const az = {
   },
   buttons: {
     login: {
-      label: 'DAXİL OL',
+      label: 'Daxil ol',
     },
     signup: {
-      label: 'QEYDİYYATDAN KEÇ',
+      label: 'Qeydiyyatdan keç',
     },
     getStarted: {
-      label: 'İNDİ BAŞLA',
+      label: 'İndi başla',
     },
     otherProjects: {
-      label: 'DİGƏR LAYİHƏLƏRƏ BAX',
+      label: 'Digər layihələrə bax',
     },
     installment: {
       add: {
-        label: 'ƏLAVƏ ET',
-        tooltip: 'Yeni ödəniş əlavə et',
+        label: 'Əlavə et',
+        tooltip: 'Yeni taksit əlavə et',
       },
       save: {
-        label: 'YADDA SAXLA',
+        label: 'Yadda saxla',
       },
       edit: {
-        label: 'REDAKTƏ ET',
+        label: 'Redaktə et',
       },
       delete: {
-        label: 'SİL',
+        label: 'Sil',
       },
     },
-    completePayments: {
-      label: 'TAMAMLA',
-      tooltip: 'Tamamlamaq üçün ödənişi seçin',
+    markPaid: {
+      label: 'Ödənildi',
+      tooltip: 'Ödənilmiş kimi qeyd etmək üçün ödənişləri seçin',
     },
-    cancelPayments: {
-      label: 'LƏĞV ET',
-      tooltip: 'Ləğv etmək üçün ödənişi seç',
+    markUnpaid: {
+      label: 'Ödənilmədi',
+      tooltip: 'Ödənilməmiş kimi qeyd etmək üçün ödənişləri seçin',
     },
     selectAll: {
-      label: 'HAMISI',
+      label: 'Hamısını seç',
       tooltip: 'Bütün ödənişləri seçin',
     },
     confirm: {
-      label: 'TƏSDİQLƏ',
+      label: 'Təsdiqlə',
     },
     cancel: {
-      label: 'LƏĞV ET',
+      label: 'Ləğv et',
     },
   },
   breadcrumbs: {
     payments: 'Ödənişlər',
     filterOverdue: 'Gecikmiş',
-    filterCurrent: 'Bu Ay',
+    filterCurrent: 'Bu ay',
     filterPaid: 'Ödənmiş',
     filterRemaining: 'Qalan',
     allPayments: 'Hamısı',
     details: 'Təfərrüatlar',
-    addPayment: 'Əlavə Et',
-    editPayment: 'Redaktə Et',
+    addPayment: 'Əlavə et',
+    editPayment: 'Redaktə et',
   },
   tooltips: {
     details: 'Təfərrüatlar',
     monthSelector: 'Ödənişləri görmək üçün ay və ili seçin.',
-    selectAll: 'Hamısını seçin',
+    selectAll: 'Hamısını seç',
   },
   notifications: {
     api: {
@@ -395,26 +396,28 @@ export const az = {
         success: 'Valyuta dəyişdirildi: {{currency}}.',
         error: 'Valyutanı dəyişmək mümkün olmadı.',
       },
-      completePayments: {
-        success: 'Ödənişlər uğurla tamamlandı.',
-        error: 'Ödənişləri tamamlamaq mümkün olmadı.',
+      markPaid: {
+        success_one: '{{count}} ödəniş ödənilmiş kimi qeyd edildi.',
+        success_other: '{{count}} ödəniş ödənilmiş kimi qeyd edildi.',
+        error: 'Ödənişləri ödənilmiş kimi qeyd etmək mümkün olmadı.',
       },
-      cancelPayments: {
-        success: 'Ödənişlər uğurla ləğv edildi.',
-        error: 'Ödənişləri ləğv etmək mümkün olmadı.',
+      markUnpaid: {
+        success_one: '{{count}} ödəniş ödənilməmiş kimi qeyd edildi.',
+        success_other: '{{count}} ödəniş ödənilməmiş kimi qeyd edildi.',
+        error: 'Ödənişləri ödənilməmiş kimi qeyd etmək mümkün olmadı.',
       },
       installment: {
         add: {
-          success: 'Ödəniş uğurla yaradıldı.',
-          error: 'Ödənişi yaratmaq mümkün olmadı.',
+          success: 'Taksit əlavə edildi.',
+          error: 'Taksiti əlavə etmək mümkün olmadı.',
         },
         edit: {
-          success: 'Ödəniş uğurla yeniləndi.',
-          error: 'Ödənişi yeniləmək mümkün olmadı.',
+          success: 'Taksit yadda saxlanıldı.',
+          error: 'Taksiti yadda saxlamaq mümkün olmadı.',
         },
         delete: {
-          success: 'Ödəniş uğurla silindi.',
-          error: 'Ödənişi silmək mümkün olmadı.',
+          success: 'Taksit silindi.',
+          error: 'Taksiti silmək mümkün olmadı.',
         },
       },
     },
@@ -429,14 +432,14 @@ export const az = {
     },
     installment: {
       delete: {
-        title: 'Ödənişi sil',
+        title: 'Taksiti sil',
         message:
-          'Bu ödənişi silmək istədiyinizə əminsiniz? Bu əməliyyatı geri qaytarmaq mümkün deyil.',
+          'Taksit bütün aylıq ödənişləri ilə birlikdə silinəcək. Bunu geri qaytarmaq mümkün deyil.',
       },
     },
     auth: {
       delete: {
-        title: 'Hesabı Sil',
+        title: 'Hesabı sil',
         message:
           'Hesabınızı silmək bütün məlumatlarınızı daimi olaraq siləcək! <1/> Hesabınızı silmək üçün şifrənizi təsdiqləməlisiniz.',
       },
@@ -489,11 +492,11 @@ export const az = {
     [ERROR_MESSAGES.INSTALLMENT.PAYMENT_NOT_FOUND]:
       'Seçilmiş ödənişlərdən bəziləri artıq mövcud deyil. Səhifəni yeniləyib yenidən cəhd edin.',
     [ERROR_MESSAGES.INSTALLMENT.PAYMENTS_NOT_IN_ORDER]:
-      'Ödənişləri yalnız sıra ilə ödəmək və ləğv etmək olar.',
+      'Ödənişlər yalnız ay ardıcıllığı ilə ödənilmiş və ya ödənilməmiş kimi qeyd edilə bilər.',
     [ERROR_MESSAGES.INSTALLMENT.PAID_PAYMENT_LOCKED]:
       'Ödənilmiş ödənişlər dəyişdirilə bilməz.',
     [ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED]:
-      'Bu ödəniş başqa yerdə dəyişdirilib. Səhifəni yeniləyib yenidən cəhd edin.',
+      'Bu taksit başqa yerdə dəyişdirilib. Səhifəni yeniləyib yenidən cəhd edin.',
 
     [ERROR_MESSAGES.UNKNOWN]:
       'Naməlum bir xəta baş verdi. Daha sonra yenidən cəhd edin.',

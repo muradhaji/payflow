@@ -29,7 +29,7 @@ export const SelectAllButton = ({
 };
 
 interface SetPaidButtonProps {
-  /** The paid state the button sets: true for COMPLETE, false for CANCEL. */
+  /** The paid state the button sets: true for Mark as paid, false for Mark as unpaid. */
   markPaid: boolean;
   /** The sum of the selected payments; the button is disabled without one. */
   amount: number;
@@ -46,7 +46,7 @@ export const SetPaidButton = ({
   const { t } = useTranslation();
   const formatAmount = useFormatAmount();
 
-  const texts = markPaid ? 'completePayments' : 'cancelPayments';
+  const texts = markPaid ? 'markPaid' : 'markUnpaid';
   const label = t(`buttons.${texts}.label`);
 
   return (
