@@ -1,6 +1,6 @@
 # 018 — Browser tests
 
-**Status:** draft · **Goal:** G3 · **Affects:** web, CI · **Stories:** none change
+**Status:** in progress · **Goal:** G3 · **Affects:** web, CI · **Stories:** none change
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
