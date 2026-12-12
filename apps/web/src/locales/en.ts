@@ -52,14 +52,27 @@ export const en = {
         },
       },
     },
-    filters: {
-      pageTitle: 'Dashboard',
-      cards: {
-        overdue: 'OVERDUE',
-        current: 'THIS MONTH',
-        remaining: 'UNPAID',
-        paid: 'PAID',
-        all: 'ALL',
+    dashboard: {
+      left: 'Left to pay',
+      paid: '{{paid}} of {{total}} paid',
+      year: 'All payments in {{year}}',
+      previousYear: 'Previous year',
+      nextYear: 'Next year',
+      due: {
+        title: 'Due now',
+        empty: 'Nothing is due this month.',
+        overdue: 'Overdue since {{date}}',
+        date: 'Due {{date}}',
+      },
+      installments: {
+        title: 'Installments',
+        seeAll: 'See all',
+        finished: '{{count}} finished',
+      },
+      first: {
+        title: 'Add your first installment',
+        description:
+          'Enter what you bought, the total and the number of months. You will see here what is left and what to pay next.',
       },
     },
     payments: {
@@ -98,16 +111,6 @@ export const en = {
       },
       blocked: 'Mark {{month}} as paid first',
       paidLabel: 'Paid: {{date}}',
-    },
-    statsCard: {
-      totalLabel: 'TOTAL:',
-      paid: 'PAID',
-      remaining: 'REMAINING',
-    },
-    monthlyStats: {
-      empty: {
-        description: 'No payments in {{year}}.',
-      },
     },
     notFound: {
       title: 'Nothing to see here',
@@ -331,7 +334,6 @@ export const en = {
     installment: {
       add: {
         label: 'Add',
-        tooltip: 'Add a new installment',
       },
       save: {
         label: 'Save',

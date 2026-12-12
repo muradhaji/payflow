@@ -1,8 +1,0 @@
-/* As many months per row as fit: amounts get longer with a currency code. */
-.months {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
-  align-content: start;
-  gap: var(--mantine-spacing-xs);
-}

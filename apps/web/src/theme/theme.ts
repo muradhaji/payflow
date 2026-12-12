@@ -114,6 +114,11 @@ const darkRoles: typeof lightRoles = {
 // Mantine's variables, pointed at the roles. The same in both schemes: only
 // the roles change.
 const mantineRoles = {
+  // The blue panel with a page's main number, the same in both schemes.
+  '--pf-hero': 'var(--mantine-color-brand-6)',
+  '--pf-on-hero': '#FFFFFF',
+  '--pf-hero-soft': 'rgba(255, 255, 255, 0.28)',
+
   // The background of quiet buttons; a panel sets its own.
   '--pf-quiet': 'var(--pf-panel)',
 

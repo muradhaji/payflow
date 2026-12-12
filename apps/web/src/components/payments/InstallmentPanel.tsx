@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { Card, RingProgress, Text } from '@mantine/core';
+import { Card, Text } from '@mantine/core';
 
 import {
   sumAmounts,
@@ -11,6 +11,7 @@ import {
 } from '@payflow/schemas';
 
 import Amount from '../common/Amount/Amount';
+import ProgressRing from '../common/ProgressRing/ProgressRing';
 
 import classes from './Payments.module.css';
 
@@ -39,16 +40,7 @@ const InstallmentPanel = ({
     <Card p='md' component='section'>
       <div className={classes.panelHeader}>
         <Link to={`/payments/details/${_id}`} className={classes.panelLink}>
-          <RingProgress
-            size={52}
-            thickness={6}
-            roundCaps
-            rootColor='var(--pf-track)'
-            sections={[
-              { value: (paid / total) * 100, color: 'var(--pf-accent)' },
-            ]}
-            aria-hidden
-          />
+          <ProgressRing payments={monthlyPayments} />
           <span className={classes.panelText}>
             <Text component='h2' size='lg' fw={650} lh={1.3}>
               {title}

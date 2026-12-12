@@ -1,0 +1,349 @@
+/* The blue panel, also of the first page. */
+.hero,
+.first {
+  background-color: var(--pf-hero);
+  color: var(--pf-on-hero);
+  border-radius: 28px;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px 48px;
+  padding: 24px 22px;
+}
+
+.heroPart {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.label {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+/* As large as the mockup, but never wider than the panel: --length is the
+   number of characters, each at most 0.54em wide. */
+.left {
+  font-size: min(54px, calc(100cqi / (var(--length) * 0.54)));
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  white-space: nowrap;
+}
+
+.small {
+  font-size: 0.5em;
+  letter-spacing: -0.02em;
+}
+
+.year {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.year h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.yearButton,
+.yearButton:hover {
+  background-color: var(--pf-hero-soft);
+  color: inherit;
+}
+
+.yearButton:disabled {
+  background-color: var(--pf-hero-soft);
+  color: inherit;
+  opacity: 0.5;
+}
+
+.bars {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.month {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+}
+
+.monthName {
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.month[data-current] .monthName {
+  font-weight: 700;
+}
+
+.monthAmount {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 100%;
+  height: 130px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.bar {
+  height: calc((100% - 26px) * var(--share));
+  min-height: 4px;
+  border-radius: 14px;
+  background-color: var(--pf-hero-soft);
+}
+
+.month[data-current] .bar {
+  background-color: var(--pf-on-hero);
+}
+
+/* Scrolls sideways on phones, up to the edges of the screen. */
+.cards {
+  display: flex;
+  gap: 10px;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.card {
+  display: flex;
+  flex: 1 0 148px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  background-color: var(--pf-panel);
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--pf-muted);
+  font-size: 15px;
+}
+
+.cardTop strong {
+  color: var(--pf-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cardAmount {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.card[data-tab='overdue'] {
+  background-color: var(--pf-danger-soft);
+}
+
+.card[data-tab='overdue'] .cardTop,
+.card[data-tab='overdue'] .cardTop strong {
+  color: var(--pf-danger);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: 48px;
+  margin-bottom: 8px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+}
+
+.item strong {
+  font-weight: 650;
+}
+
+.itemText {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.itemText strong {
+  display: block;
+}
+
+.itemNote {
+  color: var(--pf-muted);
+  font-size: 14px;
+}
+
+.letter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background-color: var(--pf-inner);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.item[data-overdue] .letter {
+  background-color: var(--pf-danger-soft);
+}
+
+.item[data-overdue] .letter,
+.item[data-overdue] .itemNote {
+  color: var(--pf-danger);
+}
+
+.finished {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--pf-accent);
+  font-weight: 600;
+}
+
+.first {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 600px;
+  padding: 24px 22px;
+  overflow: hidden;
+}
+
+.firstText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.firstText h1 {
+  max-width: 11em;
+  margin: 0;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.firstText p {
+  max-width: 32em;
+  margin: 0;
+  font-size: 18px;
+}
+
+.firstBars {
+  display: flex;
+  gap: 6px;
+  height: 150px;
+}
+
+.firstBars span {
+  flex: 1;
+  border: 2px dashed var(--pf-hero-soft);
+  border-radius: 18px;
+}
+
+@media (min-width: 768px) {
+  .hero,
+  .first {
+    padding: 40px 44px;
+    border-radius: 36px;
+  }
+
+  .left {
+    font-size: min(84px, calc(100cqi / (var(--length) * 0.54)));
+  }
+
+  .monthAmount {
+    height: 190px;
+  }
+
+  .bars,
+  .firstBars {
+    gap: 10px;
+  }
+
+  .cards {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .card {
+    flex-basis: 0;
+    min-width: min-content;
+  }
+
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .first {
+    min-height: 660px;
+  }
+
+  .firstText h1 {
+    font-size: 68px;
+  }
+
+  .firstBars {
+    height: 190px;
+  }
+}
+
+/* The amount and the bars side by side. */
+@media (min-width: 992px) {
+  .heroPart {
+    flex-basis: 400px;
+  }
+}
