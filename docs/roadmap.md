@@ -19,6 +19,7 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [010](specs/010-refresh-tokens.md) | Refresh tokens: 15-minute access tokens, rotating 30-day refresh tokens, logout that ends the login on the server, log out on all devices | G2 Backend | done |
 | [011](specs/011-design-system.md) | Design system and layout (redesign foundation): mockup first, theme tokens, one styling system, app shell, shared components, theme follows the device | G3 Frontend | done |
 | [012](specs/012-currency.md) | Currency: one per account, any of the 155 in ISO 4217, saved on the user in the database and chosen in the account menu; only the sign changes, amounts are not converted (decided with the [011 design](specs/011-design-system.md#the-approved-design)) | G3 Frontend | done |
-| 013+ | Page redesigns and feature changes (one spec each), following the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | planned |
+| [013](specs/013-payments-page.md) | Payments page: five filter pages become tabs, **Mark as paid** with **Undo**, blocked payments explained, one set of words (installment, payment) | G3 Frontend | planned |
+| 014+ | Page redesigns and feature changes (one spec each), following the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | planned |
 
 **Later:** generate the API docs from the shared schemas, replacing today's hand-written Swagger comments; mobile app (Expo); staging environment; move the API from CommonJS to native ESM (today it loads the ESM shared library through Node 22's `require(esm)`, see [spec 004](specs/004-shared-schemas.md#how)); close Atlas `0.0.0.0/0` (options in [`architecture.md`](architecture.md#known-issues)).
