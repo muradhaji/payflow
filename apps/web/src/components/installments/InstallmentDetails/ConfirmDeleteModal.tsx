@@ -1,4 +1,4 @@
-import { Modal, Button, Text, Group, Loader } from '@mantine/core';
+import { Modal, Button, Text, Group } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 
 interface ConfirmDeleteModalProps {
@@ -28,23 +28,10 @@ const ConfirmDeleteModal = ({
       </Text>
 
       <Group justify='right' gap='xs'>
-        <Button
-          variant='default'
-          size='xs'
-          onClick={onClose}
-          disabled={confirmLoading}
-        >
+        <Button variant='soft' onClick={onClose} disabled={confirmLoading}>
           {t('buttons.cancel.label')}
         </Button>
-        <Button
-          color='danger'
-          size='xs'
-          onClick={onConfirm}
-          loading={confirmLoading}
-          loaderProps={{
-            children: <Loader size='sm' type='dots' color='currentColor' />,
-          }}
-        >
+        <Button color='danger' onClick={onConfirm} loading={confirmLoading}>
           {t('buttons.confirm.label')}
         </Button>
       </Group>

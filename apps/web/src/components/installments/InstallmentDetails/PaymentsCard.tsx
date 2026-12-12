@@ -1,56 +1,34 @@
+import { Card, Flex, LoadingOverlay, Text, Title } from '@mantine/core';
+
+import type { Installment } from '@payflow/schemas';
+
+import PaymentRows from '../../common/PaymentRows/PaymentRows';
 import {
-  Badge,
-  Button,
-  Card,
-  Flex,
-  Grid,
-  Loader,
-  LoadingOverlay,
-  Stack,
-  Title,
-  Tooltip,
-} from '@mantine/core';
-
-import { IconSquareCheck, IconSquareCheckFilled } from '@tabler/icons-react';
-
-import { type ReactNode } from 'react';
-
-import PaymentItem from '../PaymentItem/PaymentItem';
-import EmptyState from '../../common/EmptyState/EmptyState';
+  SelectAllButton,
+  SetPaidButton,
+} from '../../common/SelectionActions/SelectionActions';
 import { useSelectedPayments } from '../../../hooks/useSelectedPayments';
 import { useSetPaymentsPaid } from '../../../hooks/useSetPaymentsPaid';
 
 import utilStyles from '../../../styles/utils.module.css';
-import { useTranslation } from 'react-i18next';
-import type { MonthlyPayment, Installment } from '@payflow/schemas';
 
 interface PaymentsCardProps {
   title: string;
-  button: {
-    label: string;
-    tooltip: string;
-    color: string;
-  };
-  empty: {
-    icon?: ReactNode;
-    title: string;
-  };
-  filterCondition: (payment: MonthlyPayment) => boolean;
+  emptyText: string;
   installment: Installment;
-  // The paid state the button sets: true for COMPLETE, false for CANCEL.
-  markPaid: boolean;
+  /** Which payments the card lists; its button sets the other state. */
+  paid: boolean;
 }
 
 const PaymentsCard = ({
   title,
-  button,
-  empty,
-  filterCondition,
+  emptyText,
   installment,
-  markPaid,
+  paid,
 }: PaymentsCardProps) => {
-  const { t } = useTranslation();
-  const { submit, isLoading: loading } = useSetPaymentsPaid();
+  const { submit, isLoading } = useSetPaymentsPaid();
+
+  const payments = installment.monthlyPayments.filter((p) => p.paid === paid);
 
   const {
     isSelected,
@@ -61,95 +39,64 @@ const PaymentsCard = ({
     toggleAll,
     clearAll,
   } = useSelectedPayments({
-    // Only the payments this card lists (paid or unpaid).
-    installments: [
-      {
-        ...installment,
-        monthlyPayments: installment.monthlyPayments.filter(filterCondition),
-      },
-    ],
+    installments: [{ ...installment, monthlyPayments: payments }],
   });
 
   const handleSubmit = async () => {
-    await submit(selectedPayments, markPaid);
+    await submit(selectedPayments, !paid);
     clearAll();
   };
 
-  const filteredPayments = installment.monthlyPayments.filter(filterCondition);
-
   return (
-    <Card component={Stack} gap='sm' p='lg'>
-      <Flex justify='space-between' align='center' wrap='wrap' gap='xs'>
-        <Title size='md'>{title}</Title>
-        <Flex flex={1} justify='flex-end' align='center' gap='xs' wrap='nowrap'>
-          {filteredPayments.length > 1 && (
-            <Tooltip label={t('buttons.selectAll.tooltip')}>
-              <Button
-                variant='light'
-                size='xs'
-                onClick={toggleAll}
-                leftSection={
-                  isAllSelected ? (
-                    <IconSquareCheckFilled />
-                  ) : (
-                    <IconSquareCheck />
-                  )
-                }
-              >
-                {t('buttons.selectAll.label')}
-              </Button>
-            </Tooltip>
+    <Card p={18}>
+      <Flex
+        justify='space-between'
+        align='center'
+        wrap='wrap'
+        gap='xs'
+        pl={8}
+        pb='xs'
+      >
+        <Title order={2}>{title}</Title>
+        <Flex gap={6} wrap='wrap'>
+          {payments.length > 1 && (
+            <SelectAllButton
+              isAllSelected={isAllSelected}
+              onToggleAll={toggleAll}
+            />
           )}
-          <Tooltip label={button.tooltip}>
-            <Button
-              loading={loading}
-              loaderProps={{
-                children: <Loader size='sm' type='dots' color='currentColor' />,
-              }}
-              key='pay'
-              variant='filled'
-              size='xs'
-              color={button.color}
-              disabled={!(selectedPaymentsAmount > 0)}
-              onClick={handleSubmit}
-              rightSection={
-                selectedPaymentsAmount > 0 && (
-                  <Badge variant='white' color={button.color}>
-                    {` ${selectedPaymentsAmount} ₼`}
-                  </Badge>
-                )
-              }
-            >
-              {button.label}
-            </Button>
-          </Tooltip>
+          <SetPaidButton
+            markPaid={!paid}
+            amount={selectedPaymentsAmount}
+            loading={isLoading}
+            onClick={handleSubmit}
+          />
         </Flex>
       </Flex>
-      {filteredPayments.length > 0 ? (
-        <Grid gutter='sm' pos='relative'>
+
+      {payments.length > 0 ? (
+        <div style={{ position: 'relative' }}>
           <LoadingOverlay
-            visible={loading}
+            visible={isLoading}
             loaderProps={{ children: <></> }}
-            className={utilStyles.radiusSm}
+            className={utilStyles.radiusMd}
           />
-          {filteredPayments.map((payment) => (
-            <Grid.Col span={{ base: 12, md: 6, lg: 4 }} key={payment._id}>
-              <PaymentItem
-                payment={payment}
-                isSelected={isSelected(payment._id)}
-                onToggle={(paymentId, paymentAmount) =>
-                  togglePayment({
-                    installmentId: installment._id,
-                    paymentId,
-                    paymentAmount,
-                  })
-                }
-              />
-            </Grid.Col>
-          ))}
-        </Grid>
+          <PaymentRows
+            payments={payments}
+            isSelected={isSelected}
+            onToggle={(payment) =>
+              togglePayment({
+                installmentId: installment._id,
+                paymentId: payment._id,
+                paymentAmount: payment.amount,
+              })
+            }
+          />
+        </div>
       ) : (
-        <EmptyState icon={empty.icon} description={empty.title} my='0' />
+        <Text c='dimmed' px={8} py='sm'>
+          {emptyText}
+        </Text>
       )}
     </Card>
   );

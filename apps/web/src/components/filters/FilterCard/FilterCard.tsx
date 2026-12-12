@@ -1,8 +1,10 @@
-import { Center, Flex, Paper, RingProgress, Stack, Text } from '@mantine/core';
+import { Card, Center, Flex, RingProgress, Stack, Text } from '@mantine/core';
 
 import { type TablerIcon } from '@tabler/icons-react';
 
 import { Link, type LinkProps } from 'react-router-dom';
+
+import Amount from '../../common/Amount/Amount';
 
 type StatsRingProps = {
   label: string;
@@ -22,7 +24,7 @@ const FilterCard = ({
   Icon,
 }: StatsRingProps) => {
   return (
-    <Paper component={Link} to={to} p='md' bg='var(--pf-panel)'>
+    <Card component={Link} to={to} p='md'>
       <Flex align='center' gap='sm' wrap='nowrap'>
         <RingProgress
           size={80}
@@ -43,11 +45,11 @@ const FilterCard = ({
             {label}
           </Text>
           <Text fw={700} size='xl'>
-            {stats} ₼
+            <Amount value={stats} />
           </Text>
         </Stack>
       </Flex>
-    </Paper>
+    </Card>
   );
 };
 

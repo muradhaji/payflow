@@ -1,66 +1,63 @@
 import { useTranslation } from 'react-i18next';
 
 import { Link } from 'react-router-dom';
-import { IconDots } from '@tabler/icons-react';
-import { Card, Group, Text, ActionIcon, Tooltip, Badge } from '@mantine/core';
+import {
+  IconCalendarDollar,
+  IconDots,
+  IconSquareRoundedChevronDown,
+} from '@tabler/icons-react';
+import {
+  Accordion,
+  ActionIcon,
+  Button,
+  Card,
+  Group,
+  Text,
+  Tooltip,
+} from '@mantine/core';
 
-import FilteredPaymentsTable from '../FilteredPaymentsTable/FilteredPaymentsTable';
+import { sumAmounts, type Installment } from '@payflow/schemas';
+
+import Amount from '../../common/Amount/Amount';
+import PaymentRows from '../../common/PaymentRows/PaymentRows';
 
 import utilStyles from '../../../styles/utils.module.css';
 import type { IPaymentUpdate } from '../../../types/installment';
 
-import {
-  FILTER_COLORS,
-  type FilterType,
-} from '../../../constants/filterColors';
-import type { Installment } from '@payflow/schemas';
-import { sumAmounts } from '@payflow/schemas';
-
-interface FilteredPaymentsCardProps extends Installment {
+interface FilteredPaymentsCardProps {
+  /** With only the payments to list. */
+  installment: Installment;
   isSelected: (paymentId: string) => boolean;
   togglePayment: (payment: IPaymentUpdate) => void;
   toggleAllPayments: (installmentId: string) => void;
-  type: FilterType;
 }
 
 const FilteredPaymentsCard = ({
-  _id: installmentId,
-  title,
-  monthlyPayments,
+  installment: { _id: installmentId, title, monthlyPayments: payments },
   isSelected,
   togglePayment,
   toggleAllPayments,
-  type,
 }: FilteredPaymentsCardProps) => {
   const { t } = useTranslation();
-  const color = FILTER_COLORS[type];
-
-  const handleToggleAll = (): void => {
-    toggleAllPayments(installmentId);
-  };
 
   return (
-    <Card padding='md'>
-      <Group justify='space-between' align='center' wrap='nowrap' mb='md'>
-        <Text fw={600} size='lg'>
+    <Card p='md'>
+      <Group justify='space-between' wrap='nowrap' mb='sm' pl={6}>
+        <Text fw={650} size='lg'>
           {title}
         </Text>
-        <Group
-          align='center'
-          gap='xs'
-          wrap='nowrap'
-          className={utilStyles.noShrink}
-        >
-          <Badge size='lg' variant='light' color={color}>
-            {sumAmounts(monthlyPayments.map((p) => p.amount))} ₼
-          </Badge>
+        <Group gap='xs' wrap='nowrap' className={utilStyles.noShrink}>
+          <Text fw={650} size='lg'>
+            <Amount value={sumAmounts(payments.map((p) => p.amount))} />
+          </Text>
           <Tooltip label={t('tooltips.details')}>
             <ActionIcon
               component={Link}
               to={`/payments/details/${installmentId}`}
+              aria-label={t('tooltips.details')}
               variant='subtle'
               color='gray'
-              size='md'
+              size='lg'
             >
               <IconDots size={20} />
             </ActionIcon>
@@ -68,18 +65,47 @@ const FilteredPaymentsCard = ({
         </Group>
       </Group>
 
-      <FilteredPaymentsTable
-        payments={monthlyPayments}
-        isSelected={isSelected}
-        onToggle={(paymentId, paymentAmount) => {
-          togglePayment({
-            installmentId,
-            paymentId,
-            paymentAmount,
-          });
-        }}
-        onToggleAll={handleToggleAll}
-      />
+      <Accordion
+        variant='filled'
+        chevron={<IconSquareRoundedChevronDown color='var(--pf-muted)' />}
+        chevronSize={20}
+      >
+        <Accordion.Item value='payments'>
+          <Accordion.Control
+            icon={<IconCalendarDollar size={20} color='var(--pf-muted)' />}
+          >
+            <Text size='sm' fw={600} c='dimmed'>
+              {t('components.filteredPaymentsTable.accordionLabel')}
+            </Text>
+          </Accordion.Control>
+          <Accordion.Panel>
+            {payments.length > 1 && (
+              <Group justify='flex-end'>
+                <Button
+                  variant='subtle'
+                  size='compact-sm'
+                  mih={44}
+                  aria-pressed={payments.every((p) => isSelected(p._id))}
+                  onClick={() => toggleAllPayments(installmentId)}
+                >
+                  {t('tooltips.selectAll')}
+                </Button>
+              </Group>
+            )}
+            <PaymentRows
+              payments={payments}
+              isSelected={isSelected}
+              onToggle={(payment) =>
+                togglePayment({
+                  installmentId,
+                  paymentId: payment._id,
+                  paymentAmount: payment.amount,
+                })
+              }
+            />
+          </Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>
     </Card>
   );
 };

@@ -25,7 +25,3 @@
 .noShrink {
   flex-shrink: 0;
 }
-
-.flexFill {
-  flex-grow: 1;
-}

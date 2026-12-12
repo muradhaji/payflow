@@ -103,10 +103,6 @@ export const az = {
     },
     filteredPaymentsTable: {
       accordionLabel: 'ÖDƏNİŞLƏRƏ BAX',
-      tableHeader: {
-        date: 'Tarix',
-        amount: 'Məbləğ',
-      },
     },
     paymentItem: {
       paidLabel: 'Ödənib: {{date}}',
@@ -281,7 +277,7 @@ export const az = {
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENTS_COUNT_MISMATCH]:
             'Aylıq ödənişlərin sayı ayların sayına bərabər olmalıdır.',
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENTS_TOTAL_MISMATCH]:
-            'Aylıq ödənişlərin cəmi ({{sum}} ₼) ümumi məbləğə ({{amount}} ₼) bərabər olmalıdır.',
+            'Aylıq ödənişlərin cəmi ({{sum}}) ümumi məbləğə ({{amount}}) bərabər olmalıdır.',
 
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_DATE_REQUIRED]:
             'Ödəniş tarixi mütləqdir.',

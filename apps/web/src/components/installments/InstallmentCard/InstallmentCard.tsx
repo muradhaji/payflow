@@ -5,6 +5,8 @@ import { IconCheck } from '@tabler/icons-react';
 
 import { getMostFrequentAmount, roundToTwoDecimals } from '../../../utils/math';
 
+import Amount from '../../common/Amount/Amount';
+
 import styles from './InstallmentCard.module.css';
 import utilStyles from '../../../styles/utils.module.css';
 import type { Installment } from '@payflow/schemas';
@@ -50,27 +52,30 @@ const InstallmentCard = ({
 
       <Group justify='space-between' align='baseline' mb='xs'>
         <Text c='brand' size='xl' fw={700} mb='xs'>
-          {installment.amount} ₼
+          <Amount value={installment.amount} />
         </Text>
         <Group gap='0' align='baseline'>
           <Text c='dimmed' size='md' fw={700} mb='xs'>
             {installment.monthCount}x
           </Text>
           <Text size='lg' fw={700} mb='xs'>
-            {getMostFrequentAmount(
-              installment.monthlyPayments.map((p) => p.amount)
-            )}
-            ₼
+            <Amount
+              value={
+                getMostFrequentAmount(
+                  installment.monthlyPayments.map((p) => p.amount)
+                ) ?? 0
+              }
+            />
           </Text>
         </Group>
       </Group>
 
       <Flex justify='space-between' align='center' gap='xs'>
         <Text c={paidAmount > 0 ? 'brand' : 'dimmed'} size='md' fw={600}>
-          {paidAmount} ₼
+          <Amount value={paidAmount} />
         </Text>
         <Text c='dimmed' size='md' fw={600}>
-          {remainingAmount} ₼
+          <Amount value={remainingAmount} />
         </Text>
       </Flex>
 

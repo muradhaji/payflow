@@ -1,0 +1,28 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background-color: var(--pf-inner);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.row:hover,
+.row[data-selected] {
+  background-color: var(--pf-selected);
+}
+
+.date {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.paidDate {
+  display: block;
+  font-size: var(--mantine-font-size-sm);
+  color: var(--pf-accent);
+}

@@ -114,6 +114,9 @@ const darkRoles: typeof lightRoles = {
 // Mantine's variables, pointed at the roles. The same in both schemes: only
 // the roles change.
 const mantineRoles = {
+  // The background of quiet buttons; a panel sets its own.
+  '--pf-quiet': 'var(--pf-panel)',
+
   '--mantine-color-body': 'var(--pf-page)',
   '--mantine-color-text': 'var(--pf-text)',
   '--mantine-color-bright': 'var(--pf-text)',
@@ -182,6 +185,24 @@ export const theme = createTheme({
     if (input.color === 'danger' && input.variant === 'white') {
       return { ...colors, color: 'var(--mantine-color-danger-7)' };
     }
+    // Quiet actions, on the page or inside a panel.
+    if (input.variant === 'soft') {
+      return {
+        background: 'var(--pf-quiet)',
+        hover: 'var(--pf-selected)',
+        color: 'var(--pf-text)',
+        border: 'none',
+      };
+    }
+    // The main action on selected payments.
+    if (input.variant === 'strong') {
+      return {
+        background: 'var(--pf-text)',
+        hover: 'var(--pf-text)',
+        color: 'var(--pf-page)',
+        border: 'none',
+      };
+    }
     return colors;
   },
 
@@ -245,7 +266,14 @@ export const theme = createTheme({
       classNames: { root: classes.segments, label: classes.segment },
     },
 
-    Button: { defaultProps: { radius: PILL } },
+    Button: {
+      defaultProps: {
+        radius: PILL,
+        size: 'md',
+        loaderProps: { type: 'dots', color: 'currentColor' },
+      },
+      classNames: { root: classes.button },
+    },
     ActionIcon: { defaultProps: { radius: PILL } },
 
     Input: {

@@ -37,8 +37,8 @@ const MonthSelector = ({
           clearable={false}
           minDate={minDate ?? undefined}
           maxDate={maxDate ?? undefined}
-          size='xs'
-          mx='auto'
+          size='md'
+          radius='xl'
         />
       </div>
     </Tooltip>

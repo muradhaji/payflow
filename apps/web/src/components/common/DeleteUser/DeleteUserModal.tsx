@@ -5,14 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Trans, useTranslation } from 'react-i18next';
 
-import {
-  Modal,
-  Button,
-  Text,
-  Group,
-  Loader,
-  PasswordInput,
-} from '@mantine/core';
+import { Modal, Button, Text, Group, PasswordInput } from '@mantine/core';
 
 import { deleteAccountSchema, type DeleteAccountInput } from '@payflow/schemas';
 
@@ -77,23 +70,10 @@ const DeleteUserModal = ({
         />
 
         <Group justify='right' gap='xs'>
-          <Button
-            variant='default'
-            size='xs'
-            onClick={onClose}
-            disabled={confirmLoading}
-          >
+          <Button variant='soft' onClick={onClose} disabled={confirmLoading}>
             {t('buttons.cancel.label')}
           </Button>
-          <Button
-            type='submit'
-            color='danger'
-            size='xs'
-            loading={confirmLoading}
-            loaderProps={{
-              children: <Loader size='sm' type='dots' color='currentColor' />,
-            }}
-          >
+          <Button type='submit' color='danger' loading={confirmLoading}>
             {t('buttons.confirm.label')}
           </Button>
         </Group>

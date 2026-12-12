@@ -16,7 +16,7 @@
 - **Design tokens in one place:** colors (a primary ramp and semantic roles such as page, surface, border, text, muted text, success, danger, warning), font families and sizes, spacing, radius and shadows, defined in the Mantine theme. Light and dark values live in the theme, not in components. `useThemeColors` and every `themedColor` call are removed.
 - **One styling system** (Murad, 2026-12-08): the Mantine theme, Mantine props and CSS modules. Tailwind, its config and its PostCSS setup are removed.
 - **An app shell** with the navigation chosen in the mockup: a top header on desktop and a floating bar at the bottom on phones. It holds the account menu (also when logged out, with language and theme), works from 360 px phones to wide screens, and every page renders inside it.
-- **Shared components** for what pages repeat today: page header, empty state, amount (one money format, per language), status badges (paid, unpaid, overdue), and the card and list patterns the mockup settles on.
+- **Shared components** for what pages repeat today: page header, empty state, amount (one money format, per language), and the card and list patterns the mockup settles on. The payment status (**Overdue**, **Due now**) is text in the payment row in the mockup and comes with the payments page (013+).
 - **Theme follows the device** (Murad, 2026-12-08): on a first visit the app is light or dark as the device is set. The theme control gets three choices, **Auto**, **Light** and **Dark**, remembered in this browser as today.
 - **Fixed on the way:** the "THEME" label is translated, `<html lang>` follows the chosen language, and every amount uses the shared format.
 
@@ -81,6 +81,6 @@ The Azerbaijani texts for the new wording still need Murad's check, in the spec 
 - [x] T2 Web: theme tokens (primary ramp, semantic roles, type, spacing, radius) in the Mantine theme; replace every `themedColor` call and remove `useThemeColors`. Visual check of every page in both themes.
 - [x] T3 Web: remove Tailwind (classes, `@tailwind` directives, config, PostCSS setup, dependency).
 - [x] T4 Web: the app shell with the chosen navigation, responsive from 360 px; every page inside it. Manual check at 360, 768 and 1280 px.
-- [ ] T5 Web: shared components (page header, empty state, `Amount`, status badges, card and list patterns); pages switched to them with their content unchanged.
+- [x] T5 Web: shared components (page header, empty state, `Amount`, card and list patterns); pages switched to them with their content unchanged. Status badges moved to the page specs: the mockup has none, it writes **Overdue** and **Due now** as text in the payment row, which is new content.
 - [ ] T6 Web: theme control with **Auto**, **Light** and **Dark** (default Auto); translated "THEME" label (done in T4, with the new account menu); `<html lang>` follows the language. Manual check.
 - [ ] T7 Update the feature files in `product/` (US-PREF-02, known bugs, screens), [`architecture.md`](../architecture.md) (web stack and styling) and `roadmap.md`; run the smoke test; set status to `done`.

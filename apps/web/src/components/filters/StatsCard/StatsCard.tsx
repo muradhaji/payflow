@@ -1,7 +1,7 @@
 import {
   Box,
+  Card,
   Group,
-  Paper,
   Progress,
   SimpleGrid,
   Stack,
@@ -11,6 +11,8 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { calculatePercentageDecimal } from '../../../utils/math';
+
+import Amount from '../../common/Amount/Amount';
 
 import classes from './StatsCard.module.css';
 
@@ -24,14 +26,14 @@ const StatsCard = ({ total, paid, remaining }: DebtStatsCardProps) => {
   const { t } = useTranslation();
 
   return (
-    <Paper p='md' bg='var(--pf-panel)'>
+    <Card p={{ base: 'lg', sm: 'xl' }}>
       <Stack gap='lg'>
         <Group gap='xs'>
           <Text fz='xl' fw={700}>
             {t('components.statsCard.totalLabel')}
           </Text>
           <Text fz='xl' fw={700}>
-            ₼ {total}
+            <Amount value={total} />
           </Text>
         </Group>
 
@@ -68,7 +70,9 @@ const StatsCard = ({ total, paid, remaining }: DebtStatsCardProps) => {
               {t('components.statsCard.paid')}
             </Text>
             <Group justify='space-between' align='flex-end' gap={0}>
-              <Text fw={700}>{paid} ₼</Text>
+              <Text fw={700}>
+                <Amount value={paid} />
+              </Text>
               <Text c='brand' fw={700} size='sm' className={classes.statCount}>
                 {calculatePercentageDecimal(paid, total)}%
               </Text>
@@ -86,7 +90,9 @@ const StatsCard = ({ total, paid, remaining }: DebtStatsCardProps) => {
             </Text>
 
             <Group justify='space-between' align='flex-end' gap={0}>
-              <Text fw={700}>{remaining} ₼</Text>
+              <Text fw={700}>
+                <Amount value={remaining} />
+              </Text>
               <Text c='dimmed' fw={700} size='sm' className={classes.statCount}>
                 {calculatePercentageDecimal(remaining, total)}%
               </Text>
@@ -94,7 +100,7 @@ const StatsCard = ({ total, paid, remaining }: DebtStatsCardProps) => {
           </Box>
         </SimpleGrid>
       </Stack>
-    </Paper>
+    </Card>
   );
 };
 
