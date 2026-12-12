@@ -33,4 +33,4 @@ None known right now. The card header checkbox bug was fixed in [spec 007](../sp
 
 ## Screens
 - **Payments** has one card per installment in each tab. Unpaid payments of earlier months say **Overdue**, those of the current month **Due now**. See [Dashboard and filters](dashboard.md).
-- An installment's details have two cards, **Paid** and **Remaining**, each with **Select all** and its action button. See [US-INST-03](installments.md#us-inst-03-see-one-installment).
+- An installment's details have two cards, **Remaining** and **Paid**, each with **Select all** and its action button. See [US-INST-03](installments.md#us-inst-03-see-one-installment).

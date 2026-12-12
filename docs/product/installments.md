@@ -18,9 +18,11 @@ As a user, I can see all my installments as cards, newest first, in the **All** 
 - With no installments, I see "No installments yet".
 
 ## US-INST-03 See one installment
-As a user, I can open an installment and see everything about it.
-- It shows the title, amount, start date, created and updated time, and two lists: **Paid** and **Remaining** payments.
-- It has **Edit** and **Delete** buttons.
+As a user, I can open an installment and see what is left of it. *(New layout since [spec 015](../specs/015-installment-details.md).)*
+- A blue panel shows the title, the amount left, the total amount, the start date and how many payments are paid ("5/12").
+- Below it are two lists: **Remaining** and **Paid** payments (see [Payments](payments.md)).
+- It has a Back button to the **All** tab, **Edit** and **Delete**.
+- An address without an installment says "Installment not found".
 
 ## US-INST-04 Edit an installment
 As a user, I can change an installment's title, total amount and number of months.
@@ -32,7 +34,7 @@ As a user, I can change an installment's title, total amount and number of month
 
 ## US-INST-05 Delete an installment
 As a user, I can delete an installment with all its payments.
-- A dialog says "This removes the installment with all its monthly payments. It cannot be undone."
+- A dialog asks "Delete Phone?", with the installment's title, and says "This removes it with all its monthly payments. It cannot be undone."
 - On success I am taken to the **All** tab of **Payments**.
 
 ## Rules
@@ -51,7 +53,7 @@ Since [spec 006](../specs/006-dates-and-money.md), the app and the server check 
 |---|---|---|
 | All installments | `/payments/all` | "Payments", tab **All** |
 | Add | `/payments/add` | "Add installment" |
-| Details | `/payments/details/:id` | "Installment details" |
+| Details | `/payments/details/:id` | The installment's title |
 | Edit | `/payments/edit/:id` | "Edit installment" |
 
 - Add and Edit use the same form: the fields at the top, and below them the schedule as rows of date and amount.
