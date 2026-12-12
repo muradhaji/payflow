@@ -194,21 +194,24 @@ export const en = {
       },
     },
     installment: {
+      wrongSum:
+        'Monthly payments add up to {{sum}}, but the total is {{amount}}.',
+      locked: 'Paid months and the first date cannot be changed.',
       fields: {
         title: {
           label: 'Title',
           placeholder: 'Enter a title',
         },
         amount: {
-          label: 'Amount',
+          label: 'Total amount',
           placeholder: 'Enter the total amount',
         },
         startDate: {
-          label: 'Start Date',
+          label: 'First payment',
           placeholder: 'Select start date',
         },
         monthCount: {
-          label: 'Number of Months',
+          label: 'Number of months',
           placeholder: 'Enter number of months',
         },
         monthlyPayments: {
@@ -217,9 +220,10 @@ export const en = {
             title: 'Monthly payments will appear once the form is filled.',
           },
           date: {
-            placeholder: 'Pick a date',
+            label: 'Payment {{number}}, date',
           },
           amount: {
+            label: 'Payment {{number}}, amount',
             placeholder: 'Enter amount',
           },
         },
@@ -333,6 +337,9 @@ export const en = {
       save: {
         label: 'Save',
       },
+      cancel: {
+        label: 'Cancel',
+      },
       edit: {
         label: 'Edit',
       },
@@ -359,11 +366,6 @@ export const en = {
     cancel: {
       label: 'Cancel',
     },
-  },
-  breadcrumbs: {
-    payments: 'Payments',
-    addPayment: 'Add',
-    editPayment: 'Edit',
   },
   tooltips: {
     monthSelector: 'Select the month and year to view payments.',

@@ -49,5 +49,5 @@
 - **Rollback:** web only. Promote the previous Vercel deployment and revert the merge.
 
 ## Tasks
-- [ ] T1 Web: one form for both pages in the new layout, with the sum checked while typing. Read the current mockup first.
+- [x] T1 Web: one form for both pages in the new layout, with the sum checked while typing. Read the current mockup first.
 - [ ] T2 Update the feature files in `product/` (installments), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.

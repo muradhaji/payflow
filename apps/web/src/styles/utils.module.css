@@ -1,15 +1,7 @@
-.noSelect {
-  user-select: none;
-}
-
 .capitalize {
   text-transform: capitalize !important;
 }
 
 .radiusMd {
   border-radius: var(--mantine-radius-md);
-}
-
-.noWrap {
-  white-space: nowrap;
 }

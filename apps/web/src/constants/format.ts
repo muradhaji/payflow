@@ -1,4 +1,6 @@
 export const DATE_FORMATS = {
-  START_DATE: 'YYYY-MM-DD',
-  START_DATE_SHOW: 'DD-MM-YYYY',
+  /** In the API and in form values (spec 006). */
+  VALUE: 'YYYY-MM-DD',
+  /** On the pages. */
+  SHOW: 'D MMM YYYY',
 };

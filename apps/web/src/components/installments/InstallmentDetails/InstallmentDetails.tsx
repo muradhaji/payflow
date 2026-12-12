@@ -12,10 +12,9 @@ import { skipToken } from '@reduxjs/toolkit/query';
 import {
   useDeleteInstallmentMutation,
   useGetInstallmentQuery,
-  type ApiError,
 } from '../../../api/client';
 
-import EmptyState from '../../common/EmptyState/EmptyState';
+import InstallmentNotFound from '../InstallmentNotFound';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import InstallmentSummary from './InstallmentSummary';
 import PaymentsCard from './PaymentsCard';
@@ -64,20 +63,7 @@ const InstallmentDetails = () => {
   const renderContent = () => {
     if (isLoading) return <Skeleton h={420} radius='xl' />;
 
-    if (!installment) {
-      // An unknown or impossible id; anything else is a failed request.
-      const status = (error as ApiError | undefined)?.status;
-      const texts =
-        status === 404 || status === 400
-          ? 'components.installments.details.notFound'
-          : 'components.emptyState.default';
-      return (
-        <EmptyState
-          title={t(`${texts}.title`)}
-          description={t(`${texts}.description`)}
-        />
-      );
-    }
+    if (!installment) return <InstallmentNotFound error={error} />;
 
     return (
       <>
