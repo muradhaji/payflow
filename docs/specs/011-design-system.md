@@ -1,6 +1,6 @@
 # 011 — Design system and layout
 
-**Status:** draft · **Goal:** G3 · **Affects:** web (theme, app shell, shared components, styling setup) · **Stories:** changes [US-PREF-02](../product/preferences.md#us-pref-02-choose-light-or-dark-theme); fixes [preferences known bugs](../product/preferences.md#known-bugs)
+**Status:** in progress · **Goal:** G3 · **Affects:** web (theme, app shell, shared components, styling setup) · **Stories:** changes [US-PREF-02](../product/preferences.md#us-pref-02-choose-light-or-dark-theme); fixes [preferences known bugs](../product/preferences.md#known-bugs)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -9,21 +9,21 @@
 - **Three ways to style.** Mantine props, 5 CSS modules and Tailwind (installed for about 6 class names) are mixed, plus a few inline `style` objects.
 - **No layout shell.** Every page builds its own header row and spacing; there is no shared navigation. Moving between payments views goes through the dashboard tiles.
 - **Known bugs** in [preferences](../product/preferences.md#known-bugs): the "THEME" label is always English, the page always declares `lang="az"`, and amounts are formatted two different ways.
-- The page redesigns (012+ on the [roadmap](../roadmap.md)) need one shared foundation first, so each page spec only arranges content.
+- The page redesigns (013+ on the [roadmap](../roadmap.md)) need one shared foundation first, so each page spec only arranges content.
 
 ## What
-- **A design direction, agreed before code** (Murad, 2026-12-08): Claude builds a clickable mockup (a private claude.ai artifact page) with the shell, the dashboard, a payments list, the installment details, the add form and the login page, in light and dark. Murad reviews it; the decisions (navigation, colors, type, amount format) are recorded in this spec before T2 starts.
+- **A design direction, agreed before code** (Murad, 2026-12-08): Claude builds a clickable mockup (a private claude.ai artifact page) with the shell, the dashboard, a payments list, the installment details, the add form and the login page, in light and dark. Murad reviews it; the decisions are recorded in [The approved design](#the-approved-design) before T2 starts.
 - **Design tokens in one place:** colors (a primary ramp and semantic roles such as page, surface, border, text, muted text, success, danger, warning), font families and sizes, spacing, radius and shadows, defined in the Mantine theme. Light and dark values live in the theme, not in components. `useThemeColors` and every `themedColor` call are removed.
 - **One styling system** (Murad, 2026-12-08): the Mantine theme, Mantine props and CSS modules. Tailwind, its config and its PostCSS setup are removed.
-- **An app shell** with the navigation chosen in the mockup (Murad decides there between a desktop sidebar with a phone bottom bar, and a restyled top header). It holds the user menu, works from 360 px phones to wide screens, and every page renders inside it.
+- **An app shell** with the navigation chosen in the mockup: a top header on desktop and a floating bar at the bottom on phones. It holds the account menu (also when logged out, with language and theme), works from 360 px phones to wide screens, and every page renders inside it.
 - **Shared components** for what pages repeat today: page header, empty state, amount (one money format, per language), status badges (paid, unpaid, overdue), and the card and list patterns the mockup settles on.
 - **Theme follows the device** (Murad, 2026-12-08): on a first visit the app is light or dark as the device is set. The theme control gets three choices, **Auto**, **Light** and **Dark**, remembered in this browser as today.
 - **Fixed on the way:** the "THEME" label is translated, `<html lang>` follows the chosen language, and every amount uses the shared format.
 
-**Not included:** redesigning each page's content and flows (one spec each from 012); new features; the mobile app; a Figma file; the language switcher behavior Murad will describe separately; web tests beyond the manual checks; changes to the API.
+**Not included:** redesigning each page's content and flows (one spec each from 013); the account currency (012); new features; the mobile app; a Figma file; the language switcher behavior Murad will describe separately; web tests beyond the manual checks; changes to the API.
 
 ## Done when
-1. Murad has approved the mockup, and its decisions are written in How below (navigation, colors, type, amount format).
+1. Murad has approved the mockup, and its decisions are written in [The approved design](#the-approved-design).
 2. `grep -rn "themedColor\|useThemeColors" apps/web/src` finds nothing; components take colors from theme tokens only.
 3. `tailwindcss` is gone from `apps/web/package.json`, and no `@tailwind` directive or Tailwind class name is left.
 4. Every page renders inside the app shell, and the shell works at 360 px, 768 px and 1280 px wide in both themes, with no sideways scrolling (manual check).
@@ -32,18 +32,66 @@
 7. Nothing else changes in behavior: the [smoke test](../smoke-test.md) passes on production.
 
 ## How
-- **Decision 1 — mockup first** (Murad, 2026-12-08). The mockup is an HTML page published as a private artifact, using the same fonts and Mantine-like components, so what Murad approves is close to what ships. It shows both navigation options side by side (Decision 2 is taken there) and a light/dark toggle. The design work in Figma was dropped earlier, so the artifact is the design reference; screenshots of the approved version are linked from this spec.
-- **Decision 2 — navigation:** chosen by Murad from the mockup (T1).
+- **Decision 1 — mockup first** (Murad, 2026-12-08). The mockup is an HTML page published as a private artifact, using the same fonts and Mantine-like components, so what Murad approves is close to what ships. The design work in Figma was dropped earlier, so the artifact is the design reference. It is private to Murad, and the implementation reads it directly, so no screenshots are kept in the repo; the values and decisions that matter are written [below](#the-approved-design).
+- **Decision 2 — navigation** (Murad, 2026-12-12): desktop has a top header with **Dashboard**, **Payments**, **Add** and the account button; phones have a floating bottom bar with the same four. The sidebar from the first mockup was dropped.
 - **Decision 3 — Mantine only** (Murad, 2026-12-08). Tailwind is used in about 6 places, all of which Mantine props or a CSS module can do. One system means one place to look for a style.
 - **Decision 4 — theme follows the device** (Murad, 2026-12-08). Mantine's color scheme manager supports `auto`; the stored key stays `my-app-color-scheme`, so a user's saved choice is kept. The browser's address bar color follows the resolved theme, as today.
 - **Tokens:** a custom primary color ramp in `createTheme`, and semantic CSS variables (`--pf-…`) for roles such as page, surface, border, text and muted text, with light and dark values set through Mantine's `cssVariablesResolver`. Components use the roles, never raw shades, so a later color change is one edit. Mantine's own `light-dark()` handling covers the rest.
 - **Shell:** Mantine `AppShell` (header, navbar and footer areas, collapsing on small screens), replacing the hand-made `Layout` and `Header`.
-- **Amounts:** one `formatAmount` helper on `Intl.NumberFormat` with the current language and exactly 2 decimals, wrapped by an `Amount` component; the exact look (e.g. symbol before or after, grouping) is decided in the mockup. Money values themselves stay as today ([spec 006](006-dates-and-money.md)).
+- **Amounts:** one `formatAmount` helper on `Intl.NumberFormat` with the current language and exactly 2 decimals, wrapped by an `Amount` component; the look is `2,419.93 ₼` in English and `2 419,93 ₼` in Azerbaijani. It takes the currency as a parameter (always AZN in this spec), so 012 only has to pass another one. Money values themselves stay as today ([spec 006](006-dates-and-money.md)).
 - **Order of work:** tokens and theme first (T2), then Tailwind out (T3), then the shell (T4), shared components (T5) and the theme control and bug fixes (T6). Each step leaves every page working; pages keep their current content and are only moved onto the new pieces.
 - **Rollback:** web only; each task is its own pull request. Promote the previous Vercel deployment and revert the merge.
 
+## The approved design
+Murad approved the direction called **Cobalt** (2026-12-12). Every page is in the [mockup](https://claude.ai/artifact/Jo6YdvdbT2vU5KAaRj6P7p) (private to Murad), on the canvas pages "Cobalt, desktop", "Cobalt, phone" and "Cobalt, dark". The sample data is invented. If the mockup and this spec disagree, this spec wins.
+
+**Look:** one bold blue panel per page for the main number, soft rounded panels without borders or shadows for everything else, pill-shaped buttons, large tight headings.
+
+| Role | Light | Dark |
+|---|---|---|
+| Brand panel, main button | `#2438F5`, white text | `#2438F5`, white text |
+| Page | `#FFFFFF` | `#0A0C1E` |
+| Panel | `#F1F2FB` | `#161A33` |
+| Surface inside a panel | `#FFFFFF` | `#262C50` |
+| Text | `#0C1033` | `#F2F3FF` |
+| Muted text | `#565B7C` | `#ABB1D6` |
+| Accent text, progress | `#2438F5` | `#9CA8FF` |
+| Selected row, message | `#DFE3FF` | `#272F6B` |
+| Progress track, disabled button | `#D9DDF6` | `#323961` |
+| Input border | `#8186AF` | `#767DAD` |
+| Danger text | `#B52C08` | `#FF9B80` |
+| Danger background | `#FFE5DD` | `#43201A` |
+
+- **Font:** Onest, 400 to 800. It has every Azerbaijani letter and the `₼` sign, which several popular fonts lack (checked).
+- **Radius:** 36 px brand panel (28 px on phones), 28 px panel, 16 px rows and inputs, full for buttons and tabs. **Touch targets** are at least 44 px.
+
+### What the page specs (013+) build
+This spec builds only the tokens, shell, shared components and theme control. The rest of the design is listed here so that nothing is lost or added by accident.
+
+**Keep from today's app** (Murad, 2026-12-12):
+- Changing each month's amount, and its date within the same month, in Add and Edit, with the check that the sum equals the total. In Edit, the start date and the paid months stay locked.
+- The paid date on every paid payment.
+- Selecting in one click: on the page, per installment, and in both lists on the details page. Cards use a **Select all** text button, shown from two payments up, instead of a checkbox in the header.
+- Language and theme without logging in.
+- Each filter's amount and percentage on the dashboard; payments per month by year; the month picker; the footer.
+- Form errors, loading states, success and error messages, and the session-expired message. They are not all drawn in the mockup.
+
+**Drop from today's app** (Murad, 2026-12-12): the monthly amount ("12x 199.99 ₼") on cards and the details page, and the **Created** and **Updated** times on the details page.
+
+**New or changed** (Murad, 2026-12-12):
+1. **Mark as paid** and **Mark as unpaid** replace **COMPLETE** and **CANCEL**: PayFlow does not move money, and "Cancel" already closes forms and dialogs.
+2. The purchase is always called an **installment**, and one month of it a **payment**; "debt" goes away.
+3. A dashboard for a user with no installments: one message and one button.
+4. A payment blocked by the in-order rule ([spec 007](007-ordered-payments.md)) has no checkbox and names the month to mark first, with a link to it.
+5. **Undo** in the message after marking payments.
+6. Finished installments leave the dashboard list and get their own group in **All**.
+7. The five filter pages become tabs on one **Payments** page. The dashboard leads with the amount left to pay, and **Due now** lists overdue and this month's payments with one button for all of them.
+8. The installment's first letter stands in for an icon; the app stores no icons.
+
+The Azerbaijani texts for the new wording still need Murad's check, in the spec that adds them.
+
 ## Tasks
-- [ ] T1 Design: a clickable mockup artifact (shell with both navigation options, dashboard, payments list, installment details, add form, login; light and dark) with the proposed tokens and amount format. Stop for Murad's review; record his decisions in How.
+- [x] T1 Design: a clickable mockup artifact with the proposed tokens and amount format. Stop for Murad's review; record his decisions. (The first version looked dated to Murad; of three new directions, the one called Cobalt was then drawn for every page. See [The approved design](#the-approved-design).)
 - [ ] T2 Web: theme tokens (primary ramp, semantic roles, type, spacing, radius) in the Mantine theme; replace every `themedColor` call and remove `useThemeColors`. Visual check of every page in both themes.
 - [ ] T3 Web: remove Tailwind (classes, `@tailwind` directives, config, PostCSS setup, dependency).
 - [ ] T4 Web: the app shell with the chosen navigation, responsive from 360 px; every page inside it. Manual check at 360, 768 and 1280 px.

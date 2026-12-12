@@ -17,7 +17,8 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [008](specs/008-api-client.md) | API client and data fetching for the web app | G3 Frontend | done |
 | [009](specs/009-cookie-auth.md) | Login in an `httpOnly` cookie instead of `localStorage`, with the API behind a Vercel rewrite | G2 Backend | done |
 | [010](specs/010-refresh-tokens.md) | Refresh tokens: 15-minute access tokens, rotating 30-day refresh tokens, logout that ends the login on the server, log out on all devices | G2 Backend | done |
-| [011](specs/011-design-system.md) | Design system and layout (redesign foundation): mockup first, theme tokens, one styling system, app shell, shared components, theme follows the device | G3 Frontend | planned |
-| 012+ | Page redesigns and feature changes (one spec each, defined later) | G3 Frontend | planned |
+| [011](specs/011-design-system.md) | Design system and layout (redesign foundation): mockup first, theme tokens, one styling system, app shell, shared components, theme follows the device | G3 Frontend | in progress |
+| 012 | Currency: one per account, saved on the user in the database and chosen in the account menu; only the sign changes, amounts are not converted (decided with the [011 design](specs/011-design-system.md#the-approved-design)) | G3 Frontend | planned |
+| 013+ | Page redesigns and feature changes (one spec each), following the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | planned |
 
 **Later:** generate the API docs from the shared schemas, replacing today's hand-written Swagger comments; mobile app (Expo); staging environment; move the API from CommonJS to native ESM (today it loads the ESM shared library through Node 22's `require(esm)`, see [spec 004](specs/004-shared-schemas.md#how)); close Atlas `0.0.0.0/0` (options in [`architecture.md`](architecture.md#known-issues)).
