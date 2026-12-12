@@ -16,13 +16,6 @@ export const az = {
       },
     },
     installments: {
-      all: {
-        pageTitle: 'Bütün taksitlər',
-        empty: {
-          title: 'Hələ taksit yoxdur',
-          description: 'Ödənişləri burada görmək üçün ilk taksiti əlavə edin.',
-        },
-      },
       add: {
         pageTitle: 'Taksit əlavə et',
       },
@@ -68,44 +61,42 @@ export const az = {
         paid: 'ÖDƏNMİŞ',
         all: 'HAMISI',
       },
-      overdue: {
-        pageTitle: 'Gecikmiş ödənişlər',
-        totalLabel: 'ÜMUMİ MƏBLƏĞ',
-        empty: {
-          title: 'Gecikmiş ödəniş yoxdur',
-          description: 'Əvvəlki aylara aid ödənilməmiş ödəniş yoxdur.',
-        },
+    },
+    payments: {
+      title: 'Ödənişlər',
+      tabs: {
+        overdue: 'Gecikmiş',
+        current: 'Bu ay',
+        remaining: 'Qalan',
+        paid: 'Ödənmiş',
+        all: 'Hamısı',
       },
-      current: {
-        pageTitle: 'Bu ayın ödənişləri',
-        totalLabel: 'ÜMUMİ MƏBLƏĞ ({{month}})',
-        empty: {
-          title: 'Hamısı tamamlandı!',
-          description: 'Seçilmiş ay üçün ödənilməmiş ödəniş yoxdur.',
+      previousMonth: 'Əvvəlki ay',
+      nextMonth: 'Növbəti ay',
+      total: 'Cəmi',
+      progress: '{{paid}}/{{total}} ödənilib',
+      finished: 'Bitmiş',
+      empty: {
+        caughtUp: {
+          title: 'Hər şey qaydasındadır',
+          description: 'Bu siyahıda ödəniş yoxdur.',
         },
-      },
-      remaining: {
-        pageTitle: 'Qalan ödənişlər',
-        totalLabel: 'ÜMUMİ MƏBLƏĞ',
-        empty: {
-          title: 'Qalıq ödəniş yoxdur',
-          description: 'Bütün ödənişlər ödənilmiş kimi qeyd edilib.',
-        },
-      },
-      paid: {
-        pageTitle: 'Ödənmiş ödənişlər',
-        totalLabel: 'ÜMUMİ MƏBLƏĞ',
-        empty: {
+        nothingPaid: {
           title: 'Hələ ödənilmiş ödəniş yoxdur',
           description:
             'İndiyədək heç bir ödəniş ödənilmiş kimi qeyd edilməyib.',
         },
+        noInstallments: {
+          title: 'Hələ taksit yoxdur',
+          description: 'Ödənişləri burada görmək üçün ilk taksiti əlavə edin.',
+        },
       },
     },
-    filteredPaymentsTable: {
-      accordionLabel: 'ÖDƏNİŞLƏRƏ BAX',
-    },
     paymentItem: {
+      status: {
+        overdue: 'Gecikib',
+        dueNow: 'İndi ödənilməli',
+      },
       paidLabel: 'Ödənib: {{date}}',
     },
     statsCard: {
@@ -365,6 +356,7 @@ export const az = {
     },
     selectAll: {
       label: 'Hamısını seç',
+      clear: 'Təmizlə',
       tooltip: 'Bütün ödənişləri seçin',
     },
     confirm: {
@@ -376,19 +368,12 @@ export const az = {
   },
   breadcrumbs: {
     payments: 'Ödənişlər',
-    filterOverdue: 'Gecikmiş',
-    filterCurrent: 'Bu ay',
-    filterPaid: 'Ödənmiş',
-    filterRemaining: 'Qalan',
-    allPayments: 'Hamısı',
     details: 'Təfərrüatlar',
     addPayment: 'Əlavə et',
     editPayment: 'Redaktə et',
   },
   tooltips: {
-    details: 'Təfərrüatlar',
     monthSelector: 'Ödənişləri görmək üçün ay və ili seçin.',
-    selectAll: 'Hamısını seç',
   },
   notifications: {
     api: {

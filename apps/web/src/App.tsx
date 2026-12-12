@@ -12,12 +12,10 @@ import PrivateRoute from './components/auth/PrivateRoute';
 import NotFound from './components/common/NotFound/NotFound';
 
 import Filters from './components/filters/Filters';
-import FilterOverdue from './components/filters/FilterOverdue';
-import FilterCurrent from './components/filters/FilterCurrent';
-import FilterRemaining from './components/filters/FilterRemaining';
-import FilterPaid from './components/filters/FilterPaid';
 
-import AllInstallments from './components/installments/AllInstallments/AllInstallments';
+import PaymentsPage from './components/payments/PaymentsPage';
+import { PAYMENT_TABS } from './components/payments/tabs';
+
 import AddInstallment from './components/installments/AddInstallment/AddInstallment';
 import EditInstallment from './components/installments/EditInstallment/EditInstallment';
 import InstallmentDetails from './components/installments/InstallmentDetails/InstallmentDetails';
@@ -62,12 +60,14 @@ function App() {
                 >
                   <Route index element={<Filters />} />
 
-                  <Route path='overdue' element={<FilterOverdue />} />
-                  <Route path='current' element={<FilterCurrent />} />
-                  <Route path='remaining' element={<FilterRemaining />} />
-                  <Route path='paid' element={<FilterPaid />} />
+                  {PAYMENT_TABS.map((tab) => (
+                    <Route
+                      key={tab}
+                      path={tab}
+                      element={<PaymentsPage tab={tab} />}
+                    />
+                  ))}
 
-                  <Route path='all' element={<AllInstallments />} />
                   <Route path='add' element={<AddInstallment />}></Route>
                   <Route path='edit/:id' element={<EditInstallment />}></Route>
                   <Route

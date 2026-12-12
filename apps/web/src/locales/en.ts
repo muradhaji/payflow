@@ -16,13 +16,6 @@ export const en = {
       },
     },
     installments: {
-      all: {
-        pageTitle: 'All installments',
-        empty: {
-          title: 'No installments yet',
-          description: 'Add your first one to see its payments here.',
-        },
-      },
       add: {
         pageTitle: 'Add installment',
       },
@@ -68,43 +61,41 @@ export const en = {
         paid: 'PAID',
         all: 'ALL',
       },
-      overdue: {
-        pageTitle: 'Overdue payments',
-        totalLabel: 'TOTAL AMOUNT',
-        empty: {
-          title: 'No overdue payments',
-          description: 'You have no overdue payments for previous months.',
-        },
+    },
+    payments: {
+      title: 'Payments',
+      tabs: {
+        overdue: 'Overdue',
+        current: 'This month',
+        remaining: 'Unpaid',
+        paid: 'Paid',
+        all: 'All',
       },
-      current: {
-        pageTitle: "This month's payments",
-        totalLabel: 'TOTAL AMOUNT ({{month}})',
-        empty: {
-          title: 'All caught up!',
-          description: 'You have no unpaid payments for the selected month.',
+      previousMonth: 'Previous month',
+      nextMonth: 'Next month',
+      total: 'Total',
+      progress: '{{paid}} of {{total}} paid',
+      finished: 'Finished',
+      empty: {
+        caughtUp: {
+          title: 'All caught up',
+          description: 'There are no payments in this list.',
         },
-      },
-      remaining: {
-        pageTitle: 'Unpaid payments',
-        totalLabel: 'TOTAL AMOUNT',
-        empty: {
-          title: 'No pending payments',
-          description: 'Every payment is marked as paid.',
-        },
-      },
-      paid: {
-        pageTitle: 'Paid payments',
-        totalLabel: 'TOTAL AMOUNT',
-        empty: {
+        nothingPaid: {
           title: 'No paid payments yet',
           description: 'No payment is marked as paid so far.',
         },
+        noInstallments: {
+          title: 'No installments yet',
+          description: 'Add your first one to see its payments here.',
+        },
       },
     },
-    filteredPaymentsTable: {
-      accordionLabel: 'SEE PAYMENTS',
-    },
     paymentItem: {
+      status: {
+        overdue: 'Overdue',
+        dueNow: 'Due now',
+      },
       paidLabel: 'Paid: {{date}}',
     },
     statsCard: {
@@ -361,6 +352,7 @@ export const en = {
     },
     selectAll: {
       label: 'Select all',
+      clear: 'Clear',
       tooltip: 'Select all payments',
     },
     confirm: {
@@ -372,19 +364,12 @@ export const en = {
   },
   breadcrumbs: {
     payments: 'Payments',
-    filterOverdue: 'Overdue',
-    filterCurrent: 'This month',
-    filterPaid: 'Paid',
-    filterRemaining: 'Unpaid',
-    allPayments: 'All',
     details: 'Details',
     addPayment: 'Add',
     editPayment: 'Edit',
   },
   tooltips: {
-    details: 'Details',
     monthSelector: 'Select the month and year to view payments.',
-    selectAll: 'Select all',
   },
   notifications: {
     api: {

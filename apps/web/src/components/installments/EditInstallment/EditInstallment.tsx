@@ -266,7 +266,7 @@ const EditInstallment = () => {
       <PageHeader
         title={t('components.installments.edit.pageTitle')}
         breadcrumbs={[
-          { label: t('breadcrumbs.payments'), to: '/payments' },
+          { label: t('breadcrumbs.payments'), to: '/payments/all' },
           {
             label: t('breadcrumbs.editPayment'),
             to: '/payments/edit',
