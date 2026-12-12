@@ -10,7 +10,12 @@
   transition: background-color 0.2s ease;
 }
 
-.row:hover,
+.row[data-blocked] {
+  color: var(--pf-muted);
+  cursor: default;
+}
+
+.row:not([data-blocked]):hover,
 .row[data-selected] {
   background-color: var(--pf-selected);
 }
@@ -35,6 +40,7 @@
   color: var(--pf-danger);
 }
 
+.note,
 .paidDate {
   flex-basis: 100%;
   font-size: var(--mantine-font-size-sm);

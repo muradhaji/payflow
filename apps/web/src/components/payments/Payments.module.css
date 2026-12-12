@@ -105,6 +105,20 @@
   white-space: nowrap;
 }
 
+.blockedLink {
+  position: relative;
+  display: inline-block;
+  color: var(--pf-danger);
+  font-weight: 600;
+}
+
+/* A larger area to tap than the text itself. */
+.blockedLink::after {
+  position: absolute;
+  inset: -10px -8px;
+  content: '';
+}
+
 @media (min-width: 768px) {
   .tabs {
     margin-inline: 0;

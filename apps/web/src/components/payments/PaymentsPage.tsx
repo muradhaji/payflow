@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { Skeleton, Stack, Title } from '@mantine/core';
 
+import { blockingPayment } from '@payflow/schemas';
+
 import { useGetInstallmentsQuery } from '../../api/client';
 
 import EmptyState from '../common/EmptyState/EmptyState';
@@ -25,7 +27,14 @@ const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
         isListed(tab, p, month)
       ),
     }))
-    .filter(({ payments }) => payments.length > 0);
+    .filter(({ payments }) => payments.length > 0)
+    .map((group) => ({
+      ...group,
+      blockedBy: blockingPayment(
+        group.installment.monthlyPayments,
+        group.payments
+      ),
+    }));
 
   const renderContent = () => {
     if (isLoading) return <Skeleton h={320} radius='xl' />;

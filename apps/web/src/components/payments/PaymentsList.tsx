@@ -2,7 +2,11 @@ import { useTranslation } from 'react-i18next';
 
 import { LoadingOverlay, Text, UnstyledButton } from '@mantine/core';
 
-import { sumAmounts, type Installment } from '@payflow/schemas';
+import {
+  sumAmounts,
+  type Installment,
+  type MonthlyPayment,
+} from '@payflow/schemas';
 
 import { useSelectedPayments } from '../../hooks/useSelectedPayments';
 import { useSetPaymentsPaid } from '../../hooks/useSetPaymentsPaid';
@@ -13,6 +17,7 @@ import {
   SelectAllButton,
   SetPaidButton,
 } from '../common/SelectionActions/SelectionActions';
+import BlockedNote from './BlockedNote';
 import InstallmentPanel from './InstallmentPanel';
 
 import classes from './Payments.module.css';
@@ -21,7 +26,9 @@ import utilStyles from '../../styles/utils.module.css';
 /** An installment and those of its payments that the tab lists. */
 export interface PaymentGroup {
   installment: Installment;
-  payments: Installment['monthlyPayments'];
+  payments: MonthlyPayment[];
+  /** An earlier unpaid month: none of the listed ones can be paid before it. */
+  blockedBy: MonthlyPayment | null;
 }
 
 interface PaymentsListProps {
@@ -38,6 +45,9 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
   const { t } = useTranslation();
   const { submit, isLoading } = useSetPaymentsPaid();
 
+  // Blocked payments can't be selected, also not with Select all.
+  const open = groups.filter(({ blockedBy }) => !blockedBy);
+
   const {
     isSelected,
     isAllSelected,
@@ -48,7 +58,7 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
     toggleAll,
     clearAll,
   } = useSelectedPayments({
-    installments: groups.map(({ installment, payments }) => ({
+    installments: open.map(({ installment, payments }) => ({
       ...installment,
       monthlyPayments: payments,
     })),
@@ -74,10 +84,12 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
             <Amount value={total} />
           </Text>
         </Text>
-        <SelectAllButton
-          isAllSelected={isAllSelected}
-          onToggleAll={toggleAll}
-        />
+        {open.length > 0 && (
+          <SelectAllButton
+            isAllSelected={isAllSelected}
+            onToggleAll={toggleAll}
+          />
+        )}
         <SetPaidButton
           markPaid={markPaid}
           amount={selectedPaymentsAmount}
@@ -92,7 +104,7 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
           loaderProps={{ children: <></> }}
           className={utilStyles.radiusMd}
         />
-        {groups.map(({ installment, payments }) => {
+        {groups.map(({ installment, payments, blockedBy }) => {
           const allSelected = payments.every((p) => isSelected(p._id));
 
           return (
@@ -101,7 +113,8 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
               installment={installment}
               payments={payments}
               action={
-                payments.length > 1 && (
+                payments.length > 1 &&
+                !blockedBy && (
                   <UnstyledButton
                     className={classes.panelAction}
                     aria-label={`${t(
@@ -121,6 +134,7 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
               }
             >
               <PaymentRows
+                blockedNote={blockedBy && <BlockedNote payment={blockedBy} />}
                 payments={payments}
                 isSelected={isSelected}
                 onToggle={(payment) =>

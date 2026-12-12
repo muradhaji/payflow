@@ -97,6 +97,7 @@ export const az = {
         overdue: 'Gecikib',
         dueNow: 'İndi ödənilməli',
       },
+      blocked: 'Əvvəlcə bunu ödəyin: {{month}}',
       paidLabel: 'Ödənib: {{date}}',
     },
     statsCard: {
@@ -380,6 +381,10 @@ export const az = {
       currency: {
         success: 'Valyuta dəyişdirildi: {{currency}}.',
         error: 'Valyutanı dəyişmək mümkün olmadı.',
+      },
+      undo: {
+        label: 'Geri qaytar',
+        success: 'Geri qaytarıldı.',
       },
       markPaid: {
         success_one: '{{count}} ödəniş ödənilmiş kimi qeyd edildi.',

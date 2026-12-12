@@ -38,3 +38,15 @@ export const cancelRange = (
   const start = paid.findIndex((p) => p._id === paymentId);
   return start === -1 ? [] : paid.slice(start).map((p) => p._id);
 };
+
+// The unpaid month to pay before any of the listed ones, or null when they
+// can be paid. A page may list only some months of an installment, e.g.
+// December while October is still unpaid (spec 013).
+export const blockingPayment = <T extends OrderedPayment>(
+  all: T[],
+  listed: OrderedPayment[]
+): T | null => {
+  const oldest = byDate(all).find((p) => !p.paid);
+  if (!oldest || !listed.some((p) => !p.paid)) return null;
+  return listed.some((p) => p._id === oldest._id) ? null : oldest;
+};
