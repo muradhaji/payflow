@@ -37,12 +37,7 @@
 }
 
 .sumError {
-  margin: 0 0 14px;
-  padding: 12px 16px;
-  border-radius: 16px;
-  background-color: var(--pf-danger-soft);
-  color: var(--pf-danger);
-  font-weight: 600;
+  margin-bottom: 14px;
 }
 
 .payment {

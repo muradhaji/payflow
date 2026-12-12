@@ -1,43 +1,51 @@
 import { Link } from 'react-router-dom';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
-import { Button, Flex, Text, Title } from '@mantine/core';
-import { IconExternalLink } from '@tabler/icons-react';
+import { Button, Group } from '@mantine/core';
 
-export default function Home() {
+import { useAuth } from '../hooks/useAuth';
+
+import Hero from './common/Hero/Hero';
+import HeroBars from './common/Hero/HeroBars';
+import { NAV_PATHS } from './common/Layout/useNavItems';
+
+import classes from './Home.module.css';
+
+const Home = () => {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
 
   return (
-    <Flex flex={1} align='center' justify='center'>
-      <Flex py='lg' direction='column' gap='lg' justify='center' align='center'>
-        <Title order={1} size='h1' ta='center' fw={700}>
-          <Trans
-            i18nKey='components.home.intro.title'
-            components={{ 1: <br /> }}
-          />
-        </Title>
-        <Text size='md' ta='center' c='dimmed' fw={700}>
-          <Trans
-            i18nKey='components.home.intro.description'
-            components={{ 1: <br /> }}
-          />
-        </Text>
-
-        <Flex justify='center' align='center' gap='md' wrap='wrap'>
-          <Button component={Link} to='/signup'>
+    <Hero className={classes.home}>
+      <div className={classes.text}>
+        <h1>{t('components.home.title')}</h1>
+        <p>{t('components.home.description')}</p>
+        <Group gap={10}>
+          <Button
+            component={Link}
+            to={isAuthenticated ? NAV_PATHS.dashboard : '/signup'}
+            variant='white'
+            color='brand'
+          >
             {t('buttons.getStarted.label')}
           </Button>
           <Button
             component='a'
-            target='_blank'
             href='https://muradhajiyev.vercel.app/projects'
-            variant='subtle'
-            rightSection={<IconExternalLink size={20} />}
+            target='_blank'
+            rel='noopener'
+            className={classes.quiet}
           >
             {t('buttons.otherProjects.label')}
           </Button>
-        </Flex>
-      </Flex>
-    </Flex>
+        </Group>
+      </div>
+      <HeroBars
+        heights={[34, 52, 70, 100, 100, 70, 52, 52, 34, 22]}
+        highlight={5}
+      />
+    </Hero>
   );
-}
+};
+
+export default Home;

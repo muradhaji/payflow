@@ -3,11 +3,9 @@ import { ERROR_MESSAGES, SUCCESS_MESSAGES, VALIDATION } from '@payflow/schemas';
 export const en = {
   components: {
     home: {
-      intro: {
-        title: 'Track Your Payments, <1 /> Stay on Top of Your Budget',
-        description:
-          "PayFlow is a simple and efficient platform for tracking your personal payments. <1 /> Easily record your monthly obligations, monitor how much you've paid so far, and keep an eye on your remaining balances.",
-      },
+      title: 'Track your payments, stay on top of your budget',
+      description:
+        'Enter what you bought and over how many months. PayFlow splits it up and shows what to pay next.',
     },
     emptyState: {
       default: {
@@ -109,14 +107,16 @@ export const en = {
     },
     notFound: {
       title: 'Nothing to see here',
-      description:
-        'The page you are trying to open does not exist. <1 /> You may have mistyped the address, or the page has been moved to another URL.',
-      button: 'Take me back to home page',
+      description: 'This page does not exist or has moved.',
+      button: 'Back to home',
     },
   },
   forms: {
+    auth: {
+      headline: 'Every installment, month by month',
+    },
     login: {
-      title: 'Log in to <1>Pay</1><2>Flow</2>',
+      title: 'Log in',
       signupPrompt: "Don't have an account?",
       signupLink: 'Sign up',
       sessionExpired: 'Your session has expired. Please log in again.',
@@ -152,7 +152,7 @@ export const en = {
       },
     },
     signup: {
-      title: 'Sign up to <1>Pay</1><2>Flow</2>',
+      title: 'Sign up',
       loginPrompt: 'Already have an account?',
       loginLink: 'Log in',
       fields: {
@@ -322,7 +322,7 @@ export const en = {
       label: 'Log in',
     },
     signup: {
-      label: 'Sign up',
+      label: 'Create account',
     },
     getStarted: {
       label: 'Get started',
@@ -359,12 +359,6 @@ export const en = {
       label: 'Select all',
       clear: 'Clear',
       tooltip: 'Select all payments',
-    },
-    confirm: {
-      label: 'Confirm',
-    },
-    cancel: {
-      label: 'Cancel',
     },
   },
   tooltips: {
@@ -425,9 +419,11 @@ export const en = {
     },
     auth: {
       delete: {
-        title: 'Delete account',
+        title: 'Delete account?',
         message:
-          'Deleting your account will remove all your data permanently! <1/> To delete your account, you must confirm your password.',
+          'This removes your account and every installment in it. It cannot be undone.',
+        cancel: 'Cancel',
+        confirm: 'Delete',
       },
     },
   },
