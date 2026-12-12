@@ -8,7 +8,7 @@
 | [`architecture.md`](architecture.md) | Stack, apps, hosting. |
 | [`cors.md`](cors.md) | Which websites may call the API, with diagrams. |
 | [`ci.md`](ci.md) | What CI checks before a merge, with diagrams. |
-| [`smoke-test.md`](smoke-test.md) | 12-step manual check after a deploy. |
+| [`smoke-test.md`](smoke-test.md) | 14-step manual check after a deploy. |
 | [`archive/`](archive/) | Old documents kept as history. |
 
 ## How we work
