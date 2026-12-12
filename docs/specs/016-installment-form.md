@@ -1,6 +1,6 @@
 # 016 — Add and edit form
 
-**Status:** in progress · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-INST-01](../product/installments.md#us-inst-01-add-an-installment) and [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment)
+**Status:** done · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-INST-01](../product/installments.md#us-inst-01-add-an-installment) and [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -50,4 +50,21 @@
 
 ## Tasks
 - [x] T1 Web: one form for both pages in the new layout, with the sum checked while typing. Read the current mockup first.
-- [ ] T2 Update the feature files in `product/` (installments), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T2 Update the feature files in `product/` (installments), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- The requests of the old form were recorded before it was replaced, so "sends the same" was a comparison, not a guess.
+- Two pages of about 400 lines each became one form and two short pages.
+
+**Changed on purpose**
+- **Cancel** in **Edit** goes back to the installment, not to **All** as in the mockup.
+- Dates in the form are written as in the lists.
+
+**Surprises**
+- An amount ending in 0 after the decimal point (`262.50`) was refused as "not a number", in the old form too. Nobody had reported it; filling the amounts up to two decimals made it show in the first test.
+
+**Next time**
+- Type test amounts like a user would, with trailing zeros, not only amounts like 199.99.
+- Next on the roadmap: home, login, sign-up and "not found", the last pages of the mockup.
