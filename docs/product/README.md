@@ -16,5 +16,5 @@ One file per feature. Each file lists **user stories** ("As a user I can…") wi
 
 | Term | Meaning |
 |---|---|
-| Installment | One purchase paid over several months. The app UI calls it "payment" or "debt". |
+| Installment | One purchase paid over several months ("taksit" in Azerbaijani). |
 | Payment | One monthly part of an installment, with a date, an amount and a paid flag. |

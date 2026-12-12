@@ -1,6 +1,6 @@
 # Installments (`US-INST`)
 
-An **installment** is one purchase paid over several months: a title, a total amount and a schedule of monthly payments. The UI calls it a "payment" or a "debt" in different places (see Screens).
+An **installment** is one purchase paid over several months: a title, a total amount and a schedule of monthly payments. One month of it is a **payment**.
 
 ## US-INST-01 Add an installment
 As a user, I can add an installment, and the app creates the monthly schedule for me.
@@ -12,10 +12,10 @@ As a user, I can add an installment, and the app creates the monthly schedule fo
 - On success I am taken to the installment's details.
 
 ## US-INST-02 See all my installments
-As a user, I can see all my installments as cards, newest first.
-- Each card shows: title, a **PAID** or **ACTIVE** badge, total amount, monthly amount (the most common payment amount), amount paid so far, and a progress bar with a percentage.
-- Clicking a card opens its details.
-- With no installments, I see "You have not added any payments yet."
+As a user, I can see all my installments as cards, newest first, in the **All** tab of **Payments**.
+- Each card shows the title, its progress ("5 of 12 paid", with a ring) and the total amount. Installments with every payment paid are in their own group, **Finished**, at the end. *(Since [spec 013](../specs/013-payments-page.md).)*
+- Clicking a card's title opens its details.
+- With no installments, I see "No installments yet".
 
 ## US-INST-03 See one installment
 As a user, I can open an installment and see everything about it.
@@ -28,12 +28,12 @@ As a user, I can change an installment's title, total amount and number of month
 - Paid payments are locked: their date and amount cannot be changed, they cannot be removed, and editing cannot mark a payment paid or unpaid. The server enforces this ("Paid payments cannot be changed.") and keeps each paid date as stored (since [spec 005](../specs/005-payment-state.md)).
 - Changing the total or the number of months rebuilds the **unpaid** payments: the remaining amount is split evenly over the remaining months, using the same rounding as [US-INST-01](installments.md#us-inst-01-add-an-installment). The paid payments are the first months (they are paid in order, see [US-PAY-01](payments.md#us-pay-01-mark-payments-as-paid)) and stay as they are; unpaid payments keep their IDs. Opening the form without changing the total or the number of months keeps the schedule as saved, including amounts set by hand.
 - The number of months cannot be lower than the number of paid payments.
-- If the installment changed after I opened the form (for example, a payment was completed in another tab), saving changes nothing and I see "This payment was changed elsewhere. Reload the page and try again."
+- If the installment changed after I opened the form (for example, a payment was marked as paid in another browser tab), saving changes nothing and I see "This installment was changed elsewhere. Reload the page and try again."
 
 ## US-INST-05 Delete an installment
 As a user, I can delete an installment with all its payments.
-- A dialog asks "Are you sure you want to delete this payment? This action cannot be undone."
-- On success I am taken back to **Payments**.
+- A dialog says "This removes the installment with all its monthly payments. It cannot be undone."
+- On success I am taken to the **All** tab of **Payments**.
 
 ## Rules
 | Field | Rule |
@@ -49,10 +49,9 @@ Since [spec 006](../specs/006-dates-and-money.md), the app and the server check 
 ## Screens
 | Screen | Route | Title shown in the app |
 |---|---|---|
-| All installments | `/payments/all` | "All Debts" |
-| Add | `/payments/add` | "Add Payment" |
-| Details | `/payments/details/:id` | "Payment Details" |
-| Edit | `/payments/edit/:id` | "Edit Payment" |
+| All installments | `/payments/all` | "Payments", tab **All** |
+| Add | `/payments/add` | "Add installment" |
+| Details | `/payments/details/:id` | "Installment details" |
+| Edit | `/payments/edit/:id` | "Edit installment" |
 
 - Add and Edit use the same form: the fields at the top, and below them the schedule as rows of date and amount.
-- The mix of "payment" and "debt" for the same thing is a naming issue to fix in the redesign (G3).
