@@ -1,41 +1,48 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** Every amount is in manats until accounts get a currency (spec 012). */
-export const DEFAULT_CURRENCY = 'AZN';
+import { CURRENCIES, hasCents, type Currency } from '@payflow/schemas';
 
-export const NBSP = '\u00A0';
+import { useCurrency } from '../hooks/useCurrency';
 
-/** Digit separators per language, also used by the amount fields. */
-export const amountSeparators = (language?: string) =>
-  language === 'en'
-    ? { group: ',', decimal: '.' }
-    : { group: NBSP, decimal: ',' };
-
-export const currencySymbol = (currency = DEFAULT_CURRENCY) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'narrowSymbol',
-  })
-    .formatToParts(0)
-    .find((part) => part.type === 'currency')?.value ?? currency;
+const NBSP = ' ';
 
 /**
- * An amount with its currency and always 2 decimals: `2,419.93 ₼` in English,
- * `2 419,93 ₼` in Azerbaijani. The separators are set here because browsers
- * do not agree on the ones of the `az` locale.
+ * How amounts are written in a language: the digit separators and the
+ * currency's sign before or after the number. English puts the sign first,
+ * except for the manat; Azerbaijani puts it last. The separators are set here
+ * because browsers do not agree on the ones of the `az` locale.
+ */
+export const amountStyle = (currency: Currency, language?: string) => {
+  const sign = CURRENCIES[currency];
+  const isEnglish = language === 'en';
+  const signFirst = isEnglish && currency !== 'AZN';
+
+  return {
+    group: isEnglish ? ',' : NBSP,
+    decimal: isEnglish ? '.' : ',',
+    // A sign or code that ends in a letter needs a space: `CHF 100.00`.
+    prefix: signFirst ? sign + (/\p{L}$/u.test(sign) ? NBSP : '') : '',
+    suffix: signFirst ? '' : NBSP + sign,
+  };
+};
+
+/**
+ * An amount with its currency, e.g. `2,419.93 ₼` or `$2,419.93` in English
+ * and `2 419,93 ₼` in Azerbaijani. Always 2 decimals, or none for a whole
+ * amount in a currency without cents: `¥2,400`.
  */
 export const formatAmount = (
   amount: number,
-  language?: string,
-  currency = DEFAULT_CURRENCY
+  currency: Currency,
+  language?: string
 ): string => {
-  const { group, decimal } = amountSeparators(language);
+  const { group, decimal, prefix, suffix } = amountStyle(currency, language);
+  const decimals = !hasCents(currency) && Number.isInteger(amount) ? 0 : 2;
 
   const number = new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   })
     .formatToParts(amount)
     .map(({ type, value }) => {
@@ -45,22 +52,21 @@ export const formatAmount = (
     })
     .join('');
 
-  const symbol = currencySymbol(currency);
-
-  // English puts the symbol first, except for the manat.
-  return language === 'en' && currency !== 'AZN'
-    ? `${symbol}${number}`
-    : `${number}${NBSP}${symbol}`;
+  return prefix + number + suffix;
 };
 
-/** `formatAmount` in the current language, for texts that contain an amount. */
+/**
+ * `formatAmount` in the current language and the account's currency, or in
+ * another one.
+ */
 export const useFormatAmount = () => {
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage;
+  const accountCurrency = useCurrency();
 
   return useCallback(
-    (amount: number, currency?: string) =>
-      formatAmount(amount, language, currency),
-    [language]
+    (amount: number, currency = accountCurrency) =>
+      formatAmount(amount, currency, language),
+    [accountCurrency, language]
   );
 };

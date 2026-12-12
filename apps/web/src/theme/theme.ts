@@ -207,8 +207,8 @@ export const theme = createTheme({
   },
 
   // Onest has every Azerbaijani letter and the manat sign; a replacement has
-  // to have them too.
-  fontFamily: "'Onest Variable', system-ui, sans-serif",
+  // to have them too. Currency Signs adds the signs Onest lacks (spec 012).
+  fontFamily: "'Onest Variable', 'Currency Signs', system-ui, sans-serif",
   fontSizes: {
     xs: '0.8125rem',
     sm: '0.875rem',
@@ -217,7 +217,7 @@ export const theme = createTheme({
     xl: '1.25rem',
   },
   headings: {
-    fontFamily: "'Onest Variable', system-ui, sans-serif",
+    fontFamily: "'Onest Variable', 'Currency Signs', system-ui, sans-serif",
     fontWeight: '700',
     sizes: {
       h1: {

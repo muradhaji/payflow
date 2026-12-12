@@ -22,7 +22,11 @@ import { signOut } from '../../../features/auth/signOut';
 import { useAuth } from '../../../hooks/useAuth';
 
 import DeleteUserModal from '../DeleteUser/DeleteUserModal';
+import CurrencyControl from './CurrencyControl';
+import CurrencyModal from './CurrencyModal';
 import ThemeControl from './ThemeControl';
+
+import { useCurrencyChange } from './useCurrencyChange';
 
 import classes from './AccountMenu.module.css';
 
@@ -46,7 +50,7 @@ interface AccountMenuProps {
   onClose: () => void;
 }
 
-// Language, theme and the account actions: under the header's button on wide
+// Language, currency, theme and the account actions: under the header's button on wide
 // screens, a sheet at the bottom on phones. Logged out it has no account
 // actions, only Log in and Sign up.
 function AccountMenu({ opened, onClose }: AccountMenuProps) {
@@ -56,6 +60,8 @@ function AccountMenu({ opened, onClose }: AccountMenuProps) {
 
   const { modalOpened } = useAppSelector((state) => state.auth.delete);
   const [deleteAccount, { isLoading }] = useDeleteAccountMutation();
+
+  const currencyChange = useCurrencyChange(onClose);
 
   const handleLogout = (everywhere: boolean) => {
     onClose();
@@ -122,6 +128,15 @@ function AccountMenu({ opened, onClose }: AccountMenuProps) {
           />
         </Setting>
 
+        {isAuthenticated && (
+          <Setting label={t('accountMenu.currency')}>
+            <CurrencyControl
+              onChoose={currencyChange.choose}
+              disabled={currencyChange.isLoading}
+            />
+          </Setting>
+        )}
+
         <Setting label={t('accountMenu.theme')}>
           <ThemeControl />
         </Setting>
@@ -174,6 +189,8 @@ function AccountMenu({ opened, onClose }: AccountMenuProps) {
           )}
         </div>
       </Modal>
+
+      <CurrencyModal {...currencyChange.modalProps} />
 
       <DeleteUserModal
         opened={modalOpened}

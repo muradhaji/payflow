@@ -37,9 +37,11 @@ import utilStyles from '../../../styles/utils.module.css';
 import AmountInput from '../../common/Amount/AmountInput';
 import PageHeader from '../../common/PageHeader/PageHeader';
 
+import { useCurrency } from '../../../hooks/useCurrency';
 import { useFormatAmount } from '../../../utils/formatAmount';
 import { DATE_FORMATS } from '../../../constants/format';
 import {
+  hasCents,
   installmentSchema,
   VALIDATION,
   sumAmounts,
@@ -58,6 +60,10 @@ const AddInstallment = () => {
 
   const { t } = useTranslation();
   const formatAmount = useFormatAmount();
+  const currency = useCurrency();
+  // Only a currency without cents splits differently, so changing between
+  // the others keeps the amounts typed so far.
+  const splitCurrency = hasCents(currency) ? undefined : currency;
 
   const {
     register,
@@ -92,8 +98,8 @@ const AddInstallment = () => {
     useCallback((): MonthlyPaymentFormValues[] => {
       if (!amount || !monthCount || !startDate) return [];
 
-      return buildSchedule(amount, monthCount, startDate);
-    }, [amount, monthCount, startDate]);
+      return buildSchedule(amount, monthCount, startDate, splitCurrency);
+    }, [amount, monthCount, startDate, splitCurrency]);
 
   useEffect(() => {
     replace(generateMonthlyPayments());

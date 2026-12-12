@@ -311,6 +311,7 @@ export const en = {
   },
   accountMenu: {
     language: 'Language',
+    currency: 'Currency',
     theme: 'Theme',
     themes: {
       auto: 'Auto',
@@ -387,6 +388,10 @@ export const en = {
   },
   notifications: {
     api: {
+      currency: {
+        success: 'Currency changed to {{currency}}.',
+        error: 'The currency could not be changed.',
+      },
       completePayments: {
         success: 'Payments completed successfully.',
         error: 'Failed to complete payments.',
@@ -412,6 +417,13 @@ export const en = {
     },
   },
   modals: {
+    currency: {
+      title: 'Change currency to {{currency}}?',
+      message:
+        'Only the sign changes, amounts are not converted: {{from}} will show as {{to}}.',
+      cancel: 'Cancel',
+      confirm: 'Change',
+    },
     installment: {
       delete: {
         title: 'Delete payment',

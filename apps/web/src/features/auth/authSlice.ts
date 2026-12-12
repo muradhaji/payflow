@@ -11,8 +11,21 @@ const setCredentials = (
   state: typeof authInitialState,
   { payload }: PayloadAction<AuthResponse>
 ) => {
-  state.user = { _id: payload._id, username: payload.username };
+  state.user = {
+    _id: payload._id,
+    username: payload.username,
+    currency: payload.currency,
+  };
   state.sessionExpired = false;
+};
+
+// GET and PATCH /api/auth/me. An answer that arrives after a logout must not
+// log the user in again.
+const updateUser = (
+  state: typeof authInitialState,
+  action: PayloadAction<AuthResponse>
+) => {
+  if (state.user?._id === action.payload._id) setCredentials(state, action);
 };
 
 const authSlice = createSlice({
@@ -37,7 +50,9 @@ const authSlice = createSlice({
         state.sessionExpired = true;
       })
       .addMatcher(apiClient.endpoints.login.matchFulfilled, setCredentials)
-      .addMatcher(apiClient.endpoints.signup.matchFulfilled, setCredentials);
+      .addMatcher(apiClient.endpoints.signup.matchFulfilled, setCredentials)
+      .addMatcher(apiClient.endpoints.getMe.matchFulfilled, updateUser)
+      .addMatcher(apiClient.endpoints.updateMe.matchFulfilled, updateUser);
   },
 });
 

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Button, Card, Flex, Grid, Paper, Text } from '@mantine/core';
+import { Button, Card, Flex, Paper, Text } from '@mantine/core';
 import {
   IconChevronDown,
   IconChevronLeft,
@@ -9,6 +9,8 @@ import {
 import { useMediaQuery } from '@mantine/hooks';
 import Amount from '../../common/Amount/Amount';
 import { useTranslation } from 'react-i18next';
+
+import classes from './MonthlyStats.module.css';
 
 interface MonthlyData {
   label: string;
@@ -108,26 +110,24 @@ const MonthlyStats = ({ data }: MonthlyStatsProps) => {
         </Flex>
 
         {currentYearData.months.length > 0 ? (
-          <Grid flex={1} gutter='xs'>
+          <div className={classes.months}>
             {currentYearData.months.map((month) => (
-              <Grid.Col
+              <Paper
                 key={month.label}
-                span={{
-                  base: 12 / Math.min(currentYearData.months.length, 3),
-                  xs: 12 / Math.min(currentYearData.months.length, 4),
-                }}
+                px={4}
+                py='xs'
+                radius='md'
+                bg='var(--pf-selected)'
               >
-                <Paper px={4} py='xs' radius='md' bg='var(--pf-selected)'>
-                  <Text ta='center' size='sm' fw={500}>
-                    {month.label}
-                  </Text>
-                  <Text ta='center' size='xs' fw={600}>
-                    <Amount value={month.amount} />
-                  </Text>
-                </Paper>
-              </Grid.Col>
+                <Text ta='center' size='sm' fw={500}>
+                  {month.label}
+                </Text>
+                <Text ta='center' size='xs' fw={600}>
+                  <Amount value={month.amount} />
+                </Text>
+              </Paper>
             ))}
-          </Grid>
+          </div>
         ) : (
           <Flex flex={1} align='center' justify='center'>
             <Text c='dimmed' ta='center'>

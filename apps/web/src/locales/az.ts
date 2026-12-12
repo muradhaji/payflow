@@ -314,6 +314,7 @@ export const az = {
   },
   accountMenu: {
     language: 'Dil',
+    currency: 'Valyuta',
     theme: 'Tema',
     themes: {
       auto: 'Avto',
@@ -390,6 +391,10 @@ export const az = {
   },
   notifications: {
     api: {
+      currency: {
+        success: 'Valyuta dəyişdirildi: {{currency}}.',
+        error: 'Valyutanı dəyişmək mümkün olmadı.',
+      },
       completePayments: {
         success: 'Ödənişlər uğurla tamamlandı.',
         error: 'Ödənişləri tamamlamaq mümkün olmadı.',
@@ -415,6 +420,13 @@ export const az = {
     },
   },
   modals: {
+    currency: {
+      title: 'Valyuta dəyişdirilsin: {{currency}}?',
+      message:
+        'Yalnız işarə dəyişir, məbləğlər çevrilmir: {{from}} əvəzinə {{to}} görünəcək.',
+      cancel: 'Ləğv et',
+      confirm: 'Dəyiş',
+    },
     installment: {
       delete: {
         title: 'Ödənişi sil',
