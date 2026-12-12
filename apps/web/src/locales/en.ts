@@ -103,10 +103,6 @@ export const en = {
     },
     filteredPaymentsTable: {
       accordionLabel: 'SEE PAYMENTS',
-      tableHeader: {
-        date: 'Date',
-        amount: 'Amount',
-      },
     },
     paymentItem: {
       paidLabel: 'Paid: {{date}}',
@@ -278,7 +274,7 @@ export const en = {
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENTS_COUNT_MISMATCH]:
             'Number of monthly payments must equal month count.',
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENTS_TOTAL_MISMATCH]:
-            'Sum of monthly payments ({{sum}} ₼) must equal total amount ({{amount}} ₼).',
+            'Sum of monthly payments ({{sum}}) must equal total amount ({{amount}}).',
 
           [ERROR_MESSAGES.INSTALLMENT.MONTHLY_PAYMENT_DATE_REQUIRED]:
             'Payment date is required.',

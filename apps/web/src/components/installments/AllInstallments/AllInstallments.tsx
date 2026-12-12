@@ -32,8 +32,6 @@ const AllInstallments = () => {
               leftSection={<IconLibraryPlus size={18} />}
               component={Link}
               to='/payments/add'
-              variant='filled'
-              size='xs'
             >
               {t('buttons.installment.add.label')}
             </Button>
@@ -44,7 +42,6 @@ const AllInstallments = () => {
       <Skeleton visible={fetchInstallmentsLoading}>
         {installments.length === 0 ? (
           <EmptyState
-            icon
             title={t('components.installments.all.empty.title')}
             description={t('components.installments.all.empty.description')}
           />

@@ -126,8 +126,6 @@ const Filters = () => {
               leftSection={<IconLibraryPlus size={18} />}
               component={Link}
               to='/payments/add'
-              variant='filled'
-              size='xs'
             >
               <span>{t('buttons.installment.add.label')}</span>
             </Button>

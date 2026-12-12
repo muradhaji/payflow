@@ -1,4 +1,6 @@
 import { Card, Group, Text } from '@mantine/core';
+
+import Amount from '../../common/Amount/Amount';
 import {
   FILTER_COLORS,
   type FilterType,
@@ -15,12 +17,12 @@ const FilterHeader = ({ title, amount, type }: FilterHeaderProps) => {
 
   return (
     <Card mb='md' px='md' py='sm'>
-      <Group justify='space-between' gap='md' wrap='wrap'>
+      <Group justify='space-between' gap='4px 16px' wrap='wrap'>
         <Text size='lg' fw={700} tt='uppercase'>
           {title}
         </Text>
-        <Text size='md' fw={700} c={color}>
-          {amount}₼
+        <Text size='lg' fw={700} c={color}>
+          <Amount value={amount} />
         </Text>
       </Group>
     </Card>

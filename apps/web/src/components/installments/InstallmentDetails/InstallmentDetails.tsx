@@ -27,8 +27,7 @@ import {
 import PageHeader from '../../common/PageHeader/PageHeader';
 import EmptyState from '../../common/EmptyState/EmptyState';
 import InstallmentCard from '../InstallmentCard/InstallmentCard';
-import PaidPayments from './PaidPayments';
-import UnpaidPayments from './UnpaidPayments';
+import PaymentsCard from './PaymentsCard';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 
 import utilStyles from '../../../styles/utils.module.css';
@@ -101,28 +100,26 @@ const InstallmentDetails = () => {
             active: true,
           },
         ]}
-        actions={[
-          <Button
-            key='edit'
-            component={Link}
-            to={`/payments/edit/${id}`}
-            variant='light'
-            size='xs'
-            leftSection={<IconEdit size={16} />}
-          >
-            {t('buttons.installment.edit.label')}
-          </Button>,
-          <Button
-            key='delete'
-            variant='light'
-            color='danger'
-            size='xs'
-            onClick={() => setDeleteModalOpened(true)}
-            leftSection={<IconTrash size={16} />}
-          >
-            {t('buttons.installment.delete.label')}
-          </Button>,
-        ]}
+        actions={
+          <>
+            <Button
+              component={Link}
+              to={`/payments/edit/${id}`}
+              variant='soft'
+              leftSection={<IconEdit size={16} />}
+            >
+              {t('buttons.installment.edit.label')}
+            </Button>
+            <Button
+              variant='light'
+              color='danger'
+              onClick={() => setDeleteModalOpened(true)}
+              leftSection={<IconTrash size={16} />}
+            >
+              {t('buttons.installment.delete.label')}
+            </Button>
+          </>
+        }
       />
 
       <ConfirmDeleteModal
@@ -159,13 +156,26 @@ const InstallmentDetails = () => {
 
             <Grid.Col span={{ base: 12, xs: 6, md: 8 }}>
               <Stack gap='md'>
-                <PaidPayments installment={selectedInstallment} />
-                <UnpaidPayments installment={selectedInstallment} />
+                <PaymentsCard
+                  title={t('components.paymentsCard.paid.cardTitle')}
+                  emptyText={t('components.paymentsCard.paid.empty.title')}
+                  installment={selectedInstallment}
+                  paid
+                />
+                <PaymentsCard
+                  title={t('components.paymentsCard.unpaid.cardTitle')}
+                  emptyText={t('components.paymentsCard.unpaid.empty.title')}
+                  installment={selectedInstallment}
+                  paid={false}
+                />
               </Stack>
             </Grid.Col>
           </Grid>
         ) : (
-          <EmptyState icon title description />
+          <EmptyState
+            title={t('components.emptyState.default.title')}
+            description={t('components.emptyState.default.description')}
+          />
         )}
       </Skeleton>
     </>

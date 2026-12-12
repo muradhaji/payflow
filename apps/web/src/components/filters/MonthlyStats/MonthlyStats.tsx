@@ -1,14 +1,13 @@
 import { useState, useMemo } from 'react';
-import { Button, Flex, Grid, Paper, Text } from '@mantine/core';
+import { Button, Card, Flex, Grid, Paper, Text } from '@mantine/core';
 import {
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
   IconChevronUp,
-  IconFolderX,
 } from '@tabler/icons-react';
 import { useMediaQuery } from '@mantine/hooks';
-import EmptyState from '../../common/EmptyState/EmptyState';
+import Amount from '../../common/Amount/Amount';
 import { useTranslation } from 'react-i18next';
 
 interface MonthlyData {
@@ -58,7 +57,7 @@ const MonthlyStats = ({ data }: MonthlyStatsProps) => {
   };
 
   return (
-    <Paper p='md' bg='var(--pf-panel)'>
+    <Card p={{ base: 'lg', sm: 'xl' }}>
       <Flex
         direction={{ base: 'column', xs: 'row' }}
         align={{ xs: 'stretch' }}
@@ -113,14 +112,17 @@ const MonthlyStats = ({ data }: MonthlyStatsProps) => {
             {currentYearData.months.map((month) => (
               <Grid.Col
                 key={month.label}
-                span={12 / Math.min(currentYearData.months.length, 4)}
+                span={{
+                  base: 12 / Math.min(currentYearData.months.length, 3),
+                  xs: 12 / Math.min(currentYearData.months.length, 4),
+                }}
               >
                 <Paper px={4} py='xs' radius='md' bg='var(--pf-selected)'>
                   <Text ta='center' size='sm' fw={500}>
                     {month.label}
                   </Text>
                   <Text ta='center' size='xs' fw={600}>
-                    {month.amount.toLocaleString()} ₼
+                    <Amount value={month.amount} />
                   </Text>
                 </Paper>
               </Grid.Col>
@@ -128,17 +130,13 @@ const MonthlyStats = ({ data }: MonthlyStatsProps) => {
           </Grid>
         ) : (
           <Flex flex={1} align='center' justify='center'>
-            <EmptyState
-              icon={<IconFolderX size={32} color='var(--pf-muted)' />}
-              description={t('components.monthlyStats.empty.description', {
-                year,
-              })}
-              my='0'
-            />
+            <Text c='dimmed' ta='center'>
+              {t('components.monthlyStats.empty.description', { year })}
+            </Text>
           </Flex>
         )}
       </Flex>
-    </Paper>
+    </Card>
   );
 };
 

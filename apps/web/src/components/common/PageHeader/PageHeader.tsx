@@ -14,10 +14,10 @@ type BreadcrumbItem = {
 type Props = {
   title: string;
   breadcrumbs?: BreadcrumbItem[];
-  actions?: ReactNode | ReactNode[];
+  actions?: ReactNode;
 };
 
-const PageHeader = ({ title, breadcrumbs = [], actions = [] }: Props) => {
+const PageHeader = ({ title, breadcrumbs = [], actions }: Props) => {
   return (
     <Box mb='lg' className={utilStyles.noSelect}>
       {breadcrumbs.length > 0 && (
@@ -40,16 +40,12 @@ const PageHeader = ({ title, breadcrumbs = [], actions = [] }: Props) => {
         direction={{ base: 'column', sm: 'row' }}
         justify='space-between'
         align={{ base: 'stretch', sm: 'center' }}
-        gap='xs'
+        gap='md'
       >
-        <Title order={2}>{title}</Title>
+        <Title order={1}>{title}</Title>
         {actions && (
           <Flex justify='flex-end' wrap='wrap' gap='xs'>
-            {Array.isArray(actions) ? (
-              actions.map((action, index) => <Box key={index}>{action}</Box>)
-            ) : (
-              <Box>{actions}</Box>
-            )}
+            {actions}
           </Flex>
         )}
       </Flex>

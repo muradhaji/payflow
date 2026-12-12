@@ -15,7 +15,7 @@ import { DatePickerInput } from '@mantine/dates';
 
 import {
   Button,
-  Loader,
+  Card,
   LoadingOverlay,
   NumberInput,
   TextInput,
@@ -26,7 +26,7 @@ import {
   Box,
 } from '@mantine/core';
 
-import { IconCalendarClock, IconCheck, IconX } from '@tabler/icons-react';
+import { IconCheck, IconX } from '@tabler/icons-react';
 
 import { useTranslation } from 'react-i18next';
 import { showNotification } from '@mantine/notifications';
@@ -34,9 +34,10 @@ import { showNotification } from '@mantine/notifications';
 import { useCreateInstallmentMutation } from '../../../api/client';
 import utilStyles from '../../../styles/utils.module.css';
 
+import AmountInput from '../../common/Amount/AmountInput';
 import PageHeader from '../../common/PageHeader/PageHeader';
-import EmptyState from '../../common/EmptyState/EmptyState';
 
+import { useFormatAmount } from '../../../utils/formatAmount';
 import { DATE_FORMATS } from '../../../constants/format';
 import {
   installmentSchema,
@@ -56,6 +57,7 @@ const AddInstallment = () => {
     useCreateInstallmentMutation();
 
   const { t } = useTranslation();
+  const formatAmount = useFormatAmount();
 
   const {
     register,
@@ -132,8 +134,8 @@ const AddInstallment = () => {
         message: t(
           `forms.installment.errors.form.${errors.monthlyPayments?.root.message}`,
           {
-            sum: sumAmounts(monthlyPayments.map((p) => p.amount)),
-            amount: amount,
+            sum: formatAmount(sumAmounts(monthlyPayments.map((p) => p.amount))),
+            amount: formatAmount(amount),
           }
         ),
         color: 'danger',
@@ -164,16 +166,7 @@ const AddInstallment = () => {
           },
         ]}
         actions={
-          <Button
-            type='submit'
-            form='add-payment-form'
-            variant='filled'
-            size='xs'
-            loading={loading}
-            loaderProps={{
-              children: <Loader size='sm' type='dots' color='currentColor' />,
-            }}
-          >
+          <Button type='submit' form='add-payment-form' loading={loading}>
             {t('buttons.installment.add.label')}
           </Button>
         }
@@ -185,12 +178,11 @@ const AddInstallment = () => {
           loaderProps={{ children: <></> }}
           className={utilStyles.radiusMd}
         />
-        <Paper
+        <Card
           component='form'
           id='add-payment-form'
           onSubmit={handleSubmit(onFormSubmit, onFormError)}
-          p='lg'
-          bg='var(--pf-panel)'
+          p={{ base: 'lg', sm: 'xl' }}
         >
           <Grid>
             <Grid.Col span={{ base: 12, md: 6 }}>
@@ -220,7 +212,7 @@ const AddInstallment = () => {
                     control={control}
                     name='amount'
                     render={({ field }) => (
-                      <NumberInput
+                      <AmountInput
                         id='totalAmount'
                         placeholder={t(
                           'forms.installment.fields.amount.placeholder'
@@ -228,14 +220,7 @@ const AddInstallment = () => {
                         value={field.value}
                         onChange={field.onChange}
                         onBlur={field.onBlur}
-                        allowDecimal
-                        decimalScale={2}
-                        allowNegative={false}
-                        suffix=' ₼'
                         error={getErrorMessage(errors.amount)}
-                        hideControls
-                        thousandSeparator=','
-                        size='md'
                       />
                     )}
                   />
@@ -364,21 +349,13 @@ const AddInstallment = () => {
                             control={control}
                             name={`monthlyPayments.${index}.amount`}
                             render={({ field }) => (
-                              <NumberInput
+                              <AmountInput
                                 value={field.value}
                                 onChange={field.onChange}
                                 onBlur={field.onBlur}
                                 placeholder={t(
                                   'forms.installment.fields.monthlyPayments.amount.placeholder'
                                 )}
-                                suffix=' ₼'
-                                allowDecimal
-                                decimalScale={2}
-                                thousandSeparator=','
-                                allowNegative={false}
-                                hideControls
-                                className={utilStyles.flexFill}
-                                size='md'
                                 error={getErrorMessage(
                                   errors.monthlyPayments?.[index]?.amount
                                 )}
@@ -391,16 +368,13 @@ const AddInstallment = () => {
                   </Stack>
                 </Paper>
               ) : (
-                <EmptyState
-                  icon={<IconCalendarClock size={32} color='var(--pf-muted)' />}
-                  description={t(
-                    'forms.installment.fields.monthlyPayments.empty.title'
-                  )}
-                />
+                <Text c='dimmed' ta='center' my='xl'>
+                  {t('forms.installment.fields.monthlyPayments.empty.title')}
+                </Text>
               )}
             </Grid.Col>
           </Grid>
-        </Paper>
+        </Card>
       </Box>
     </Stack>
   );

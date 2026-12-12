@@ -1,4 +1,10 @@
+.button[data-size='md'] {
+  --button-height: 48px;
+  --button-padding-x: 22px;
+}
+
 .panel {
+  --pf-quiet: var(--pf-inner);
   background-color: var(--pf-panel);
 }
 

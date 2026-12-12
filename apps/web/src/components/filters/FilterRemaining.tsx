@@ -1,156 +1,21 @@
-import {
-  Badge,
-  Button,
-  Grid,
-  Loader,
-  LoadingOverlay,
-  Skeleton,
-  Tooltip,
-} from '@mantine/core';
-
-import {
-  IconFolderCheck,
-  IconSquareCheck,
-  IconSquareCheckFilled,
-} from '@tabler/icons-react';
-
 import { useTranslation } from 'react-i18next';
 
-import utilStyles from '../../styles/utils.module.css';
+import type { MonthlyPayment } from '@payflow/schemas';
 
-import FilteredPaymentsCard from './FilteredPaymentsCard/FilteredPaymentsCard';
-import PageHeader from '../common/PageHeader/PageHeader';
-import EmptyState from '../common/EmptyState/EmptyState';
-import FilterHeader from './FilterHeader/FilterHeader';
+import FilteredPayments from './FilteredPayments';
 
-import { useSelectedPayments } from '../../hooks/useSelectedPayments';
-import { useFilteredInstallments } from '../../hooks/useFilteredInstallments';
-
-import { useGetInstallmentsQuery } from '../../api/client';
-import { useSetPaymentsPaid } from '../../hooks/useSetPaymentsPaid';
-import { sumAmounts } from '@payflow/schemas';
+const isUnpaid = (p: MonthlyPayment) => !p.paid;
 
 const FilterRemaining = () => {
   const { t } = useTranslation();
 
-  const { data: installments = [], isLoading: fetchInstallmentsLoading } =
-    useGetInstallmentsQuery();
-  const { submit, isLoading: completePaymentsLoading } = useSetPaymentsPaid();
-
-  const filteredInstallments = useFilteredInstallments(
-    installments,
-    (p) => !p.paid
-  );
-
-  const {
-    isSelected,
-    isAllSelected,
-    selectedPayments,
-    selectedPaymentsAmount,
-    togglePayment,
-    togglePaymentsByInstallment,
-    toggleAll,
-    clearAll,
-  } = useSelectedPayments({ installments: filteredInstallments });
-
-  const handleSubmit = async () => {
-    await submit(selectedPayments, true);
-    clearAll();
-  };
-
   return (
-    <>
-      <PageHeader
-        title={t('components.filters.remaining.pageTitle')}
-        breadcrumbs={[
-          { label: t('breadcrumbs.payments'), to: '/payments' },
-          {
-            label: t('breadcrumbs.filterRemaining'),
-            to: '/payments/remaining',
-            active: true,
-          },
-        ]}
-        actions={[
-          <Tooltip label={t('buttons.selectAll.tooltip')}>
-            <Button
-              variant='light'
-              size='xs'
-              onClick={toggleAll}
-              leftSection={
-                isAllSelected ? <IconSquareCheckFilled /> : <IconSquareCheck />
-              }
-            >
-              {t('buttons.selectAll.label')}
-            </Button>
-          </Tooltip>,
-          <Tooltip label={t('buttons.completePayments.tooltip')}>
-            <Button
-              variant='filled'
-              size='xs'
-              onClick={handleSubmit}
-              disabled={!(selectedPaymentsAmount > 0)}
-              rightSection={
-                selectedPaymentsAmount > 0 && (
-                  <Badge variant='white'>
-                    {` ${selectedPaymentsAmount} ₼`}
-                  </Badge>
-                )
-              }
-              loading={completePaymentsLoading}
-              loaderProps={{
-                children: <Loader size='sm' type='dots' color='currentColor' />,
-              }}
-            >
-              {t('buttons.completePayments.label')}
-            </Button>
-          </Tooltip>,
-        ]}
-      />
-
-      <Skeleton visible={fetchInstallmentsLoading}>
-        {filteredInstallments.length > 0 ? (
-          <>
-            <FilterHeader
-              title={t('components.filters.remaining.totalLabel')}
-              amount={sumAmounts(
-                filteredInstallments
-                  .flatMap((i) => i.monthlyPayments)
-                  .map((p) => p.amount)
-              )}
-              type='remaining'
-            />
-
-            <Grid align='flex-start' pos={'relative'}>
-              <LoadingOverlay
-                loaderProps={{ children: <></> }}
-                visible={completePaymentsLoading}
-                className={utilStyles.radiusSm}
-              />
-              {filteredInstallments.map((installment) => (
-                <Grid.Col
-                  key={installment._id}
-                  span={{ base: 12, sm: 6, md: 4 }}
-                >
-                  <FilteredPaymentsCard
-                    {...installment}
-                    togglePayment={togglePayment}
-                    isSelected={isSelected}
-                    type='remaining'
-                    toggleAllPayments={togglePaymentsByInstallment}
-                  />
-                </Grid.Col>
-              ))}
-            </Grid>
-          </>
-        ) : (
-          <EmptyState
-            icon={<IconFolderCheck size={48} color='var(--pf-muted)' />}
-            title={t('components.filters.remaining.empty.title')}
-            description={t('components.filters.remaining.empty.description')}
-          />
-        )}
-      </Skeleton>
-    </>
+    <FilteredPayments
+      type='remaining'
+      breadcrumb={t('breadcrumbs.filterRemaining')}
+      filter={isUnpaid}
+      markPaid={true}
+    />
   );
 };
 
