@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 016](specs/016-installment-form.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 017](specs/017-home-and-login.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -145,6 +145,8 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 - **Payments page** ([spec 013](specs/013-payments-page.md)), in `components/payments/`: one `PaymentsPage` behind five routes, one per tab (`tabs.ts` decides which payments a tab lists). The month of **This month** lives in the address (`useMonthParam`). The list is mounted with a key per tab and month, so a selection never outlives what is on the screen.
 - **Dashboard** ([spec 014](specs/014-dashboard.md)), in `components/dashboard/`: the blue panel, the cards, **Due now** and the installments, each computing its numbers from the installments query. The cards use the same rule as the tabs (`tabs.ts`), so their amounts always match.
 - **Add and edit form** ([spec 016](specs/016-installment-form.md)): one `InstallmentForm`; each page gives it the starting values, the rules (a Zod resolver), how to build the schedule and what saving does.
+- **Log in and Sign up** ([spec 017](specs/017-home-and-login.md)) share `AuthPage`, which also sends a logged-in user to the dashboard.
+- **Messages about a whole form** are `FormMessage` in `components/common/`.
 - **Amount fields** are always `AmountInput`, never Mantine's `NumberInput`: that one reports "262.50" as text, which the schemas refuse.
 - **Amounts** are shown only through `formatAmount` (`utils/formatAmount.ts`), in the account's currency ([spec 012](specs/012-currency.md)).
 - **Theme:** Mantine's color scheme, `auto` by default; a choice is kept in `localStorage` under `my-app-color-scheme`.
