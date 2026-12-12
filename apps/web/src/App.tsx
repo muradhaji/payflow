@@ -25,9 +25,8 @@ import InstallmentDetails from './components/installments/InstallmentDetails/Ins
 import Layout from './components/common/Layout/Layout';
 
 import './App.css';
-import { cssVariablesResolver, PAGE_COLOR, theme } from './theme/theme';
+import { cssVariablesResolver, theme } from './theme/theme';
 import { ModalsProvider } from '@mantine/modals';
-import { useEffect } from 'react';
 
 const colorSchemeManager = localStorageColorSchemeManager({
   key: 'my-app-color-scheme',
@@ -36,22 +35,13 @@ const colorSchemeManager = localStorageColorSchemeManager({
 function App() {
   const { i18n } = useTranslation();
 
-  useEffect(() => {
-    const saved = localStorage.getItem('my-app-color-scheme');
-    const scheme = saved === 'dark' ? 'dark' : 'light';
-    const metaTheme = document.querySelector('meta[name=theme-color]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', PAGE_COLOR[scheme]);
-    }
-  }, []);
-
   return (
     <>
       <MantineProvider
         theme={theme}
         cssVariablesResolver={cssVariablesResolver}
         colorSchemeManager={colorSchemeManager}
-        defaultColorScheme='light'
+        defaultColorScheme='auto'
       >
         <Notifications position='top-center' />
         <DatesProvider settings={{ locale: i18n.language }}>

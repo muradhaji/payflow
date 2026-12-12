@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useDisclosure } from '@mantine/hooks';
-import { Text } from '@mantine/core';
+import { Text, useComputedColorScheme } from '@mantine/core';
 
+import { PAGE_COLOR } from '../../../theme/theme';
 import { useAuth } from '../../../hooks/useAuth';
 
 import AccountMenu from '../AccountMenu/AccountMenu';
@@ -15,6 +17,17 @@ import classes from './Layout.module.css';
 export default function Layout() {
   const { isAuthenticated } = useAuth();
   const [menuOpened, menu] = useDisclosure(false);
+
+  const scheme = useComputedColorScheme('light', {
+    getInitialValueInEffect: false,
+  });
+
+  // The browser's address bar follows the theme.
+  useEffect(() => {
+    document
+      .querySelector('meta[name=theme-color]')
+      ?.setAttribute('content', PAGE_COLOR[scheme]);
+  }, [scheme]);
 
   return (
     <div className={classes.shell} data-bar={isAuthenticated || undefined}>
