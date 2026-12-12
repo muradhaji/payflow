@@ -7,6 +7,8 @@ import {
   logoutAll,
   refresh,
   deleteMe,
+  getMe,
+  updateMe,
 } from '../controllers/auth.controller';
 
 import {
@@ -25,6 +27,7 @@ import {
   signupSchema,
   loginSchema,
   deleteAccountSchema,
+  updateUserSchema,
 } from '@payflow/schemas';
 
 const router = express.Router();
@@ -131,6 +134,37 @@ router.post(
 /**
  * @swagger
  * /auth/me:
+ *   get:
+ *     summary: Get the current user
+ *     tags: [Auth]
+ *     responses:
+ *       200:
+ *         description: _id, username and currency
+ *       401:
+ *         description: Unauthorized
+ *   patch:
+ *     summary: Change the current user's currency (amounts are not converted)
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - currency
+ *             properties:
+ *               currency:
+ *                 type: string
+ *                 description: ISO 4217 code of a national currency
+ *                 example: USD
+ *     responses:
+ *       200:
+ *         description: _id, username and the new currency
+ *       400:
+ *         description: CURRENCY_INVALID
+ *       401:
+ *         description: Unauthorized
  *   delete:
  *     summary: Delete current user
  *     tags: [Auth]
@@ -199,6 +233,8 @@ router.post('/logout', logout);
  */
 router.post('/logout-all', protect, logoutAll);
 
+router.get('/me', protect, getMe);
+router.patch('/me', protect, validate(updateUserSchema), updateMe);
 router.delete('/me', protect, validate(deleteAccountSchema), deleteMe);
 
 export default router;

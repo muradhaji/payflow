@@ -456,6 +456,7 @@ export const az = {
     [ERROR_MESSAGES.AUTH.TOKEN_INVALID]: 'Doğrulama tokeni yanlışdır.',
     [ERROR_MESSAGES.AUTH.REFRESH_TOKEN_INVALID]:
       'Sessiyanın vaxtı bitib. Zəhmət olmasa, yenidən daxil olun.',
+    [ERROR_MESSAGES.AUTH.CURRENCY_INVALID]: 'Bu valyuta dəstəklənmir.',
     [ERROR_MESSAGES.AUTH.REMEMBER_INVALID]:
       '"Məni xatırla" yalnız açıq və ya bağlı ola bilər.',
 

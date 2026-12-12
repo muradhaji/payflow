@@ -23,7 +23,7 @@ describe('POST /api/auth/login', () => {
     await deleteUser(user);
   });
 
-  it('answers 200 with id and username, and a working login cookie (no token in the body)', async () => {
+  it('answers 200 with id, username and currency, and a working login cookie (no token in the body)', async () => {
     const res = await login({
       username: user.username,
       password: TEST_PASSWORD,
@@ -33,6 +33,7 @@ describe('POST /api/auth/login', () => {
     expect(res.body).toEqual({
       _id: user._id,
       username: user.username,
+      currency: 'AZN',
     });
 
     const list = await api()

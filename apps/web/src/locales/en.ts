@@ -453,6 +453,7 @@ export const en = {
     [ERROR_MESSAGES.AUTH.TOKEN_INVALID]: 'Invalid authentication token.',
     [ERROR_MESSAGES.AUTH.REFRESH_TOKEN_INVALID]:
       'Your session has expired. Please log in again.',
+    [ERROR_MESSAGES.AUTH.CURRENCY_INVALID]: 'This currency is not supported.',
     [ERROR_MESSAGES.AUTH.REMEMBER_INVALID]: '"Remember me" must be on or off.',
 
     [ERROR_MESSAGES.AUTH.USER_NOT_FOUND]: 'User not found.',

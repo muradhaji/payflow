@@ -9,7 +9,7 @@ Every amount is in manats, and the sign is fixed in the web app. Someone who pay
 
 ## What
 - **One currency per account** (Murad, 2026-12-12), saved on the user in the database. Every device of the account shows the same one.
-- **Every national currency in ISO 4217** (Murad, 2026-12-12), 154 codes. Fund, metal and test codes (e.g. `XDR`, `XAU`, `XTS`) are left out: nobody pays installments in them. New accounts and today's accounts have AZN.
+- **Every national currency in ISO 4217** (Murad, 2026-12-12), 155 codes. Fund, metal and test codes (e.g. `XDR`, `XAU`, `XTS`) are left out: nobody pays installments in them. New accounts and today's accounts have AZN.
 - **A Currency control in the account menu**, between **Language** and **Theme**, only when logged in. Each option shows the code and the sign, e.g. "AZN ₼", or only the code when there is no sign, e.g. "CHF". Codes need no translation (Murad, 2026-12-12). AZN, USD, EUR, TRY, GBP and GEL come first, then all the others by code.
 - **Only the sign changes; amounts are not converted** (Murad, 2026-12-12). Because that can be misread, a dialog says so before the change, with one of the user's own totals as the example: "Only the sign changes, amounts are not converted: 2,399.88 ₼ will show as $2,399.88."
 - **No dialog when nothing can be misread:** without installments, or when the amounts look the same after the change (USD and CAD are both `$`), the currency changes at once.
@@ -31,7 +31,7 @@ Every amount is in manats, and the sign is fixed in the web app. Someone who pay
 10. The [smoke test](../smoke-test.md) passes on production.
 
 ## How
-- **Shared list:** `CURRENCIES` (code, sign and number of decimals) in `@payflow/schemas`, with a `currencySchema` and a `Currency` type, checked against the official ISO 4217 table when it is written. The API validates with it and the web app builds its menu and signs from it, so the two can't differ. The browser's own list (`Intl`) is not used: it differs between browsers and versions and contains currencies that no longer exist.
+- **Shared list:** `CURRENCIES` (code and sign) and `hasCents` in `@payflow/schemas`, with a `currencySchema` and a `Currency` type, checked against the ISO 4217 table (as published on Wikipedia). The API validates with it and the web app builds its menu and signs from it, so the two can't differ. The browser's own list (`Intl`) is not used: it differs between browsers and versions and contains currencies that no longer exist.
 - **Storage:** `currency` on the user model, an enum with the default `AZN`. Mongoose fills the default when it reads an older user, so production needs no migration.
 - **API:** `GET /api/auth/me` and `PATCH /api/auth/me` answer `{ _id, username, currency }`; login and sign-up answer the same body. The path is already used by `DELETE /api/auth/me`.
 - **Why `GET /me`:** the web app keeps the user in `localStorage` and does not ask for it again. Without this request, people who are already logged in would have no currency, and a change on one device would never reach another. The app asks once at start, shows the stored currency meanwhile (AZN if there is none), and updates it from the answer. Nobody has to log in again.
@@ -40,10 +40,10 @@ Every amount is in manats, and the sign is fixed in the web app. Someone who pay
 - **A second, tiny font for the signs.** Onest has no glyph for `₾ ₹ ₩ ₪ ₫ ₱ ₦ ₡ ₲ ₭ ₮ ₵`, so browsers would take them from a system font that looks different on each device. Inter has all twelve in every weight and looks close to Onest (tried on a test page). A subset with only these signs is 4 KB; it is kept in the repo with its license (SIL Open Font License) and the command that made it, and listed after Onest in `fontFamily`. The browser downloads it only when a page shows one of these signs.
 - **Six currencies show their code instead of a sign:** AFN, AMD, BDT, KGS, KHR and THB. Their signs are in neither font (most belong to another script, and the Afghan one is written right to left, which would mix up the amount). About 54 currencies have no sign of their own and show the code too.
 - **Shared signs:** about 30 currencies use `$`, and a few share `£`, `¥` or `kr`. An account has one currency, so amounts keep the plain sign, as people write it at home; the menu shows the code next to it.
-- **The menu is the browser's own select**, as in the mockup. Phones open their system picker, and on a computer typing "US" jumps to USD, because each option starts with the code. So a list of 154 needs no search field of its own.
-- **Decimals:** the API keeps its rule of at most 2 decimals for every currency, so changing the currency never makes a stored amount invalid. Only showing amounts and splitting a total look at the currency: with a currency without cents and a whole total, `splitAmount` and the edit form's rebuild use whole units.
+- **The menu is the browser's own select**, as in the mockup. Phones open their system picker, and on a computer typing "US" jumps to USD, because each option starts with the code. So a list of 155 needs no search field of its own.
+- **Decimals:** the API keeps its rule of at most 2 decimals for every currency, so changing the currency never makes a stored amount invalid. Only showing amounts and splitting a total look at the currency: with a currency without cents and a whole total of at least 1 per payment, `splitAmount` and the edit form's rebuild use whole units.
 - **Why not per installment:** the dashboard adds all installments up, and a sum of manats and dollars means nothing without exchange rates.
-- **Texts**, English from the mockup, Azerbaijani proposed by Claude and **waiting for Murad's check**:
+- **Texts**, English from the mockup, Azerbaijani proposed by Claude and confirmed with the spec (Murad, 2026-12-12):
 
 | Where | English | Azerbaijani |
 |---|---|---|
@@ -59,6 +59,6 @@ Every amount is in manats, and the sign is fixed in the web app. Someone who pay
 - **Rollback:** promote the previous Vercel deployment and revert T2; amounts show the manat again and the saved choice stays unused. T1 can stay or be reverted on its own.
 
 ## Tasks
-- [ ] T1 Library and API: `CURRENCIES` (ISO 4217), `currencySchema` and `CURRENCY_INVALID` (with en and az texts); splitting in whole units for currencies without cents; `currency` on the user; `GET` and `PATCH /api/auth/me`; login and sign-up answer the currency; Swagger. Tests first.
+- [x] T1 Library and API: `CURRENCIES` (ISO 4217), `currencySchema` and `CURRENCY_INVALID` (with en and az texts); splitting in whole units for currencies without cents; `currency` on the user; `GET` and `PATCH /api/auth/me`; login and sign-up answer the currency; Swagger. Tests first.
 - [ ] T2 Web: the font for the signs; load the user at start; currency in `useFormatAmount`, `AmountInput` and the schedule of the add and edit forms; the **Currency** control, the dialog and the notifications in the account menu. Read the current mockup first. Manual check at 360, 768 and 1280 px, in both languages and themes, with AZN, USD, JPY, CHF and INR.
 - [ ] T3 Update the feature files in `product/` (US-PREF-03, installment rules, account menu), [`architecture.md`](../architecture.md) (API table, entities, amounts) and `roadmap.md`; add a currency step to the smoke test and run it; set status to `done`.
