@@ -1,6 +1,6 @@
 # 018 — Browser tests
 
-**Status:** in progress · **Goal:** G3 · **Affects:** web, CI · **Stories:** none change
+**Status:** done · **Goal:** G3 · **Affects:** web, CI · **Stories:** none change
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -49,4 +49,21 @@
 - [x] T1 The project `apps/web-e2e`: start script with the database guard, accounts per test, the flows of sign-up, login and adding an installment; the CI job and `ci-ok`.
 - [x] T2 The rest of the flows: edit and delete, dashboard, **Payments** tabs, language, theme and currency.
 - [x] T3 Accessibility rules and sideways scrolling on every page, in both themes; fix what they find, or list it here if it is large. Prove that the two old bugs would fail CI.
-- [ ] T4 Update [`architecture.md`](../architecture.md) (also the line about `VITE_API_BASE_URL`, which is deleted), [`ci.md`](../ci.md), the short smoke test and `roadmap.md`; set status to `done`.
+- [x] T4 Update [`architecture.md`](../architecture.md) (also the line about `VITE_API_BASE_URL`, which is deleted), [`ci.md`](../ci.md), the short smoke test and `roadmap.md`; set status to `done`.
+
+## Retro
+
+**Went well**
+- The tests found real bugs on their first day. Typing into an amount field after Tab added to the amount instead of replacing it (262.50 and 90 gave 262.59), live since [spec 016](016-installment-form.md). The accessibility rules found a button with too little contrast, close buttons without a name, and date fields that did not tell screen readers their date.
+- 82 tests (41 in two sizes) run in about 2 minutes in CI. Proven in [PR #131](https://github.com/muradhaji/payflow/pull/131): with the two old bugs back, CI fails.
+
+**Changed on purpose**
+- The long smoke test moved to the [archive](../archive/smoke-test-2026.md) with its results; the [new one](../smoke-test.md) has 5 steps.
+
+**Surprises**
+- The first failure looked like an unstable test and was the app. It took four tries to find the cause, and two explanations given on the way were wrong; logging every event in the field ended the guessing.
+- The bug with 262.50 was described wrongly in spec 016: the old form refused it only when saving with Enter. The proof with the bug put back showed it, because the first version of the test passed anyway.
+
+**Next time**
+- A new test must be seen failing, against the bug it is for, before it counts.
+- Safari (WebKit) is the next thing to add if iPhone users report problems.
