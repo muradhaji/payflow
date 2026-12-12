@@ -304,15 +304,33 @@ export const az = {
       },
     },
   },
+  nav: {
+    main: 'Əsas menyu',
+    home: 'PayFlow, ana səhifə',
+    dashboard: 'İcmal',
+    payments: 'Ödənişlər',
+    add: 'Əlavə et',
+    addInstallment: 'Taksit əlavə et',
+    account: 'Hesab',
+    menu: 'Menyu',
+    login: 'Daxil ol',
+    signup: 'Qeydiyyatdan keç',
+  },
+  accountMenu: {
+    language: 'Dil',
+    theme: 'Tema',
+    themes: {
+      light: 'Açıq',
+      dark: 'Tünd',
+    },
+    logout: 'Çıxış et',
+    logoutAll: 'Bütün cihazlarda çıxış et',
+    deleteAccount: 'Hesabı sil',
+    close: 'Bağla',
+  },
   buttons: {
     login: {
       label: 'DAXİL OL',
-    },
-    logout: {
-      label: 'ÇIXIŞ ET',
-    },
-    logoutAll: {
-      label: 'BÜTÜN CİHAZLARDA ÇIXIŞ ET',
     },
     signup: {
       label: 'QEYDİYYATDAN KEÇ',
@@ -338,12 +356,6 @@ export const az = {
         label: 'SİL',
       },
     },
-    payments: {
-      label: 'ÖDƏNİŞLƏR',
-    },
-    menu: {
-      label: 'MENYU',
-    },
     completePayments: {
       label: 'TAMAMLA',
       tooltip: 'Tamamlamaq üçün ödənişi seçin',
@@ -361,9 +373,6 @@ export const az = {
     },
     cancel: {
       label: 'LƏĞV ET',
-    },
-    deleteUser: {
-      label: 'HESABI SİL',
     },
   },
   breadcrumbs: {

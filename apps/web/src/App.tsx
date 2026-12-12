@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router-dom';
 
 import { localStorageColorSchemeManager, MantineProvider } from '@mantine/core';
 import { DatesProvider } from '@mantine/dates';
@@ -17,7 +17,6 @@ import FilterCurrent from './components/filters/FilterCurrent';
 import FilterRemaining from './components/filters/FilterRemaining';
 import FilterPaid from './components/filters/FilterPaid';
 
-import InstallmentsLayout from './components/installments/InstallmentsLayout';
 import AllInstallments from './components/installments/AllInstallments/AllInstallments';
 import AddInstallment from './components/installments/AddInstallment/AddInstallment';
 import EditInstallment from './components/installments/EditInstallment/EditInstallment';
@@ -67,7 +66,7 @@ function App() {
                   path='/payments'
                   element={
                     <PrivateRoute>
-                      <InstallmentsLayout />
+                      <Outlet />
                     </PrivateRoute>
                   }
                 >
@@ -86,8 +85,8 @@ function App() {
                     element={<InstallmentDetails />}
                   ></Route>
                 </Route>
+                <Route path='*' element={<NotFound />} />
               </Route>
-              <Route path='*' element={<NotFound />} />
             </Routes>
           </ModalsProvider>
         </DatesProvider>

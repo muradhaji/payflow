@@ -85,6 +85,9 @@ const lightRoles: Record<`--pf-${string}`, string> = {
   '--pf-danger-filled': '#C23208',
   '--pf-danger-filled-hover': '#B52C08',
   '--pf-on-danger': '#FFFFFF',
+  '--pf-bar': '#0C1033',
+  '--pf-on-bar': '#FFFFFF',
+  '--pf-bar-active': '#0C1033',
 };
 
 const darkRoles: typeof lightRoles = {
@@ -103,6 +106,9 @@ const darkRoles: typeof lightRoles = {
   '--pf-danger-filled': '#FF9B80',
   '--pf-danger-filled-hover': '#FFB09A',
   '--pf-on-danger': '#2B0D05',
+  '--pf-bar': '#262C50',
+  '--pf-on-bar': '#F2F3FF',
+  '--pf-bar-active': '#0A0C1E',
 };
 
 // Mantine's variables, pointed at the roles. The same in both schemes: only
@@ -227,7 +233,17 @@ export const theme = createTheme({
       classNames: { root: classes.panel },
     },
     Paper: { defaultProps: { radius: 'xl' } },
-    Modal: { defaultProps: { radius: 'xl' } },
+    Modal: {
+      defaultProps: {
+        radius: 'xl',
+        overlayProps: { color: '#050820', backgroundOpacity: 0.55 },
+      },
+    },
+
+    SegmentedControl: {
+      defaultProps: { radius: PILL, color: 'var(--pf-text)' },
+      classNames: { root: classes.segments, label: classes.segment },
+    },
 
     Button: { defaultProps: { radius: PILL } },
     ActionIcon: { defaultProps: { radius: PILL } },
