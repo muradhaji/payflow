@@ -1,6 +1,6 @@
 # 014 — Dashboard
 
-**Status:** in progress · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-DASH-01](../product/dashboard.md#us-dash-01-see-my-totals), [US-DASH-02](../product/dashboard.md#us-dash-02-jump-to-a-filtered-list) and [US-DASH-04](../product/dashboard.md#us-dash-04-see-payments-per-month); adds US-DASH-05 (pay what is due) and US-DASH-06 (start with nothing)
+**Status:** done · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-DASH-01](../product/dashboard.md#us-dash-01-see-my-totals), [US-DASH-02](../product/dashboard.md#us-dash-02-jump-to-a-filtered-list) and [US-DASH-04](../product/dashboard.md#us-dash-04-see-payments-per-month); adds US-DASH-05 (pay what is due) and US-DASH-06 (start with nothing)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -57,4 +57,22 @@
 
 ## Tasks
 - [x] T1 Web: the new dashboard with its empty states; the old cards and charts removed. Read the current mockup first.
-- [ ] T2 Update the feature files in `product/` (dashboard), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T2 Update the feature files in `product/` (dashboard), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- The rule behind the Payments tabs also gives the dashboard its five amounts, so the two can't disagree.
+- All the texts were in the spec's table, as the retro of [spec 013](013-payments-page.md) asked.
+- Every number on the page was compared with one computed from the API's data, and **Undo** with a copy of the payments from before.
+
+**Changed on purpose**
+- The bars scroll when a year doesn't fit; the mockup shows only six months.
+- The large amount shrinks to fit its panel, so 1,234,567.89 with a currency code stays on one line on a phone.
+
+**Surprises**
+- The product docs still warned about a date bug that [spec 006](006-dates-and-money.md) had fixed; the sentence is gone.
+
+**Next time**
+- Read the whole feature file when a spec changes it, not only the part about the change.
+- Next on the roadmap: the installment details, then the form, then home, login, sign-up and "not found".
