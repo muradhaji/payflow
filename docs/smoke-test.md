@@ -14,8 +14,9 @@ Use a throwaway account: username `smoketest01`, with a password you keep in you
 | 6 | Under **Remaining**, select one payment and mark it paid | Success notification; the payment appears under **Paid** with today's date | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
 | 7 | Under **Paid**, cancel that payment | It goes back to **Remaining** | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
 | 8 | Switch the language az ↔ en and the theme between Auto, Light and Dark | The UI updates; nothing breaks | not run | passed | passed (the switcher label looks odd; older than spec 004, to be described by Murad) | passed | passed | passed | passed | passed | passed | passed |
-| 9 | Delete the installment | It disappears from **All** | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
-| 10 | Delete the account (account menu, enter password) | You are logged out; logging in again fails | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 9 | In the account menu, change the currency to USD and confirm, then reload. Change it back to AZN. | A dialog says that amounts are not converted; then every amount shows `$`, also after the reload | – | – | – | – | – | – | – | – | – | – |
+| 10 | Delete the installment | It disappears from **All** | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
+| 11 | Delete the account (account menu, enter password) | You are logged out; logging in again fails | not run | passed | passed | passed | passed | passed | passed | passed | passed | passed |
 
 Notes on anything that failed already at baseline (so the migration is not blamed for it):
 

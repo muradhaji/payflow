@@ -6,9 +6,9 @@ An **installment** is one purchase paid over several months: a title, a total am
 As a user, I can add an installment, and the app creates the monthly schedule for me.
 - I enter a **title**, a **total amount**, a **start date** (default: the 1st of next month) and the **number of months** (default: 1).
 - The schedule appears as I type: one payment per month, on the same day of the month as the start date.
-- The total is split evenly, rounded down to the cent, and the leftover cents go to the **last** payment. Example: 100 ₼ over 3 months gives 33.33, 33.33 and 33.34.
+- The total is split evenly, rounded down to the cent, and the leftover cents go to the **last** payment. Example: 100 ₼ over 3 months gives 33.33, 33.33 and 33.34. In a currency without cents, a whole total is split into whole amounts: ¥1,000 gives 333, 333 and 334.
 - I can change each payment's amount, and its date within the same month.
-- I can only save if the payments add up exactly to the total. Otherwise I see "Sum of monthly payments (X ₼) must equal total amount (Y ₼)."
+- I can only save if the payments add up exactly to the total. Otherwise I see "Sum of monthly payments (X) must equal total amount (Y)."
 - On success I am taken to the installment's details.
 
 ## US-INST-02 See all my installments
@@ -39,7 +39,7 @@ As a user, I can delete an installment with all its payments.
 | Field | Rule |
 |---|---|
 | Title | 3–50 characters, counted and saved without the spaces around it |
-| Total amount | More than 0, at most 2 decimals, in AZN (₼) only |
+| Total amount | More than 0, at most 2 decimals, in the account's currency ([US-PREF-03](preferences.md#us-pref-03-choose-my-currency)) |
 | Number of months | Whole number, at least 1, no upper limit |
 | Dates | A real calendar day as `YYYY-MM-DD` (`2026-02-30` is rejected); shown as the same day in every time zone |
 | Monthly payments | Count equals the number of months, each amount has at most 2 decimals, and the sum equals the total exactly (no rounding errors) |

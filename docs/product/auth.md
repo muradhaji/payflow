@@ -63,6 +63,6 @@ As a user, my account is protected from someone trying many passwords. *(Added i
 
 ## Screens
 - **Log in** (`/login`) and **Sign up** (`/signup`): a centered card with the form and a link to the other form.
-- **Account menu** (the account button: top right on larger screens, last in the bottom bar on phones): shows the username, or "Menu" when logged out. It holds the language and theme controls, then **Log out**, **Log out on all devices** and **Delete account**, or **Log in** and **Sign up** when logged out. *(Since [spec 011](../specs/011-design-system.md).)*
+- **Account menu** (the account button: top right on larger screens, last in the bottom bar on phones): shows the username, or "Menu" when logged out. It holds the language, currency (only when logged in) and theme controls, then **Log out**, **Log out on all devices** and **Delete account**, or **Log in** and **Sign up** when logged out. *(Since [spec 011](../specs/011-design-system.md).)*
 - **Navigation** for logged-in users: **Dashboard**, **Payments** (opens this month's payments) and **Add installment**, in the header on larger screens and in a floating bar at the bottom on phones. Every page, also **Not found**, has the header and the footer.
 - **Delete account dialog**: a warning that all data is removed permanently, a password field, and **Cancel** and **Confirm** buttons.
