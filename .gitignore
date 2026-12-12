@@ -10,3 +10,7 @@ dist
 
 
 .nx/migrate-runs
+
+# Browser tests (apps/web-e2e)
+test-results
+playwright-report

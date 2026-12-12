@@ -4,6 +4,8 @@ dist
 node_modules
 .nx
 coverage
+test-results
+playwright-report
 
 # Imported history; kept as written
 docs/archive

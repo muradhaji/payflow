@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { NumberInput, type NumberInputProps } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +20,6 @@ const AmountInput = ({
   plain = false,
   value,
   onChange,
-  onFocus,
   onBlur,
   ...props
 }: AmountInputProps) => {
@@ -36,6 +35,8 @@ const AmountInput = ({
   // null: the user is not in the field.
   const [typed, setTyped] = useState<number | string | null>(null);
   const isFocused = typed !== null;
+  // For onChange, which can run before the field is drawn again.
+  const focusedRef = useRef(false);
 
   return (
     <NumberInput
@@ -53,14 +54,24 @@ const AmountInput = ({
       {...props}
       value={isFocused ? typed : value}
       onChange={(next) => {
-        if (isFocused) setTyped(next);
+        if (focusedRef.current) setTyped(next);
         onChange?.(next === '' ? '' : Number(next));
       }}
-      onFocus={(event) => {
-        setTyped(value ?? '');
-        onFocus?.(event);
+      // Not onFocus: the number field calls that one later, on a timer, when a
+      // change may already have come in.
+      onFocusCapture={() => {
+        focusedRef.current = true;
+        // The text must not change here (262.50 to 262.5): redrawing it drops
+        // the selection that Tab makes, and typing would then add to the
+        // amount instead of replacing it.
+        setTyped(
+          typeof value === 'number' && hasCents(currency)
+            ? value.toFixed(2)
+            : (value ?? '')
+        );
       }}
       onBlur={(event) => {
+        focusedRef.current = false;
         setTyped(null);
         onBlur?.(event);
       }}
