@@ -352,7 +352,7 @@ const AddInstallment = () => {
                                 error={getErrorMessage(
                                   errors.monthlyPayments?.[index]?.date
                                 )}
-                                className='whitespace-nowrap'
+                                className={utilStyles.noWrap}
                                 size='md'
                               />
                             )}
@@ -377,7 +377,7 @@ const AddInstallment = () => {
                                 thousandSeparator=','
                                 allowNegative={false}
                                 hideControls
-                                className='grow'
+                                className={utilStyles.flexFill}
                                 size='md'
                                 error={getErrorMessage(
                                   errors.monthlyPayments?.[index]?.amount

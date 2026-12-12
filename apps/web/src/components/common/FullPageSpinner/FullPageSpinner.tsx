@@ -1,9 +1,11 @@
 import { IconLoader } from '@tabler/icons-react';
 
+import classes from './FullPageSpinner.module.css';
+
 const FullPageSpinner = () => {
   return (
-    <div className='min-h-screen flex items-center justify-center'>
-      <IconLoader className='animate-spin w-8 h-8 text-blue-600' />
+    <div className={classes.root}>
+      <IconLoader size={32} className={classes.icon} />
     </div>
   );
 };

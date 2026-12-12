@@ -126,7 +126,7 @@ const PaymentsCard = ({
         </Flex>
       </Flex>
       {filteredPayments.length > 0 ? (
-        <Grid gutter='sm' className='relative'>
+        <Grid gutter='sm' pos='relative'>
           <LoadingOverlay
             visible={loading}
             loaderProps={{ children: <></> }}
