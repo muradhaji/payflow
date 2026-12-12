@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 012](specs/012-currency.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 013](specs/013-payments-page.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -132,7 +132,7 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 - **Login:** the client calls `/api` on the web app's own address, so the browser sends the `httpOnly` login cookie by itself ([spec 009](specs/009-cookie-auth.md)). The auth state keeps only the user (persisted, version 1); login and sign-up set it through matchers in the auth slice. `signOut` calls `POST /api/auth/logout` (or `/logout-all` for **Log out on all devices**), then clears the user, resets the cache and purges the persisted state. The login form sends `remember` from its **Remember me** box (unchecked by default).
 - **Refresh:** a `401` with `TOKEN_INVALID`, `TOKEN_NOT_PROVIDED` or `USER_NOT_FOUND` first calls `POST /api/auth/refresh` once and retries the request ([spec 010](specs/010-refresh-tokens.md)); requests that fail together share one refresh.
 - **Session expiry:** if the retry still answers such a `401`, the client dispatches `sessionExpired`: the auth slice drops the user, the cache is reset, the private routes go to **Log in**, and the login page shows the session message. Other `401`s (wrong password) do not log out.
-- **Pay and cancel:** **COMPLETE** and **CANCEL** share `useSetPaymentsPaid`; pages clear their selection after each request.
+- **Mark as paid and as unpaid** share `useSetPaymentsPaid`, which also shows **Undo** after marking as paid; pages clear their selection after each request.
 
 ## Web design system (spec 011)
 
@@ -141,7 +141,8 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 - **Tokens** live in `apps/web/src/theme/theme.ts`: the color ramps, font (Onest, bundled with the app, plus a 4 KB subset of Inter for currency signs Onest lacks), sizes, radius and component defaults, and the `--pf-*` variables for color roles with their light and dark values. Components use the roles or the `brand`, `danger` and `gray` colors, never a hex value. The one exception is the loading spinner, which shows before the theme is loaded.
 - **Button variants** on top of Mantine's: `soft` (quiet actions) and `strong` (the main action on selected payments).
 - **Shell:** `Layout` holds the header, the page, the footer, the phone bottom bar (below 768 px) and the account menu. Every route renders inside it.
-- **Shared components** in `components/common/`: `PageHeader`, `EmptyState`, `Amount` and `AmountInput`, `PaymentRows`, `SelectionActions`. The four payments views share `FilteredPayments`.
+- **Shared components** in `components/common/`: `PageHeader`, `EmptyState`, `Amount` and `AmountInput`, `PaymentRows`, `SelectionActions`.
+- **Payments page** ([spec 013](specs/013-payments-page.md)), in `components/payments/`: one `PaymentsPage` behind five routes, one per tab (`tabs.ts` decides which payments a tab lists). The month of **This month** lives in the address (`useMonthParam`). The list is mounted with a key per tab and month, so a selection never outlives what is on the screen.
 - **Amounts** are shown only through `formatAmount` (`utils/formatAmount.ts`), in the account's currency ([spec 012](specs/012-currency.md)).
 - **Theme:** Mantine's color scheme, `auto` by default; a choice is kept in `localStorage` under `my-app-color-scheme`.
 
@@ -150,7 +151,7 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 How it was built: [spec 007](specs/007-ordered-payments.md#how).
 
 - **Rule:** in each installment, the paid payments are always its earliest months, with no gap. Paying goes forward from the oldest unpaid month; cancelling goes back from the latest paid one.
-- **Library** (`libs/schemas/src/order.ts`, `schedule.ts`): `isPaidInOrder`, `payRange`, `cancelRange`; `addMonths`, `buildSchedule`, `rebuildSchedule`. They have unit tests (Vitest, `libs/schemas/test/`), the library's first; CI runs them in the `test` job.
+- **Library** (`libs/schemas/src/order.ts`, `schedule.ts`): `isPaidInOrder`, `payRange`, `cancelRange`, `blockingPayment`; `addMonths`, `buildSchedule`, `rebuildSchedule`. They have unit tests (Vitest, `libs/schemas/test/`), the library's first; CI runs them in the `test` job.
 - **API:** `PATCH /api/installments/payments` applies the request in memory, checks `isPaidInOrder` for every named installment, and answers `400 PAYMENTS_NOT_IN_ORDER` (saving nothing) when one fails.
 - **Web:** ticking a payment selects the range that must go with it (`payRange` / `cancelRange`) among the payments the page lists; unticking removes the months that depend on it. The add form uses `buildSchedule`; the edit form rebuilds from the saved payments with `rebuildSchedule`, so unpaid payments keep their ids.
 
