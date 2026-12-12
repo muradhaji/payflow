@@ -4,7 +4,7 @@ A **payment** is one monthly part of an installment. It is either paid or not pa
 
 ## US-PAY-01 Mark payments as paid
 As a user, I can select one or more unpaid payments and mark them as paid in one step.
-- I select payments with the checkbox on each row. **ALL** selects every payment on the page, and the checkbox in a card's header selects all payments of that installment.
+- I select payments with the checkbox on each row. **ALL** selects every payment on the page, and **Select all** in a card selects the listed payments of that installment (shown from two payments up).
 - Payments are paid **in order**, month by month (since [spec 007](../specs/007-ordered-payments.md)). Ticking a month also ticks the earlier unpaid months of that installment that the page lists; unticking a month also unticks the later ones.
 - The **COMPLETE** button shows the total of the selected payments. It is disabled until something is selected.
 - On success I see "Payments completed successfully.", the selection is cleared, and each payment gets **today** as its paid date (set by the server).

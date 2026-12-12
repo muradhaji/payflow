@@ -1,19 +1,18 @@
 # Preferences (`US-PREF`)
 
-Language and theme are set from the user menu. They work without logging in and are remembered **in this browser only**, not in the account.
+Language and theme are set in the account menu (see [Screens](auth.md#screens)). They work without logging in and are remembered **in this browser only**, not in the account.
 
 ## US-PREF-01 Choose the language
 As a user, I can switch the app between **Azerbaijani (AZ)** and **English (EN)**.
 - On the first visit, the app uses the browser's language if it is AZ or EN. Otherwise it uses Azerbaijani.
-- The language switch in the user menu shows the current language and lists AZ and EN.
-- Month and day names in dates follow the chosen language.
+- The **Language** control shows both languages by their own names, with the current one marked.
+- Month and day names in dates follow the chosen language, and so do amounts: `2,419.93 ₼` in English, `2 419,93 ₼` in Azerbaijani, always with 2 decimals. In the amount fields the separators follow the language too, and the cents are not padded to 2 decimals. *(Since [spec 011](../specs/011-design-system.md).)*
+- The page also tells the browser its language, for screen readers and translation.
 
 ## US-PREF-02 Choose light or dark theme
-As a user, I can switch between a light and a dark theme with the **THEME** switch in the user menu.
-- The default is **light**. It does not follow the device's dark mode setting.
+As a user, I can choose **Auto**, **Light** or **Dark** with the **Theme** control in the account menu.
+- The default is **Auto**: the app follows the device's setting, also when it changes while the app is open. *(Since [spec 011](../specs/011-design-system.md); before, the default was light.)*
 - The browser's address bar color on mobile follows the theme.
 
 ## Known bugs
-- **(bug)** The "THEME" label is always in English.
-- **(bug)** The page always declares Azerbaijani as its language (`<html lang="az">`), even in English. This affects screen readers and browser translation.
-- **(bug)** Amounts are formatted inconsistently: the monthly tiles use the browser's number format (e.g. `1,500`), and everything else shows plain numbers (`1500`).
+None known right now. The untranslated theme label, the page language that was always Azerbaijani and the inconsistent amounts were fixed in [spec 011](../specs/011-design-system.md).

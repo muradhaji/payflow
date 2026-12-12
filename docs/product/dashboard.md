@@ -1,6 +1,6 @@
 # Dashboard and filters (`US-DASH`)
 
-The **Payments** page (`/payments`) is the dashboard. It shows totals and links to filtered lists of payments. Everything is calculated in the browser from all of the user's installments.
+The **Payments** page (`/payments`, **Dashboard** in the navigation) is the dashboard. It shows totals and links to filtered lists of payments. Everything is calculated in the browser from all of the user's installments.
 
 ## US-DASH-01 See my totals
 As a user, I can see how much I owe in total, how much I have paid and how much remains.
