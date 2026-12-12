@@ -26,15 +26,15 @@ As a user, I stay logged in while I keep using the app. *(Changed in [spec 010](
 - My login is kept in a cookie that page scripts cannot read, so a malicious script can't copy it. *(Changed in [spec 009](../specs/009-cookie-auth.md); people logged in before it logged in once more.)*
 
 ## US-AUTH-04 Log out
-As a user, I can log out from the user menu.
+As a user, I can log out from the account menu.
 - If I am on a private page, I am sent to **Log in**. Otherwise I stay where I am.
 - Logging out clears the loaded installments, so the next user on the same tab never sees them. *(Fixed in [008/T2](../specs/008-api-client.md#tasks).)*
 - Logging out ends my login on the server too, so a copy of it stops working within 15 minutes. *(Changed in [spec 010](../specs/010-refresh-tokens.md).)*
-- **Log out on all devices** in the user menu ends every login of my account, on every device. *(Added in [spec 010](../specs/010-refresh-tokens.md).)*
+- **Log out on all devices** in the account menu ends every login of my account, on every device. *(Added in [spec 010](../specs/010-refresh-tokens.md).)*
 
 ## US-AUTH-05 Delete my account
 As a user, I can delete my account and all my installments.
-- I open **Delete account** from the user menu, and a dialog asks for my password.
+- I open **Delete account** from the account menu, and a dialog asks for my password.
 - On success I see a confirmation and I am logged out. **This cannot be undone.**
 - With a wrong password I see "Incorrect password." and nothing is deleted.
 
@@ -63,5 +63,6 @@ As a user, my account is protected from someone trying many passwords. *(Added i
 
 ## Screens
 - **Log in** (`/login`) and **Sign up** (`/signup`): a centered card with the form and a link to the other form.
-- **User menu** (top right of the header): shows the username when logged in, otherwise "Menu". It holds Payments, language and theme switches, then **Delete account** and **Log out**, or **Log in** when logged out.
+- **Account menu** (the account button: top right on larger screens, last in the bottom bar on phones): shows the username, or "Menu" when logged out. It holds the language and theme controls, then **Log out**, **Log out on all devices** and **Delete account**, or **Log in** and **Sign up** when logged out. *(Since [spec 011](../specs/011-design-system.md).)*
+- **Navigation** for logged-in users: **Dashboard**, **Payments** (opens this month's payments) and **Add installment**, in the header on larger screens and in a floating bar at the bottom on phones. Every page, also **Not found**, has the header and the footer.
 - **Delete account dialog**: a warning that all data is removed permanently, a password field, and **Cancel** and **Confirm** buttons.

@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-12-03 (end of [spec 007](specs/007-ordered-payments.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 011](specs/011-design-system.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -133,6 +133,17 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 - **Refresh:** a `401` with `TOKEN_INVALID`, `TOKEN_NOT_PROVIDED` or `USER_NOT_FOUND` first calls `POST /api/auth/refresh` once and retries the request ([spec 010](specs/010-refresh-tokens.md)); requests that fail together share one refresh.
 - **Session expiry:** if the retry still answers such a `401`, the client dispatches `sessionExpired`: the auth slice drops the user, the cache is reset, the private routes go to **Log in**, and the login page shows the session message. Other `401`s (wrong password) do not log out.
 - **Pay and cancel:** **COMPLETE** and **CANCEL** share `useSetPaymentsPaid`; pages clear their selection after each request.
+
+## Web design system (spec 011)
+
+- **The design** is a private [mockup](https://claude.ai/artifact/Jo6YdvdbT2vU5KAaRj6P7p), the source of truth for colors, type, spacing and layout ([why](specs/011-design-system.md#the-approved-design)). Read it before changing the UI.
+- **Styling:** the Mantine theme, Mantine props and CSS modules; nothing else. Mantine's styles are imported in `main.tsx` before the app, so the app's own classes win.
+- **Tokens** live in `apps/web/src/theme/theme.ts`: the color ramps, font (Onest, bundled with the app), sizes, radius and component defaults, and the `--pf-*` variables for color roles with their light and dark values. Components use the roles or the `brand`, `danger` and `gray` colors, never a hex value. The one exception is the loading spinner, which shows before the theme is loaded.
+- **Button variants** on top of Mantine's: `soft` (quiet actions) and `strong` (the main action on selected payments).
+- **Shell:** `Layout` holds the header, the page, the footer, the phone bottom bar (below 768 px) and the account menu. Every route renders inside it.
+- **Shared components** in `components/common/`: `PageHeader`, `EmptyState`, `Amount` and `AmountInput`, `PaymentRows`, `SelectionActions`. The four payments views share `FilteredPayments`.
+- **Amounts** are shown only through `formatAmount` (`utils/formatAmount.ts`), which takes the currency as a parameter, always AZN for now.
+- **Theme:** Mantine's color scheme, `auto` by default; a choice is kept in `localStorage` under `my-app-color-scheme`.
 
 ## Payments in order (spec 007)
 

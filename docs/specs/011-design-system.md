@@ -1,6 +1,6 @@
 # 011 — Design system and layout
 
-**Status:** in progress · **Goal:** G3 · **Affects:** web (theme, app shell, shared components, styling setup) · **Stories:** changes [US-PREF-02](../product/preferences.md#us-pref-02-choose-light-or-dark-theme); fixes [preferences known bugs](../product/preferences.md#known-bugs)
+**Status:** done · **Goal:** G3 · **Affects:** web (theme, app shell, shared components, styling setup) · **Stories:** changes [US-PREF-02](../product/preferences.md#us-pref-02-choose-light-or-dark-theme); fixes [preferences known bugs](../product/preferences.md#known-bugs)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -83,4 +83,25 @@ The Azerbaijani texts for the new wording still need Murad's check, in the spec 
 - [x] T4 Web: the app shell with the chosen navigation, responsive from 360 px; every page inside it. Manual check at 360, 768 and 1280 px.
 - [x] T5 Web: shared components (page header, empty state, `Amount`, card and list patterns); pages switched to them with their content unchanged. Status badges moved to the page specs: the mockup has none, it writes **Overdue** and **Due now** as text in the payment row, which is new content.
 - [x] T6 Web: theme control with **Auto**, **Light** and **Dark** (default Auto); translated "THEME" label (done in T4, with the new account menu); `<html lang>` follows the language. Manual check.
-- [ ] T7 Update the feature files in `product/` (US-PREF-02, known bugs, screens), [`architecture.md`](../architecture.md) (web stack and styling) and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T7 Update the feature files in `product/` (US-PREF-02, known bugs, screens), [`architecture.md`](../architecture.md) (web stack and styling) and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- The mockup came before any code, so the first direction was replaced by changing a page, not the app.
+- Small steps kept every page working: tokens, then Tailwind out, then the shell, then the shared components, each in its own pull request.
+- Sharing one page between the four payments views removed about 480 lines overall, and makes the planned tabs easier.
+
+**Changed on purpose**
+- The mockup is the source of truth for the design (Murad, 2026-12-12), so the spec holds no copied values and the repo no screenshots.
+- The shell is plain CSS modules instead of Mantine's `AppShell`.
+- Status badges were left out: the mockup shows the status as text in the payment row, which comes with the payments page.
+
+**Surprises**
+- Removing Tailwind also removed its CSS reset, which turned the logo and the dashboard cards into blue links until a small link rule replaced it.
+- The order of the stylesheets decides whether the app's classes or Mantine's win, so Mantine's are imported before the app.
+- The development database could not be reached from the network used for this work, so the local checks ran against a fake API with made-up data. The smoke test on production was the first run of the whole flow against the real API.
+
+**Next time**
+- Fix the access to the development database before the next spec that changes the API.
+- Next on the roadmap: 012 (currency).
