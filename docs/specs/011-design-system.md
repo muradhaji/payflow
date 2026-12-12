@@ -32,7 +32,7 @@
 7. Nothing else changes in behavior: the [smoke test](../smoke-test.md) passes on production.
 
 ## How
-- **Decision 1 — mockup first** (Murad, 2026-12-08). The mockup is an HTML page published as a private artifact, using the same fonts and Mantine-like components, so what Murad approves is close to what ships. The design work in Figma was dropped earlier, so the artifact is the design reference. It is private to Murad, and the implementation reads it directly, so no screenshots are kept in the repo; the values and decisions that matter are written [below](#the-approved-design).
+- **Decision 1 — mockup first** (Murad, 2026-12-08). The mockup is an HTML page published as a private artifact, using the same fonts and Mantine-like components, so what Murad approves is close to what ships. The design work in Figma was dropped earlier, so the artifact is the source of truth for the design. It is private to Murad, and the implementation reads it directly, so no screenshots are kept in the repo.
 - **Decision 2 — navigation** (Murad, 2026-12-12): desktop has a top header with **Dashboard**, **Payments**, **Add** and the account button; phones have a floating bottom bar with the same four. The sidebar from the first mockup was dropped.
 - **Decision 3 — Mantine only** (Murad, 2026-12-08). Tailwind is used in about 6 places, all of which Mantine props or a CSS module can do. One system means one place to look for a style.
 - **Decision 4 — theme follows the device** (Murad, 2026-12-08). Mantine's color scheme manager supports `auto`; the stored key stays `my-app-color-scheme`, so a user's saved choice is kept. The browser's address bar color follows the resolved theme, as today.
@@ -43,27 +43,13 @@
 - **Rollback:** web only; each task is its own pull request. Promote the previous Vercel deployment and revert the merge.
 
 ## The approved design
-Murad approved the direction called **Cobalt** (2026-12-12). Every page is in the [mockup](https://claude.ai/artifact/Jo6YdvdbT2vU5KAaRj6P7p) (private to Murad), on the canvas pages "Cobalt, desktop", "Cobalt, phone" and "Cobalt, dark". The sample data is invented. If the mockup and this spec disagree, this spec wins.
+Murad approved the direction called **Cobalt** (2026-12-12). Every page is in the [mockup](https://claude.ai/artifact/Jo6YdvdbT2vU5KAaRj6P7p) (private to Murad), on the canvas pages "Cobalt, desktop", "Cobalt, phone" and "Cobalt, dark". The sample data is invented.
+
+**The mockup is the source of truth for the design** (Murad, 2026-12-12): colors, type, spacing, layout and how each screen looks. Murad can change it at any time, so its values are not copied here, and every task that builds UI reads the current mockup first. If it changed something that is already built, that is raised with Murad and becomes a task. This spec and the page specs decide scope and behavior: what is built when, and what is kept, dropped or added.
 
 **Look:** one bold blue panel per page for the main number, soft rounded panels without borders or shadows for everything else, pill-shaped buttons, large tight headings.
 
-| Role | Light | Dark |
-|---|---|---|
-| Brand panel, main button | `#2438F5`, white text | `#2438F5`, white text |
-| Page | `#FFFFFF` | `#0A0C1E` |
-| Panel | `#F1F2FB` | `#161A33` |
-| Surface inside a panel | `#FFFFFF` | `#262C50` |
-| Text | `#0C1033` | `#F2F3FF` |
-| Muted text | `#565B7C` | `#ABB1D6` |
-| Accent text, progress | `#2438F5` | `#9CA8FF` |
-| Selected row, message | `#DFE3FF` | `#272F6B` |
-| Progress track, disabled button | `#D9DDF6` | `#323961` |
-| Input border | `#8186AF` | `#767DAD` |
-| Danger text | `#B52C08` | `#FF9B80` |
-| Danger background | `#FFE5DD` | `#43201A` |
-
-- **Font:** Onest, 400 to 800. It has every Azerbaijani letter and the `₼` sign, which several popular fonts lack (checked).
-- **Radius:** 36 px brand panel (28 px on phones), 28 px panel, 16 px rows and inputs, full for buttons and tabs. **Touch targets** are at least 44 px.
+**Font:** Onest, because it has every Azerbaijani letter and the `₼` sign, which several popular fonts lack (checked). A change of font has to pass the same check.
 
 ### What the page specs (013+) build
 This spec builds only the tokens, shell, shared components and theme control. The rest of the design is listed here so that nothing is lost or added by accident.
