@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 013](specs/013-payments-page.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 014](specs/014-dashboard.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -143,6 +143,7 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 - **Shell:** `Layout` holds the header, the page, the footer, the phone bottom bar (below 768 px) and the account menu. Every route renders inside it.
 - **Shared components** in `components/common/`: `PageHeader`, `EmptyState`, `Amount` and `AmountInput`, `PaymentRows`, `SelectionActions`.
 - **Payments page** ([spec 013](specs/013-payments-page.md)), in `components/payments/`: one `PaymentsPage` behind five routes, one per tab (`tabs.ts` decides which payments a tab lists). The month of **This month** lives in the address (`useMonthParam`). The list is mounted with a key per tab and month, so a selection never outlives what is on the screen.
+- **Dashboard** ([spec 014](specs/014-dashboard.md)), in `components/dashboard/`: the blue panel, the cards, **Due now** and the installments, each computing its numbers from the installments query. The cards use the same rule as the tabs (`tabs.ts`), so their amounts always match.
 - **Amounts** are shown only through `formatAmount` (`utils/formatAmount.ts`), in the account's currency ([spec 012](specs/012-currency.md)).
 - **Theme:** Mantine's color scheme, `auto` by default; a choice is kept in `localStorage` under `my-app-color-scheme`.
 
