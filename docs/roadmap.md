@@ -17,7 +17,7 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [008](specs/008-api-client.md) | API client and data fetching for the web app | G3 Frontend | done |
 | [009](specs/009-cookie-auth.md) | Login in an `httpOnly` cookie instead of `localStorage`, with the API behind a Vercel rewrite | G2 Backend | done |
 | [010](specs/010-refresh-tokens.md) | Refresh tokens: 15-minute access tokens, rotating 30-day refresh tokens, logout that ends the login on the server, log out on all devices | G2 Backend | done |
-| [011](specs/011-design-system.md) | Design system and layout (redesign foundation): mockup first, theme tokens, one styling system, app shell, shared components, theme follows the device | G3 Frontend | in progress |
+| [011](specs/011-design-system.md) | Design system and layout (redesign foundation): mockup first, theme tokens, one styling system, app shell, shared components, theme follows the device | G3 Frontend | done |
 | 012 | Currency: one per account, saved on the user in the database and chosen in the account menu; only the sign changes, amounts are not converted (decided with the [011 design](specs/011-design-system.md#the-approved-design)) | G3 Frontend | planned |
 | 013+ | Page redesigns and feature changes (one spec each), following the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | planned |
 
