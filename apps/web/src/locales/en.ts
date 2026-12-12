@@ -313,6 +313,7 @@ export const en = {
     language: 'Language',
     theme: 'Theme',
     themes: {
+      auto: 'Auto',
       light: 'Light',
       dark: 'Dark',
     },

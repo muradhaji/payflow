@@ -82,5 +82,5 @@ The Azerbaijani texts for the new wording still need Murad's check, in the spec 
 - [x] T3 Web: remove Tailwind (classes, `@tailwind` directives, config, PostCSS setup, dependency).
 - [x] T4 Web: the app shell with the chosen navigation, responsive from 360 px; every page inside it. Manual check at 360, 768 and 1280 px.
 - [x] T5 Web: shared components (page header, empty state, `Amount`, card and list patterns); pages switched to them with their content unchanged. Status badges moved to the page specs: the mockup has none, it writes **Overdue** and **Due now** as text in the payment row, which is new content.
-- [ ] T6 Web: theme control with **Auto**, **Light** and **Dark** (default Auto); translated "THEME" label (done in T4, with the new account menu); `<html lang>` follows the language. Manual check.
+- [x] T6 Web: theme control with **Auto**, **Light** and **Dark** (default Auto); translated "THEME" label (done in T4, with the new account menu); `<html lang>` follows the language. Manual check.
 - [ ] T7 Update the feature files in `product/` (US-PREF-02, known bugs, screens), [`architecture.md`](../architecture.md) (web stack and styling) and `roadmap.md`; run the smoke test; set status to `done`.

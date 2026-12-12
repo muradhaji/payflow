@@ -262,7 +262,11 @@ export const theme = createTheme({
     },
 
     SegmentedControl: {
-      defaultProps: { radius: PILL, color: 'var(--pf-text)' },
+      defaultProps: {
+        radius: PILL,
+        color: 'var(--pf-text)',
+        withItemsBorders: false,
+      },
       classNames: { root: classes.segments, label: classes.segment },
     },
 

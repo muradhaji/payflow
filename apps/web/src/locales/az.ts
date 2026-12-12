@@ -316,6 +316,7 @@ export const az = {
     language: 'Dil',
     theme: 'Tema',
     themes: {
+      auto: 'Avto',
       light: 'Açıq',
       dark: 'Tünd',
     },

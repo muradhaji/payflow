@@ -9,6 +9,14 @@ import 'dayjs/locale/az';
 import { az } from './locales/az';
 import { en } from './locales/en';
 
+// Dates and the page itself (screen readers, hyphenation, browser
+// translation) follow the chosen language.
+const applyLanguage = () => {
+  const language = i18n.resolvedLanguage ?? 'az';
+  dayjs.locale(language);
+  document.documentElement.lang = language;
+};
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
@@ -25,13 +33,9 @@ i18n
         escapeValue: false,
       },
     },
-    () => {
-      dayjs.locale(i18n.language);
-    }
+    applyLanguage
   );
 
-i18n.on('languageChanged', (lng) => {
-  dayjs.locale(lng);
-});
+i18n.on('languageChanged', applyLanguage);
 
 export default i18n;
