@@ -24,5 +24,6 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [015](specs/015-installment-details.md) | Installment details: what is left in a blue panel, remaining payments first | G3 Frontend | done |
 | [016](specs/016-installment-form.md) | Add and edit form: one form in two panels, the sum checked while typing | G3 Frontend | done |
 | [017](specs/017-home-and-login.md) | Home, login, sign-up, not found and the delete account dialog: the last pages of the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | done |
+| [018](specs/018-browser-tests.md) | Browser tests: the app's main flows, readable colors and accessibility rules, checked on every pull request | G3 Frontend | in progress |
 
 **Later:** generate the API docs from the shared schemas, replacing today's hand-written Swagger comments; mobile app (Expo); staging environment; move the API from CommonJS to native ESM (today it loads the ESM shared library through Node 22's `require(esm)`, see [spec 004](specs/004-shared-schemas.md#how)); close Atlas `0.0.0.0/0` (options in [`architecture.md`](architecture.md#known-issues)).
