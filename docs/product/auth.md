@@ -5,13 +5,14 @@ Accounts use a **username and password** only. There is no email, no password re
 ## US-AUTH-01 Sign up
 As a visitor, I can create an account, so that my payments are saved.
 - The form has username, password and confirm password.
-- On success I am logged in and taken to **Payments**.
+- On success I am logged in and taken to the **Dashboard**.
 - If the username is taken, I see "Username already exists."
 
 ## US-AUTH-02 Log in
 As a user, I can log in with my username and password.
-- On success I am taken to **Payments**.
-- If I am already logged in and open `/login`, I am sent to **Payments**.
+- On success I am taken to the **Dashboard**.
+- If I am already logged in and open `/login` or `/signup`, I am sent to the **Dashboard**. *(Also `/signup` since [spec 017](../specs/017-home-and-login.md).)*
+- Password managers can fill in and save the username and password.
 - The form uses the same field rules as sign-up, so even a wrong password must meet the password rules.
 - An unknown username and a wrong password show the same message, "Incorrect username or password.", so the page does not reveal which usernames exist. *(Changed in [002/T5](../specs/002-backend-hardening.md#tasks).)*
 - A **Remember me** box, unchecked by default, decides how long I stay logged in ([US-AUTH-03](#us-auth-03-stay-logged-in)). *(Added in [spec 010](../specs/010-refresh-tokens.md).)*
@@ -41,7 +42,6 @@ As a user, I can delete my account and all my installments.
 ## US-AUTH-06 Private pages
 As a visitor, I cannot see payment pages without logging in.
 - Every page under `/payments` sends a logged-out visitor to **Log in**.
-- **(bug)** A logged-in user can still open `/signup`, and the home page **Get started** button always goes there.
 
 ## US-AUTH-07 Protection against password guessing
 As a user, my account is protected from someone trying many passwords. *(Added in [002/T6](../specs/002-backend-hardening.md#tasks).)*
@@ -58,11 +58,11 @@ As a user, my account is protected from someone trying many passwords. *(Added i
 | Password | 8–20 characters, at least one letter and one digit, no spaces |
 | Confirm password | Must match the password (sign-up only) |
 
-- Field errors appear under each field. Errors from the server appear under the submit button.
+- Field errors appear under each field. Errors from the server appear in a box above the submit button, and screen readers announce them.
 - A server error belongs to its form: switching between **Log in** and **Sign up** clears it. *(Fixed in [008/T2](../specs/008-api-client.md#tasks): each form has its own request state.)*
 
 ## Screens
-- **Log in** (`/login`) and **Sign up** (`/signup`): a centered card with the form and a link to the other form.
+- **Log in** (`/login`) and **Sign up** (`/signup`): a panel with the form and a link to the other form; on large screens a blue panel stands beside it. *(Since [spec 017](../specs/017-home-and-login.md).)*
 - **Account menu** (the account button: top right on larger screens, last in the bottom bar on phones): shows the username, or "Menu" when logged out. It holds the language, currency (only when logged in) and theme controls, then **Log out**, **Log out on all devices** and **Delete account**, or **Log in** and **Sign up** when logged out. *(Since [spec 011](../specs/011-design-system.md).)*
 - **Navigation** for logged-in users: **Dashboard**, **Payments** (opens this month's payments) and **Add installment**, in the header on larger screens and in a floating bar at the bottom on phones. Every page, also **Not found**, has the header and the footer.
-- **Delete account dialog**: a warning that all data is removed permanently, a password field, and **Cancel** and **Confirm** buttons.
+- **Delete account dialog**: a warning that the account and every installment in it are removed for good, a password field, and **Cancel** and **Delete** buttons.

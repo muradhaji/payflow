@@ -52,5 +52,5 @@ As a new user, I see what to do first: a message and an **Add installment** butt
 - **(bug)** The tab is named "This month" but can show any month.
 
 ## Other pages
-- **Home** (`/`): a short intro, **Get started** (goes to Sign up) and **View other projects** (an external link to the author's site).
-- **Not found** (any unknown address): "Nothing to see here" with a button back to Home.
+- **Home** (`/`): what PayFlow does in one sentence, **Get started** (opens Sign up, or the dashboard when logged in) and **View other projects** (an external link to the author's site). *(New layout since [spec 017](../specs/017-home-and-login.md).)*
+- **Not found** (any unknown address): "404", "Nothing to see here" and a button back to Home.
