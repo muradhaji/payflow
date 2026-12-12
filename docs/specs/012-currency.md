@@ -10,7 +10,7 @@ Every amount is in manats, and the sign is fixed in the web app. Someone who pay
 ## What
 - **One currency per account** (Murad, 2026-12-12), saved on the user in the database. Every device of the account shows the same one.
 - **Six currencies**, as in the [approved mockup](011-design-system.md#the-approved-design): AZN, USD, EUR, TRY, GBP and GEL. New accounts and today's accounts have AZN.
-- **A Currency control in the account menu**, between **Language** and **Theme**, only when logged in. Each option shows the sign, the name and the code, e.g. "₼ Azerbaijani manat (AZN)".
+- **A Currency control in the account menu**, between **Language** and **Theme**, only when logged in. Each option shows only the sign and the code, e.g. "₼ AZN": people know the code of their own currency, and codes need no translation (Murad, 2026-12-12).
 - **Only the sign changes; amounts are not converted** (Murad, 2026-12-12). Because that can be misread, a dialog says so before the change, with one of the user's own totals as the example: "Only the sign changes, amounts are not converted: 2,399.88 ₼ will show as $2,399.88."
 - **No dialog without installments:** there is nothing to misread, so the currency changes at once.
 - **After the change** every amount, amount field and message with an amount uses the new sign without a reload, and a notification confirms it. If saving fails, the old currency stays and an error shows.
@@ -41,16 +41,10 @@ Every amount is in manats, and the sign is fixed in the web app. Someone who pay
 | Where | English | Azerbaijani |
 |---|---|---|
 | Menu label | Currency | Valyuta |
-| AZN | Azerbaijani manat | Azərbaycan manatı |
-| USD | US dollar | ABŞ dolları |
-| EUR | Euro | Avro |
-| TRY | Turkish lira | Türk lirəsi |
-| GBP | British pound | Britaniya funtu |
-| GEL | Georgian lari | Gürcü larisi |
-| Dialog title | Change currency to US dollar? | Valyuta dəyişdirilsin: ABŞ dolları? |
+| Dialog title | Change currency to USD? | Valyuta dəyişdirilsin: USD? |
 | Dialog text | Only the sign changes, amounts are not converted: 2,399.88 ₼ will show as $2,399.88. | Yalnız işarə dəyişir, məbləğlər çevrilmir: 2 399,88 ₼ əvəzinə 2 399,88 $ görünəcək. |
 | Dialog buttons | Cancel / Change | Ləğv et / Dəyiş |
-| Success | Currency changed to US dollar. | Valyuta dəyişdirildi: ABŞ dolları. |
+| Success | Currency changed to USD. | Valyuta dəyişdirildi: USD. |
 | Error | The currency could not be changed. | Valyutanı dəyişmək mümkün olmadı. |
 
 - **Tests first** for the API, as in specs 005–010.
