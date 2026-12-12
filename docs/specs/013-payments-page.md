@@ -1,6 +1,6 @@
 # 013 — Payments page
 
-**Status:** draft · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-DASH-02](../product/dashboard.md#us-dash-02-jump-to-a-filtered-list), [US-DASH-03](../product/dashboard.md#us-dash-03-look-at-another-month), [US-INST-02](../product/installments.md#us-inst-02-see-all-my-installments), [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid) and [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment); fixes a [dashboard known bug](../product/dashboard.md#known-bugs)
+**Status:** done · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-DASH-02](../product/dashboard.md#us-dash-02-jump-to-a-filtered-list), [US-DASH-03](../product/dashboard.md#us-dash-03-look-at-another-month), [US-INST-02](../product/installments.md#us-inst-02-see-all-my-installments), [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid) and [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment); fixes a [dashboard known bug](../product/dashboard.md#known-bugs)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -68,4 +68,25 @@
 - [x] T1 Web: the new words in the whole app, in both languages, including errors and messages; the dashboard's title.
 - [x] T2 Web: the Payments page with its tabs, month arrows and address, cards, row statuses, **All** with **Finished**, empty states. Read the current mockup first.
 - [x] T3 Library and web: the blocked rule with tests, the text with its link; **Undo** after **Mark as paid**.
-- [ ] T4 Update the feature files in `product/` (dashboard, payments, installments), [`architecture.md`](../architecture.md), the smoke test's wording and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T4 Update the feature files in `product/` (dashboard, payments, installments), [`architecture.md`](../architecture.md), the smoke test's wording and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- The shared pieces from [spec 011](011-design-system.md) made five pages into one without touching the API.
+- Changing the words first, on the old pages, kept the page's pull request about the page.
+- Each tab's total was compared with a sum computed from the API's own data, and **Undo** with a full copy of the payments from before.
+
+**Changed on purpose**
+- In Azerbaijani the progress is "5/12 ödənilib", because the ending of "5-i" changes with the number.
+- The empty **Paid** tab says "No paid payments yet": "All caught up" would be wrong there.
+- Button labels are in normal case in the whole app, as in the mockup, not only the two that changed.
+- Deleting an installment opens the **All** tab instead of the dashboard.
+
+**Surprises**
+- None in production. On phones the text of a blocked payment wraps to two lines and first touched the edge of its row; fixed before the merge.
+
+**Next time**
+- The texts in the spec's table were about a third of those that had to change (errors, dialogs, empty states). List all of them in the spec when words change.
+- An **Undo** after **Mark as unpaid** needs the API to keep or accept the original paid dates; a spec of its own if it is ever wanted.
+- Next on the roadmap: 014+ (the dashboard first).
