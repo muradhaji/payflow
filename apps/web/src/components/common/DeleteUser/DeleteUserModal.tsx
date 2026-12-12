@@ -66,7 +66,6 @@ const DeleteUserModal = ({
         <PasswordInput
           {...formRegister('password')}
           size='md'
-          radius='sm'
           mb='md'
           placeholder={t('forms.login.fields.password.placeholder')}
           disabled={confirmLoading}
@@ -88,11 +87,11 @@ const DeleteUserModal = ({
           </Button>
           <Button
             type='submit'
-            color='red'
+            color='danger'
             size='xs'
             loading={confirmLoading}
             loaderProps={{
-              children: <Loader size='sm' type='dots' color='white' />,
+              children: <Loader size='sm' type='dots' color='currentColor' />,
             }}
           >
             {t('buttons.confirm.label')}

@@ -48,7 +48,6 @@ import {
 
 import PageHeader from '../../common/PageHeader/PageHeader';
 import EmptyState from '../../common/EmptyState/EmptyState';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 
 import { DATE_FORMATS } from '../../../constants/format';
 import {
@@ -82,7 +81,6 @@ const EditInstallment = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
-  const { themedColor } = useThemeColors();
 
   // Always loaded fresh: saving sends its version (spec 005).
   const { data: selectedInstallment, isFetching: getInstallmentByIdLoading } =
@@ -188,7 +186,7 @@ const EditInstallment = () => {
       if ('data' in result) {
         showNotification({
           message: t('notifications.api.installment.edit.success'),
-          color: 'green',
+          color: 'var(--pf-accent)',
           icon: <IconCheck />,
         });
         navigate(`/payments/details/${id}`);
@@ -199,7 +197,7 @@ const EditInstallment = () => {
             (result.error as ApiError).code,
             t('notifications.api.installment.edit.error')
           ),
-          color: 'red',
+          color: 'danger',
           icon: <IconX />,
         });
         console.error(result.error);
@@ -207,7 +205,7 @@ const EditInstallment = () => {
     } catch (error) {
       showNotification({
         message: t('notifications.api.installment.edit.error'),
-        color: 'red',
+        color: 'danger',
         icon: <IconX />,
       });
       console.error(error);
@@ -224,7 +222,7 @@ const EditInstallment = () => {
             amount: amount,
           }
         ),
-        color: 'red',
+        color: 'danger',
         icon: <IconX />,
       });
     }
@@ -256,11 +254,10 @@ const EditInstallment = () => {
             type='submit'
             form='edit-payment-form'
             variant='filled'
-            color={themedColor('blue', 'blue.4')}
             size='xs'
             loading={updateInstallmentLoading}
             loaderProps={{
-              children: <Loader size='sm' type='dots' color='white' />,
+              children: <Loader size='sm' type='dots' color='currentColor' />,
             }}
           >
             {t('buttons.installment.save.label')}
@@ -285,10 +282,8 @@ const EditInstallment = () => {
           component='form'
           id='edit-payment-form'
           onSubmit={handleSubmit(onFormSubmit, onFormError)}
-          radius='md'
-          shadow='sm'
-          p='md'
-          withBorder
+          p='lg'
+          bg='var(--pf-panel)'
         >
           <Grid>
             <Grid.Col span={{ base: 12, md: 6 }}>
@@ -403,7 +398,7 @@ const EditInstallment = () => {
 
             <Grid.Col span={{ base: 12, md: 6 }}>
               {monthlyPayments.length > 0 ? (
-                <Paper p='md' radius='md' withBorder>
+                <Paper p='md' radius='lg' bg='var(--pf-inner)'>
                   <Text size='sm' fw={600} mb='sm'>
                     {t('forms.installment.fields.monthlyPayments.label')}
                   </Text>
@@ -482,7 +477,7 @@ const EditInstallment = () => {
                 </Paper>
               ) : (
                 <EmptyState
-                  icon={<IconCalendarClock size={32} color='gray' />}
+                  icon={<IconCalendarClock size={32} color='var(--pf-muted)' />}
                   description={t(
                     'forms.installment.fields.monthlyPayments.empty.title'
                   )}

@@ -19,12 +19,10 @@ import {
 
 import { useAppSelector } from '../../app/hooks';
 import { useLoginMutation, type ApiError } from '../../api/client';
-import { useThemeColors } from '../../hooks/useThemeColors';
 import { ERROR_MESSAGES, loginSchema, type LoginInput } from '@payflow/schemas';
 
 const Login = () => {
   const navigate = useNavigate();
-  const { themedColor } = useThemeColors();
   const { t } = useTranslation();
 
   const user = useAppSelector((state) => state.auth.user);
@@ -60,28 +58,20 @@ const Login = () => {
 
   return (
     <Flex flex={1} align='center' justify='center' p='md'>
-      <Card
-        p='lg'
-        bg={themedColor('white', 'dark.7')}
-        withBorder
-        bdrs='sm'
-        shadow='md'
-        w='100%'
-        maw={400}
-      >
+      <Card p='lg' w='100%' maw={400}>
         <Stack gap='xl'>
           <Title order={2} size='h2' fw={700} ta='center'>
             <Trans
               i18nKey='forms.login.title'
               components={{
-                1: <Text span c={themedColor('blue', 'blue.4')} inherit />,
-                2: <Text span c={themedColor('gray.9', 'dark.0')} inherit />,
+                1: <Text span c='brand' inherit />,
+                2: <Text span inherit />,
               }}
             />
           </Title>
 
           {sessionExpired && !apiError && (
-            <Text c={themedColor('orange.8', 'orange.4')} size='sm' ta='center'>
+            <Text c='brand' size='sm' ta='center'>
               {t('forms.login.sessionExpired')}
             </Text>
           )}
@@ -101,7 +91,6 @@ const Login = () => {
                     : null
                 }
                 disabled={loading}
-                radius='sm'
                 size='md'
               />
 
@@ -118,7 +107,6 @@ const Login = () => {
                     : null
                 }
                 disabled={loading}
-                radius='sm'
                 size='md'
               />
 
@@ -134,16 +122,16 @@ const Login = () => {
                 size='sm'
                 loading={loading}
                 loaderProps={{
-                  children: <Loader size='sm' type='dots' color='white' />,
+                  children: (
+                    <Loader size='sm' type='dots' color='currentColor' />
+                  ),
                 }}
-                color={themedColor('blue', 'blue.4')}
-                radius='sm'
               >
                 {t(`buttons.login.label`)}
               </Button>
 
               {apiError && (
-                <Text c='red' size='sm'>
+                <Text c='danger' size='sm'>
                   {t(`apiErrorMessages.${apiError}`, {
                     defaultValue: t(
                       `apiErrorMessages.${ERROR_MESSAGES.UNKNOWN}`
@@ -158,7 +146,7 @@ const Login = () => {
                   size='sm'
                   component={Link}
                   to='/signup'
-                  c={themedColor('blue', 'blue.4')}
+                  c='brand'
                   style={{ cursor: 'pointer', textDecoration: 'underline' }}
                 >
                   {t('forms.login.signupLink')}

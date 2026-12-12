@@ -82,20 +82,20 @@ const FilterPaid = () => {
           <Tooltip label={t('buttons.cancelPayments.tooltip')}>
             <Button
               variant='filled'
-              color='red'
+              color='danger'
               size='xs'
               onClick={handleSubmit}
               disabled={!(selectedPaymentsAmount > 0)}
               rightSection={
                 selectedPaymentsAmount > 0 && (
-                  <Badge variant='white' color='red'>
+                  <Badge variant='white' color='danger'>
                     {` ${selectedPaymentsAmount} ₼`}
                   </Badge>
                 )
               }
               loading={cancelPaymentsLoading}
               loaderProps={{
-                children: <Loader size='sm' type='dots' color='white' />,
+                children: <Loader size='sm' type='dots' color='currentColor' />,
               }}
             >
               {t('buttons.cancelPayments.label')}

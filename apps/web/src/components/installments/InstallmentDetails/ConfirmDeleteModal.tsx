@@ -37,12 +37,12 @@ const ConfirmDeleteModal = ({
           {t('buttons.cancel.label')}
         </Button>
         <Button
-          color='red'
+          color='danger'
           size='xs'
           onClick={onConfirm}
           loading={confirmLoading}
           loaderProps={{
-            children: <Loader size='sm' type='dots' color='white' />,
+            children: <Loader size='sm' type='dots' color='currentColor' />,
           }}
         >
           {t('buttons.confirm.label')}

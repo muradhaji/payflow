@@ -6,24 +6,21 @@ import { Card, Group, Text, ActionIcon, Tooltip, Badge } from '@mantine/core';
 
 import FilteredPaymentsTable from '../FilteredPaymentsTable/FilteredPaymentsTable';
 
+import utilStyles from '../../../styles/utils.module.css';
 import type { IPaymentUpdate } from '../../../types/installment';
 
-import { useThemeColors } from '../../../hooks/useThemeColors';
+import {
+  FILTER_COLORS,
+  type FilterType,
+} from '../../../constants/filterColors';
 import type { Installment } from '@payflow/schemas';
 import { sumAmounts } from '@payflow/schemas';
-
-const colorMap: Record<string, string> = {
-  overdue: 'red.5',
-  current: 'orange.5',
-  paid: 'teal.5',
-  default: 'indigo.5',
-};
 
 interface FilteredPaymentsCardProps extends Installment {
   isSelected: (paymentId: string) => boolean;
   togglePayment: (payment: IPaymentUpdate) => void;
   toggleAllPayments: (installmentId: string) => void;
-  type: 'overdue' | 'current' | 'remaining' | 'paid' | 'all';
+  type: FilterType;
 }
 
 const FilteredPaymentsCard = ({
@@ -36,24 +33,24 @@ const FilteredPaymentsCard = ({
   type,
 }: FilteredPaymentsCardProps) => {
   const { t } = useTranslation();
-  const { themedColor } = useThemeColors();
-
-  const color =
-    type === 'remaining'
-      ? themedColor('dark.5', 'gray.3')
-      : (colorMap[type] ?? colorMap.default);
+  const color = FILTER_COLORS[type];
 
   const handleToggleAll = (): void => {
     toggleAllPayments(installmentId);
   };
 
   return (
-    <Card shadow='sm' radius='sm' padding='md' withBorder>
-      <Group justify='space-between' align='center' mb='md'>
+    <Card padding='md'>
+      <Group justify='space-between' align='center' wrap='nowrap' mb='md'>
         <Text fw={600} size='lg'>
           {title}
         </Text>
-        <Group align='center' gap='xs'>
+        <Group
+          align='center'
+          gap='xs'
+          wrap='nowrap'
+          className={utilStyles.noShrink}
+        >
           <Badge size='lg' variant='light' color={color}>
             {sumAmounts(monthlyPayments.map((p) => p.amount))} ₼
           </Badge>

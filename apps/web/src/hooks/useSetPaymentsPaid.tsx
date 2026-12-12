@@ -27,7 +27,7 @@ export const useSetPaymentsPaid = () => {
 
       showNotification({
         message: t(`notifications.api.${key}.success`),
-        color: 'green',
+        color: 'var(--pf-accent)',
         icon: <IconCheck />,
       });
     } catch (err) {
@@ -37,7 +37,7 @@ export const useSetPaymentsPaid = () => {
           (err as ApiError).code,
           t(`notifications.api.${key}.error`)
         ),
-        color: 'red',
+        color: 'danger',
         icon: <IconX />,
       });
       console.error(err);

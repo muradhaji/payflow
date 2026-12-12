@@ -4,6 +4,12 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import { PersistGate } from 'redux-persist/integration/react';
 
+// Before the app: its own styles override Mantine's.
+import '@fontsource-variable/onest';
+import '@mantine/core/styles.css';
+import '@mantine/dates/styles.css';
+import '@mantine/notifications/styles.css';
+
 import App from './App.tsx';
 import FullPageSpinner from './components/common/FullPageSpinner/FullPageSpinner.tsx';
 import { persistor, store } from './app/store.ts';

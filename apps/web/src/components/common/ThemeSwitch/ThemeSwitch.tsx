@@ -1,24 +1,17 @@
-import {
-  Switch,
-  Text,
-  useMantineColorScheme,
-  useMantineTheme,
-} from '@mantine/core';
+import { Switch, Text, useMantineColorScheme } from '@mantine/core';
 import { IconMoonStars, IconSun } from '@tabler/icons-react';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 import { useEffect } from 'react';
+import { PAGE_COLOR } from '../../../theme/theme';
 
 const ThemeSwitch = () => {
   const { setColorScheme, colorScheme } = useMantineColorScheme();
-  const { themedColor } = useThemeColors();
-  const { colors } = useMantineTheme();
 
   useEffect(() => {
     const metaTheme = document.querySelector('meta[name=theme-color]');
     if (metaTheme) {
       metaTheme.setAttribute(
         'content',
-        colorScheme === 'dark' ? '#141414' : '#ffffff'
+        PAGE_COLOR[colorScheme === 'dark' ? 'dark' : 'light']
       );
     }
   }, [colorScheme]);
@@ -28,17 +21,15 @@ const ThemeSwitch = () => {
       size='md'
       px='xs'
       label={
-        <Text
-          size='xs'
-          fw={600}
-          c={themedColor(colors.blue[6], colors.blue[4])}
-        >
+        <Text size='xs' fw={600} c='brand'>
           THEME
         </Text>
       }
       labelPosition='left'
-      onLabel={<IconSun size={16} stroke={2} color={colors.gray[0]} />}
-      offLabel={<IconMoonStars size={16} stroke={2} color={colors.blue[6]} />}
+      onLabel={
+        <IconSun size={16} stroke={2} color='var(--mantine-color-white)' />
+      }
+      offLabel={<IconMoonStars size={16} stroke={2} color='var(--pf-accent)' />}
       checked={colorScheme === 'light'}
       onChange={(e) => {
         setColorScheme(e.target.checked ? 'light' : 'dark');

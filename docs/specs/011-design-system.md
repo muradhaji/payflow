@@ -78,7 +78,7 @@ The Azerbaijani texts for the new wording still need Murad's check, in the spec 
 
 ## Tasks
 - [x] T1 Design: a clickable mockup artifact with the proposed tokens and amount format. Stop for Murad's review; record his decisions. (The first version looked dated to Murad; of three new directions, the one called Cobalt was then drawn for every page. See [The approved design](#the-approved-design).)
-- [ ] T2 Web: theme tokens (primary ramp, semantic roles, type, spacing, radius) in the Mantine theme; replace every `themedColor` call and remove `useThemeColors`. Visual check of every page in both themes.
+- [x] T2 Web: theme tokens (primary ramp, semantic roles, type, spacing, radius) in the Mantine theme; replace every `themedColor` call and remove `useThemeColors`. Visual check of every page in both themes.
 - [ ] T3 Web: remove Tailwind (classes, `@tailwind` directives, config, PostCSS setup, dependency).
 - [ ] T4 Web: the app shell with the chosen navigation, responsive from 360 px; every page inside it. Manual check at 360, 768 and 1280 px.
 - [ ] T5 Web: shared components (page header, empty state, `Amount`, status badges, card and list patterns); pages switched to them with their content unchanged.

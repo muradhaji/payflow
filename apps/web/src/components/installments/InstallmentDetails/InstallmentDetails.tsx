@@ -75,7 +75,7 @@ const InstallmentDetails = () => {
     if ('data' in result) {
       showNotification({
         message: t('notifications.api.installment.delete.success'),
-        color: 'green',
+        color: 'var(--pf-accent)',
         icon: <IconCheck />,
       });
       setDeleteModalOpened(false);
@@ -83,7 +83,7 @@ const InstallmentDetails = () => {
     } else {
       showNotification({
         message: t('notifications.api.installment.delete.error'),
-        color: 'red',
+        color: 'danger',
         icon: <IconX />,
       });
     }
@@ -115,7 +115,7 @@ const InstallmentDetails = () => {
           <Button
             key='delete'
             variant='light'
-            color='red'
+            color='danger'
             size='xs'
             onClick={() => setDeleteModalOpened(true)}
             leftSection={<IconTrash size={16} />}
@@ -139,7 +139,7 @@ const InstallmentDetails = () => {
               <Stack gap='md'>
                 <InstallmentCard installment={selectedInstallment} />
 
-                <Card withBorder radius='sm' p='lg' shadow='sm'>
+                <Card p='lg'>
                   {dateFields.map(({ label, date }) => (
                     <Group justify='space-between' key={label}>
                       <Text c='dimmed'>{label}:</Text>

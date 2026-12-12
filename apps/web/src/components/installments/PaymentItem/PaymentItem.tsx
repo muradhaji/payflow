@@ -23,12 +23,14 @@ const PaymentItem = ({ payment, isSelected, onToggle }: PaymentItemProps) => {
   return (
     <Group
       justify='space-between'
+      wrap='nowrap'
+      gap='xs'
       className={classes.wrapper}
       onClick={() => {
         onToggle(payment._id, payment.amount);
       }}
     >
-      <Group align='center'>
+      <Group align='center' wrap='nowrap' gap='sm'>
         <Checkbox
           checked={isSelected}
           onClick={(e) => {
@@ -37,14 +39,13 @@ const PaymentItem = ({ payment, isSelected, onToggle }: PaymentItemProps) => {
           }}
           readOnly
           size='sm'
-          color='blue'
         />
         <div>
           <Text size='sm' fw={500} className={utilStyles.capitalize}>
             {formattedDate}
           </Text>
           {payment.paid && formattedPaidDate && (
-            <Text size='xs' c='teal.5' className={utilStyles.capitalize}>
+            <Text size='xs' c='brand' className={utilStyles.capitalize}>
               {t('components.paymentItem.paidLabel', {
                 date: formattedPaidDate,
               })}
@@ -52,7 +53,9 @@ const PaymentItem = ({ payment, isSelected, onToggle }: PaymentItemProps) => {
           )}
         </div>
       </Group>
-      <Text fw={600}>{payment.amount} ₼</Text>
+      <Text fw={600} className={utilStyles.noWrap}>
+        {payment.amount} ₼
+      </Text>
     </Group>
   );
 };

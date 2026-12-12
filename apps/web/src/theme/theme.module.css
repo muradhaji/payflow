@@ -1,0 +1,23 @@
+.panel {
+  background-color: var(--pf-panel);
+}
+
+.title {
+  letter-spacing: -0.015em;
+}
+
+.title[data-order='1'] {
+  letter-spacing: -0.035em;
+}
+
+.checkbox:not(:checked, :disabled) {
+  border-color: var(--pf-field);
+}
+
+.accordionItem {
+  --item-filled-color: var(--pf-inner);
+}
+
+.notificationIcon {
+  color: var(--pf-on-accent);
+}

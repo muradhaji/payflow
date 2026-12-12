@@ -18,6 +18,14 @@
   border-radius: var(--mantine-radius-md);
 }
 
+.noWrap {
+  white-space: nowrap;
+}
+
+.noShrink {
+  flex-shrink: 0;
+}
+
 .flexFill {
   flex-grow: 1;
 }
