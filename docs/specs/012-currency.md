@@ -1,6 +1,6 @@
 # 012 — Currency
 
-**Status:** draft · **Goal:** G3 · **Affects:** libs, api, web · **Stories:** adds US-PREF-03 (choose my currency) to [preferences](../product/preferences.md); changes the amount rule in [installments](../product/installments.md#rules)
+**Status:** done · **Goal:** G3 · **Affects:** libs, api, web · **Stories:** adds US-PREF-03 (choose my currency) to [preferences](../product/preferences.md); changes the amount rule in [installments](../product/installments.md#rules)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -61,4 +61,24 @@ Every amount is in manats, and the sign is fixed in the web app. Someone who pay
 ## Tasks
 - [x] T1 Library and API: `CURRENCIES` (ISO 4217), `currencySchema` and `CURRENCY_INVALID` (with en and az texts); splitting in whole units for currencies without cents; `currency` on the user; `GET` and `PATCH /api/auth/me`; login and sign-up answer the currency; Swagger. Tests first.
 - [x] T2 Web: the font for the signs; load the user at start; currency in `useFormatAmount`, `AmountInput` and the schedule of the add and edit forms; the **Currency** control, the dialog and the notifications in the account menu. Read the current mockup first. Manual check at 360, 768 and 1280 px, in both languages and themes, with AZN, USD, JPY, CHF and INR.
-- [ ] T3 Update the feature files in `product/` (US-PREF-03, installment rules, account menu), [`architecture.md`](../architecture.md) (API table, entities, amounts) and `roadmap.md`; add a currency step to the smoke test and run it; set status to `done`.
+- [x] T3 Update the feature files in `product/` (US-PREF-03, installment rules, account menu), [`architecture.md`](../architecture.md) (API table, entities, amounts) and `roadmap.md`; add a currency step to the smoke test and run it; set status to `done`.
+
+## Retro
+
+**Went well**
+- [Spec 011](011-design-system.md) had put every amount behind one `formatAmount`, so no page had to change for the new sign.
+- Questions during the spec review changed the plan before any code: codes instead of names, then every ISO 4217 currency instead of six.
+- The development database was reachable again, so the web app was checked against the real API before the smoke test.
+
+**Changed on purpose**
+- All 155 national currencies (Murad), with a small second font for the signs Onest lacks, and the code where no font has the sign.
+- Splitting falls back to cents when the total is smaller than the number of payments, because whole amounts would give payments of 0, which the API refuses.
+
+**Surprises**
+- The selected language and theme in the account menu were white on white in dark mode since 011/T4. It was visible in earlier check screenshots and was mistaken for an animation. Fixed in T2.
+- Amounts with a code (`CHF 1,200.00`) are longer than any amount before and overflowed the dashboard's month tiles on tablets.
+- The first count of currencies was 154: `SVC` was missing until the list was compared with a published table.
+
+**Next time**
+- Check contrast in dark mode by reading the computed colors, not only by looking at a screenshot.
+- Next on the roadmap: 013+ (page redesigns).
