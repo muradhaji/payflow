@@ -20,7 +20,7 @@
 - **Theme follows the device** (Murad, 2026-12-08): on a first visit the app is light or dark as the device is set. The theme control gets three choices, **Auto**, **Light** and **Dark**, remembered in this browser as today.
 - **Fixed on the way:** the "THEME" label is translated, `<html lang>` follows the chosen language, and every amount uses the shared format.
 
-**Not included:** redesigning each page's content and flows (one spec each from 013); the account currency (012); new features; the mobile app; a Figma file; the language switcher behavior Murad will describe separately; web tests beyond the manual checks; changes to the API.
+**Not included:** redesigning each page's content and flows (one spec each from 013); the account currency ([012](012-currency.md)); new features; the mobile app; a Figma file; the language switcher behavior Murad will describe separately; web tests beyond the manual checks; changes to the API.
 
 ## Done when
 1. Murad has approved the mockup, and its decisions are written in [The approved design](#the-approved-design).
@@ -104,4 +104,4 @@ The Azerbaijani texts for the new wording still need Murad's check, in the spec 
 
 **Next time**
 - Fix the access to the development database before the next spec that changes the API.
-- Next on the roadmap: 012 (currency).
+- Next on the roadmap: [012](012-currency.md) (currency).
