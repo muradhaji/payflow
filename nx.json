@@ -16,6 +16,10 @@
     "test": {
       "dependsOn": ["^build"],
       "cache": false
+    },
+    "e2e": {
+      "dependsOn": ["^build"],
+      "cache": false
     }
   },
   "analytics": false

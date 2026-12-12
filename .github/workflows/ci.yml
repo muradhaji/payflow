@@ -14,7 +14,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Three jobs run in parallel; ci-ok waits for all of them. Only ci-ok is a
+# Four jobs run in parallel; ci-ok waits for all of them. Only ci-ok is a
 # required check in the ruleset, so jobs can be added or renamed here
 # without changing the ruleset.
 jobs:
@@ -74,21 +74,64 @@ jobs:
       - run: npx nx affected -t test
         env:
           # API contract tests (spec 003): the payflow-ci user, which can
-          # access only the payflow-test database. Only this job gets it.
+          # access only the payflow-test database. Only this job and browser
+          # get it.
           MONGO_URI_TEST: ${{ secrets.MONGO_URI_TEST }}
+
+  # The web app in a real browser, with the real API (spec 018), when a change
+  # affects either of them.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - uses: nrwl/nx-set-shas@v5
+
+      # Downloading the browser takes longer than the rest, so ask first.
+      - id: affected
+        run: |
+          projects=$(npx nx show projects --affected --withTarget=e2e)
+          echo "run=$([ -n "$projects" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - if: steps.affected.outputs.run == 'true'
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - if: steps.affected.outputs.run == 'true'
+        run: npx nx affected -t e2e
+        env:
+          # The payflow-ci user, as in the test job.
+          MONGO_URI_TEST: ${{ secrets.MONGO_URI_TEST }}
+
+      # What the browser did, step by step: npx playwright show-report
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: apps/web-e2e/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
 
   # The one required check. always() makes it run even when a job above
   # failed; otherwise GitHub would skip it, and a skipped required check
   # can count as passing.
   ci-ok:
-    needs: [quality, build, test]
+    needs: [quality, build, test, browser]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "quality, build, test: $RESULTS"
+          echo "quality, build, test, browser: $RESULTS"
           for result in $RESULTS; do
             if [ "$result" != "success" ]; then
               echo "A required job did not succeed."
