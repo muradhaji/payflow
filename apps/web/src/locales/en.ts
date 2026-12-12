@@ -301,15 +301,33 @@ export const en = {
       },
     },
   },
+  nav: {
+    main: 'Main',
+    home: 'PayFlow, home',
+    dashboard: 'Dashboard',
+    payments: 'Payments',
+    add: 'Add',
+    addInstallment: 'Add installment',
+    account: 'Account',
+    menu: 'Menu',
+    login: 'Log in',
+    signup: 'Sign up',
+  },
+  accountMenu: {
+    language: 'Language',
+    theme: 'Theme',
+    themes: {
+      light: 'Light',
+      dark: 'Dark',
+    },
+    logout: 'Log out',
+    logoutAll: 'Log out on all devices',
+    deleteAccount: 'Delete account',
+    close: 'Close',
+  },
   buttons: {
     login: {
       label: 'LOG IN',
-    },
-    logout: {
-      label: 'LOG OUT',
-    },
-    logoutAll: {
-      label: 'LOG OUT ON ALL DEVICES',
     },
     signup: {
       label: 'SIGN UP',
@@ -335,12 +353,6 @@ export const en = {
         label: 'DELETE',
       },
     },
-    payments: {
-      label: 'PAYMENTS',
-    },
-    menu: {
-      label: 'MENU',
-    },
     completePayments: {
       label: 'COMPLETE',
       tooltip: 'Select payments to complete',
@@ -358,9 +370,6 @@ export const en = {
     },
     cancel: {
       label: 'CANCEL',
-    },
-    deleteUser: {
-      label: 'DELETE ACCOUNT',
     },
   },
   breadcrumbs: {

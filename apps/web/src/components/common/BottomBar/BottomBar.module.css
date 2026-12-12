@@ -1,0 +1,40 @@
+.bar {
+  position: fixed;
+  z-index: var(--mantine-z-index-app);
+  right: 16px;
+  bottom: 18px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  border-radius: 999px;
+  background-color: var(--pf-bar);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  color: var(--pf-on-bar);
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.item[data-active] {
+  min-width: 136px;
+  padding: 0 18px;
+  background-color: var(--pf-on-bar);
+  color: var(--pf-bar-active);
+}
+
+@media (min-width: 768px) {
+  .bar {
+    display: none;
+  }
+}

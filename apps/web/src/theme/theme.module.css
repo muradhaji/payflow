@@ -14,6 +14,24 @@
   border-color: var(--pf-field);
 }
 
+.segments {
+  --sc-label-color: var(--pf-page);
+  background-color: var(--pf-panel);
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+
+.segment:not([data-active]) {
+  color: var(--pf-text);
+}
+
 .accordionItem {
   --item-filled-color: var(--pf-inner);
 }
