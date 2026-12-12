@@ -96,6 +96,7 @@ export const en = {
         overdue: 'Overdue',
         dueNow: 'Due now',
       },
+      blocked: 'Mark {{month}} as paid first',
       paidLabel: 'Paid: {{date}}',
     },
     statsCard: {
@@ -376,6 +377,10 @@ export const en = {
       currency: {
         success: 'Currency changed to {{currency}}.',
         error: 'The currency could not be changed.',
+      },
+      undo: {
+        label: 'Undo',
+        success: 'Undone.',
       },
       markPaid: {
         success_one: '{{count}} payment marked as paid.',

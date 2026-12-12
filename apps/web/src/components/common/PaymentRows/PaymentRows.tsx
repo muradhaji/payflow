@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Checkbox, Stack, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
@@ -13,6 +15,8 @@ interface PaymentRowsProps {
   payments: MonthlyPayment[];
   isSelected: (paymentId: string) => boolean;
   onToggle: (payment: MonthlyPayment) => void;
+  /** Why the payments can't be selected; they then have no checkbox. */
+  blockedNote?: ReactNode;
 }
 
 const DATE_FORMAT = 'D MMM YYYY';
@@ -25,12 +29,33 @@ const paymentStatus = ({ paid, date }: MonthlyPayment) => {
 };
 
 /** A list of payments to select: date, status or paid date, and amount. */
-const PaymentRows = ({ payments, isSelected, onToggle }: PaymentRowsProps) => {
+const PaymentRows = ({
+  payments,
+  isSelected,
+  onToggle,
+  blockedNote,
+}: PaymentRowsProps) => {
   const { t } = useTranslation();
 
   return (
     <Stack gap={4}>
       {payments.map((payment) => {
+        if (blockedNote) {
+          return (
+            <div key={payment._id} className={classes.row} data-blocked>
+              <span className={classes.text}>
+                <span className={utilStyles.capitalize}>
+                  {dayjs(payment.date).format(DATE_FORMAT)}
+                </span>
+                <span className={classes.note}>{blockedNote}</span>
+              </span>
+              <Text span fw={650} className={classes.amount}>
+                <Amount value={payment.amount} plain />
+              </Text>
+            </div>
+          );
+        }
+
         const selected = isSelected(payment._id);
         const status = paymentStatus(payment);
 
