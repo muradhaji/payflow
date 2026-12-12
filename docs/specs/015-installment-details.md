@@ -1,6 +1,6 @@
 # 015 — Installment details
 
-**Status:** in progress · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-INST-03](../product/installments.md#us-inst-03-see-one-installment) and [US-INST-05](../product/installments.md#us-inst-05-delete-an-installment)
+**Status:** done · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-INST-03](../product/installments.md#us-inst-03-see-one-installment) and [US-INST-05](../product/installments.md#us-inst-05-delete-an-installment)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -49,4 +49,21 @@
 
 ## Tasks
 - [x] T1 Web: the shared panel and the new details page with its dialog. Read the current mockup first.
-- [ ] T2 Update the feature files in `product/` (installments), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T2 Update the feature files in `product/` (installments), [`architecture.md`](../architecture.md), the smoke test and `roadmap.md`; run the smoke test; set status to `done`.
+
+## Retro
+
+**Went well**
+- The blue panel moved from the dashboard to a shared component without changing the dashboard; the next pages can use it too.
+- Testing with nothing paid showed a stray dot in every progress ring, also on the pages from specs 013 and 014; fixed for all.
+
+**Changed on purpose**
+- "Starts" instead of "Started" when the first payment is in the future.
+- An unknown address says "Installment not found" instead of "No data available".
+
+**Surprises**
+- A long amount next to "Due now" was pushed over the edge of its row on tablets. The check for elements outside a panel did not see it, because it stayed inside the panel; a screenshot did.
+
+**Next time**
+- Keep both kinds of checks: measuring finds what a picture hides, and a picture finds what the measuring does not ask.
+- Next on the roadmap: the add and edit form.
