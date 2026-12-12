@@ -6,7 +6,7 @@ import { useSetPaymentsPaidMutation, type ApiError } from '../api/client';
 import { apiErrorMessage } from '../utils/apiError';
 import type { IPaymentUpdate } from '../types/installment';
 
-// Marks the selected payments paid (COMPLETE) or unpaid (CANCEL) and shows the
+// Marks the selected payments paid or unpaid and shows the
 // result. Either way the installments refetch, so the page clears its
 // selection afterwards (a failed request may have named payments that are gone).
 export const useSetPaymentsPaid = () => {
@@ -14,7 +14,7 @@ export const useSetPaymentsPaid = () => {
   const [setPaymentsPaid, { isLoading }] = useSetPaymentsPaidMutation();
 
   const submit = async (payments: IPaymentUpdate[], paid: boolean) => {
-    const key = paid ? 'completePayments' : 'cancelPayments';
+    const key = paid ? 'markPaid' : 'markUnpaid';
 
     try {
       await setPaymentsPaid({
@@ -26,7 +26,9 @@ export const useSetPaymentsPaid = () => {
       }).unwrap();
 
       showNotification({
-        message: t(`notifications.api.${key}.success`),
+        message: t(`notifications.api.${key}.success`, {
+          count: payments.length,
+        }),
         color: 'var(--pf-accent)',
         icon: <IconCheck />,
       });
