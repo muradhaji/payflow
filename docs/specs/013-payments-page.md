@@ -38,10 +38,10 @@
 - **Decision 1 — tabs are links.** Each tab is a route, as today, inside one page component. `FilteredPayments` from [spec 011](011-design-system.md) already serves four of the five.
 - **Decision 2 — the selection starts empty on every tab and month**, as today. A selection that stays while hidden could mark payments nobody sees.
 - **Decision 3 — blocked means: the first listed payment is not the installment's oldest unpaid one.** Payments are in order, so then every listed payment of that installment is blocked. In practice this happens only on **This month**. The rule is a small function in the shared library beside `payRange`, with tests.
-- **Decision 4 — undo only after Mark as paid.** Undoing **Mark as unpaid** would mean marking the payments paid again, and the server then sets today as the paid date, so the original dates would be lost and "Undo" would not be true. Restoring them needs an API change. (Proposed by Claude.)
+- **Decision 4 — undo only after Mark as paid.** Undoing **Mark as unpaid** would mean marking the payments paid again, and the server then sets today as the paid date, so the original dates would be lost and "Undo" would not be true. Restoring them needs an API change. (Proposed by Claude, accepted with the spec.)
 - **Undo** sends the same request as **Mark as unpaid** with the payments of the message. If something changed in between and the server refuses, the usual error shows and the list reloads.
 - **Amounts:** inside the cards without the currency sign, as in the mockup; the totals and buttons have it.
-- **Texts**, English from the mockup, Azerbaijani proposed by Claude and **waiting for Murad's check**:
+- **Texts**, English from the mockup, Azerbaijani proposed by Claude and accepted with the spec (Murad, 2026-12-12: run in auto mode); Murad may still change single words:
 
 | Where | English | Azerbaijani |
 |---|---|---|
