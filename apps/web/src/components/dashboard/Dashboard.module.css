@@ -42,12 +42,12 @@
 
 .yearButton,
 .yearButton:hover {
-  background-color: var(--pf-hero-soft);
+  background-color: var(--pf-hero-quiet);
   color: inherit;
 }
 
 .yearButton:disabled {
-  background-color: var(--pf-hero-soft);
+  background-color: var(--pf-hero-quiet);
   color: inherit;
   opacity: 0.5;
 }

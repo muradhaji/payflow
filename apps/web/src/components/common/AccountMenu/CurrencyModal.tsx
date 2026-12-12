@@ -31,6 +31,7 @@ const CurrencyModal = ({
     <Modal
       opened={opened}
       onClose={onClose}
+      closeButtonProps={{ 'aria-label': t('accountMenu.close') }}
       title={
         <Text fw={700} size='xl'>
           {t('modals.currency.title', { currency })}

@@ -48,7 +48,8 @@ const MonthNav = ({ month, onChange, installments }: MonthNavProps) => {
       </ActionIcon>
 
       <MonthPickerInput
-        aria-label={t('tooltips.monthSelector')}
+        // The name replaces the shown month, so it has to say it too.
+        aria-label={`${dayjs(month).format('MMMM YYYY')}. ${t('tooltips.monthSelector')}`}
         value={dayjs(month).toDate()}
         onChange={(date) => date && onChange(dayjs(date).format(FORMAT))}
         minDate={dayjs(first).toDate()}
