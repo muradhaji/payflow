@@ -22,6 +22,7 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [013](specs/013-payments-page.md) | Payments page: five filter pages become tabs, **Mark as paid** with **Undo**, blocked payments explained, one set of words (installment, payment) | G3 Frontend | done |
 | [014](specs/014-dashboard.md) | Dashboard: what is left to pay, what is due now with one button, payments per month, a first page for new users | G3 Frontend | done |
 | [015](specs/015-installment-details.md) | Installment details: what is left in a blue panel, remaining payments first | G3 Frontend | done |
-| 016+ | Page redesigns and feature changes (one spec each), following the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | planned |
+| [016](specs/016-installment-form.md) | Add and edit form: one form in two panels, the sum checked while typing | G3 Frontend | in progress |
+| 017+ | Page redesigns and feature changes (one spec each), following the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | planned |
 
 **Later:** generate the API docs from the shared schemas, replacing today's hand-written Swagger comments; mobile app (Expo); staging environment; move the API from CommonJS to native ESM (today it loads the ESM shared library through Node 22's `require(esm)`, see [spec 004](specs/004-shared-schemas.md#how)); close Atlas `0.0.0.0/0` (options in [`architecture.md`](architecture.md#known-issues)).
