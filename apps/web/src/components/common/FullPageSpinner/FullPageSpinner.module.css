@@ -8,7 +8,7 @@
 /* Shown before the Mantine provider, so the theme's variables don't exist
    yet: this is the brand color, the same in light and dark. */
 .icon {
-  color: #2438f5;
+  color: #1f7a86;
   animation: spin 1s linear infinite;
 }
 
