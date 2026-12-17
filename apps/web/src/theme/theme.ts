@@ -7,119 +7,121 @@ import {
 
 import classes from './theme.module.css';
 
-// The values come from the approved mockup (spec 011), which is the source of
-// truth for the design. Components use the roles below or the `brand`,
+// The values are the Tide colours of the approved mockup (spec 019; the
+// layout is from spec 011), which is the source of truth for the design.
+// Components use the roles below or the `brand`,
 // `danger` and `gray` colors without a shade, never a hex value.
 
 const brand: MantineColorsTuple = [
-  '#EEF0FF',
-  '#DFE3FF',
-  '#BEC6FF',
-  '#9CA8FF',
-  '#7483FF',
-  '#4C5EFB',
-  '#2438F5',
-  '#1B2BC4',
-  '#151F94',
-  '#0E1666',
+  '#E9F5F6',
+  '#D0EAEC',
+  '#A6D7DB',
+  '#7CC2C8',
+  '#4FA6AE',
+  '#2F8E99',
+  '#1F7A86',
+  '#176570',
+  '#114E57',
+  '#0B373D',
 ];
 
 const danger: MantineColorsTuple = [
-  '#FFF2EE',
-  '#FFE5DD',
-  '#FFC4B3',
-  '#FF9B80',
-  '#F5714D',
-  '#DE4A20',
-  '#C23208',
-  '#B52C08',
-  '#7C2410',
-  '#43201A',
+  '#FDF1EE',
+  '#FAE8E2',
+  '#F6C7BA',
+  '#FFA38C',
+  '#E9826A',
+  '#D0624A',
+  '#BD5038',
+  '#B04730',
+  '#7A2E1F',
+  '#40282A',
 ];
 
 // Mantine's own components take their light neutrals from `gray` and their
-// dark ones from `dark`, so both are replaced with the bluish neutrals.
+// dark ones from `dark`, so both are replaced with the teal-grey neutrals.
 const gray: MantineColorsTuple = [
-  '#F8F8FE',
-  '#F1F2FB',
-  '#D9DDF6',
-  '#C9CEEC',
-  '#8186AF',
-  '#6B7096',
-  '#565B7C',
-  '#42476A',
-  '#262B4D',
-  '#0C1033',
+  '#F7FAFA',
+  '#E8F0F1',
+  '#D7E5E7',
+  '#BFD1D4',
+  '#7F9AA1',
+  '#66808A',
+  '#4D6670',
+  '#3F5961',
+  '#243F46',
+  '#18343A',
 ];
 
 const dark: MantineColorsTuple = [
-  '#F2F3FF',
-  '#D3D6F0',
-  '#ABB1D6',
-  '#8F96C2',
-  '#323961',
-  '#2C3259',
-  '#262C50',
-  '#0A0C1E',
-  '#080A19',
-  '#060713',
+  '#E6F2F2',
+  '#C6DADC',
+  '#9DB8BD',
+  '#7F9AA1',
+  '#28444D',
+  '#24404A',
+  '#1F3943',
+  '#0F1F26',
+  '#0C1A20',
+  '#08141A',
 ];
 
 /** Page background per scheme, also the color of the browser's address bar. */
-export const PAGE_COLOR = { light: '#FFFFFF', dark: '#0A0C1E' } as const;
+export const PAGE_COLOR = { light: '#F4F8F8', dark: '#0F1F26' } as const;
 
 // Roles that change with the color scheme.
 const lightRoles: Record<`--pf-${string}`, string> = {
   '--pf-page': PAGE_COLOR.light,
-  '--pf-panel': '#F1F2FB',
+  '--pf-panel': '#E8F0F1',
   '--pf-inner': '#FFFFFF',
-  '--pf-text': '#0C1033',
-  '--pf-muted': '#565B7C',
-  '--pf-accent': '#2438F5',
+  '--pf-text': '#18343A',
+  '--pf-muted': '#4D6670',
+  '--pf-accent': '#1A6E79',
   '--pf-on-accent': '#FFFFFF',
-  '--pf-selected': '#DFE3FF',
-  '--pf-track': '#D9DDF6',
-  '--pf-field': '#8186AF',
-  '--pf-danger': '#B52C08',
-  '--pf-danger-soft': '#FFE5DD',
-  '--pf-danger-filled': '#C23208',
-  '--pf-danger-filled-hover': '#B52C08',
+  '--pf-selected': '#D6ECEE',
+  '--pf-track': '#D7E5E7',
+  '--pf-field': '#7F9AA1',
+  '--pf-danger': '#B04730',
+  '--pf-danger-soft': '#FAE8E2',
+  '--pf-danger-filled': '#BD5038',
+  '--pf-danger-filled-hover': '#B04730',
   '--pf-on-danger': '#FFFFFF',
-  '--pf-bar': '#0C1033',
+  '--pf-bar': '#18343A',
   '--pf-on-bar': '#FFFFFF',
-  '--pf-bar-active': '#0C1033',
+  '--pf-bar-active': '#18343A',
 };
 
 const darkRoles: typeof lightRoles = {
   '--pf-page': PAGE_COLOR.dark,
-  '--pf-panel': '#161A33',
-  '--pf-inner': '#262C50',
-  '--pf-text': '#F2F3FF',
-  '--pf-muted': '#ABB1D6',
-  '--pf-accent': '#9CA8FF',
-  '--pf-on-accent': '#0A0C1E',
-  '--pf-selected': '#272F6B',
-  '--pf-track': '#323961',
-  '--pf-field': '#767DAD',
-  '--pf-danger': '#FF9B80',
-  '--pf-danger-soft': '#43201A',
-  '--pf-danger-filled': '#FF9B80',
-  '--pf-danger-filled-hover': '#FFB09A',
+  '--pf-panel': '#162B34',
+  '--pf-inner': '#1F3943',
+  '--pf-text': '#E6F2F2',
+  '--pf-muted': '#9DB8BD',
+  '--pf-accent': '#7FD3D6',
+  '--pf-on-accent': '#0F1F26',
+  '--pf-selected': '#1D4A52',
+  '--pf-track': '#28444D',
+  '--pf-field': '#5F8089',
+  '--pf-danger': '#FFA38C',
+  '--pf-danger-soft': '#40282A',
+  '--pf-danger-filled': '#FFA38C',
+  '--pf-danger-filled-hover': '#FFB6A3',
   '--pf-on-danger': '#2B0D05',
-  '--pf-bar': '#262C50',
-  '--pf-on-bar': '#F2F3FF',
-  '--pf-bar-active': '#0A0C1E',
+  '--pf-bar': '#1F3943',
+  '--pf-on-bar': '#E6F2F2',
+  '--pf-bar-active': '#0F1F26',
 };
 
 // Mantine's variables, pointed at the roles. The same in both schemes: only
 // the roles change.
 const mantineRoles = {
-  // The blue panel with a page's main number, the same in both schemes.
+  // The teal panel with a page's main number, the same in both schemes.
   '--pf-hero': 'var(--mantine-color-brand-6)',
   '--pf-on-hero': '#FFFFFF',
   '--pf-hero-soft': 'rgba(255, 255, 255, 0.28)',
-  // Behind white text: the soft one would be too light for it.
-  '--pf-hero-quiet': 'rgba(255, 255, 255, 0.18)',
+  // Behind white text: darker than the panel, because any lighter shade of
+  // the teal is too light for white text.
+  '--pf-hero-quiet': 'rgba(0, 0, 0, 0.2)',
 
   // The background of quiet buttons; a panel sets its own.
   '--pf-quiet': 'var(--pf-panel)',
@@ -181,7 +183,7 @@ export const theme = createTheme({
   primaryColor: 'brand',
   primaryShade: 6,
   white: '#FFFFFF',
-  black: '#0C1033',
+  black: '#18343A',
 
   variantColorResolver: (input) => {
     const colors = defaultVariantColorsResolver(input);
@@ -264,7 +266,7 @@ export const theme = createTheme({
     Modal: {
       defaultProps: {
         radius: 'xl',
-        overlayProps: { color: '#050820', backgroundOpacity: 0.55 },
+        overlayProps: { color: '#06141A', backgroundOpacity: 0.55 },
       },
     },
 
