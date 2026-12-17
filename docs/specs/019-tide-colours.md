@@ -44,6 +44,6 @@
 - **Rollback:** revert the pull request; nothing else depends on the colours.
 
 ## Tasks
-- [ ] T1 The Tide values in `theme.ts`, the spinner, `index.html` and `site.webmanifest`.
+- [x] T1 The Tide values in `theme.ts`, the spinner, `index.html` and `site.webmanifest`.
 - [ ] T2 The new app icons and the SVG favicon.
 - [ ] T3 Update [`architecture.md`](../architecture.md), the feature files in `product/` that mention the blue panel and `roadmap.md`; set status to `done`.
