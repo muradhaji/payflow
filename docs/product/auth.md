@@ -62,7 +62,7 @@ As a user, my account is protected from someone trying many passwords. *(Added i
 - A server error belongs to its form: switching between **Log in** and **Sign up** clears it. *(Fixed in [008/T2](../specs/008-api-client.md#tasks): each form has its own request state.)*
 
 ## Screens
-- **Log in** (`/login`) and **Sign up** (`/signup`): a panel with the form and a link to the other form; on large screens a blue panel stands beside it. *(Since [spec 017](../specs/017-home-and-login.md).)*
+- **Log in** (`/login`) and **Sign up** (`/signup`): a panel with the form and a link to the other form; on large screens a teal panel stands beside it. *(Since [spec 017](../specs/017-home-and-login.md).)*
 - **Account menu** (the account button: top right on larger screens, last in the bottom bar on phones): shows the username, or "Menu" when logged out. It holds the language, currency (only when logged in) and theme controls, then **Log out**, **Log out on all devices** and **Delete account**, or **Log in** and **Sign up** when logged out. *(Since [spec 011](../specs/011-design-system.md).)*
 - **Navigation** for logged-in users: **Dashboard**, **Payments** (opens this month's payments) and **Add installment**, in the header on larger screens and in a floating bar at the bottom on phones. Every page, also **Not found**, has the header and the footer.
 - **Delete account dialog**: a warning that the account and every installment in it are removed for good, a password field, and **Cancel** and **Delete** buttons.
