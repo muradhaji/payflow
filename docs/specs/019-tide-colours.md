@@ -1,6 +1,6 @@
 # 019 — Tide colours
 
-**Status:** in progress · **Goal:** G3 · **Affects:** web · **Stories:** none change
+**Status:** done · **Goal:** G3 · **Affects:** web · **Stories:** none change
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -45,5 +45,21 @@
 
 ## Tasks
 - [x] T1 The Tide values in `theme.ts`, the spinner, `index.html` and `site.webmanifest`.
-- [ ] T2 The new app icons and the SVG favicon.
-- [ ] T3 Update [`architecture.md`](../architecture.md), the feature files in `product/` that mention the blue panel and `roadmap.md`; set status to `done`.
+- [x] T2 The new app icons and the SVG favicon.
+- [x] T3 Update [`architecture.md`](../architecture.md), the feature files in `product/` that mention the blue panel and `roadmap.md`; set status to `done`.
+
+## Retro
+
+**Went well**
+
+- One file held almost every colour, as [spec 011](011-design-system.md#how) intended: the switch was the values in `theme.ts` plus three small places outside it.
+- The browser tests' contrast rule caught what the plan missed: the quiet buttons on the teal panel used a lighter shade of it, and white text on it reached only 3.58:1.
+
+**Changed on purpose**
+
+- The quiet buttons on the teal panel now use a darker shade of it instead of a lighter one (about 7:1).
+- Light muted text is `#4D6670`, a shade darker than the mockup.
+
+**Next time**
+
+- When a palette changes, check the see-through colours too, not only the solid ones.

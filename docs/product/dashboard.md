@@ -4,7 +4,7 @@ The **Dashboard** (`/payments`) shows totals and links to the tabs of the **Paym
 
 ## US-DASH-01 See my totals
 As a user, I can see at a glance how much I have left to pay. *(New layout since [spec 014](../specs/014-dashboard.md).)*
-- A blue panel shows **Left to pay**: the sum of all unpaid payments of all installments. Below it, how much is paid of the total.
+- A teal panel shows **Left to pay**: the sum of all unpaid payments of all installments. Below it, how much is paid of the total.
 - **Installments** lists those that are not finished, each with its progress and what is left of it. **See all** and the number of finished ones open the **All** tab.
 
 ## US-DASH-02 Jump to a filtered list
@@ -31,7 +31,7 @@ As a user, on **This month** I can pick another month and see its unpaid payment
 
 ## US-DASH-04 See payments per month
 As a user, I can see how much there is to pay in each month of a year.
-- The blue panel has one bar per month that has payments, with the total of **all** payments in it, paid and unpaid. The current month is white.
+- The teal panel has one bar per month that has payments, with the total of **all** payments in it, paid and unpaid. The current month is white.
 - Arrows switch between the years that have payments. It starts at the year closest to today.
 - When the months don't all fit, the bars scroll sideways, starting at the current month.
 

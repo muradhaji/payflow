@@ -19,7 +19,7 @@ As a user, I can see all my installments as cards, newest first, in the **All** 
 
 ## US-INST-03 See one installment
 As a user, I can open an installment and see what is left of it. *(New layout since [spec 015](../specs/015-installment-details.md).)*
-- A blue panel shows the title, the amount left, the total amount, the start date and how many payments are paid ("5/12").
+- A teal panel shows the title, the amount left, the total amount, the start date and how many payments are paid ("5/12").
 - Below it are two lists: **Remaining** and **Paid** payments (see [Payments](payments.md)).
 - It has a Back button to the **All** tab, **Edit** and **Delete**.
 - An address without an installment says "Installment not found".
