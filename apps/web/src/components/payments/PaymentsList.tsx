@@ -1,17 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
-import { LoadingOverlay, Text, UnstyledButton } from '@mantine/core';
+import { LoadingOverlay, UnstyledButton } from '@mantine/core';
 
-import {
-  sumAmounts,
-  type Installment,
-  type MonthlyPayment,
-} from '@payflow/schemas';
+import type { Installment, MonthlyPayment } from '@payflow/schemas';
 
 import { useSelectedPayments } from '../../hooks/useSelectedPayments';
 import { useSetPaymentsPaid } from '../../hooks/useSetPaymentsPaid';
 
-import Amount from '../common/Amount/Amount';
 import PaymentRows from '../common/PaymentRows/PaymentRows';
 import {
   SelectAllButton,
@@ -19,6 +14,7 @@ import {
 } from '../common/SelectionActions/SelectionActions';
 import BlockedNote from './BlockedNote';
 import InstallmentPanel from './InstallmentPanel';
+import Total from './Total';
 
 import classes from './Payments.module.css';
 import utilStyles from '../../styles/utils.module.css';
@@ -69,21 +65,10 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
     clearAll();
   };
 
-  const total = sumAmounts(
-    groups.flatMap(({ payments }) => payments.map((p) => p.amount))
-  );
-
   return (
     <>
       <div className={classes.toolbar}>
-        <Text size='lg' className={classes.total}>
-          <Text span inherit c='dimmed'>
-            {t('components.payments.total')}
-          </Text>{' '}
-          <Text span inherit fw={700}>
-            <Amount value={total} />
-          </Text>
-        </Text>
+        <Total payments={groups.flatMap(({ payments }) => payments)} />
         {open.length > 0 && (
           <SelectAllButton
             isAllSelected={isAllSelected}

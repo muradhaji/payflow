@@ -3,11 +3,11 @@ import { Skeleton, Stack } from '@mantine/core';
 import { useGetInstallmentsQuery } from '../../api/client';
 
 import AlmostFinished from './AlmostFinished';
+import AmountCards from './AmountCards';
 import ByLabel from './ByLabel';
 import DueNow from './DueNow';
 import FirstInstallment from './FirstInstallment';
 import LeftToPay from './LeftToPay';
-import TabCards from './TabCards';
 
 import classes from './Dashboard.module.css';
 
@@ -21,7 +21,7 @@ const Dashboard = () => {
   return (
     <Stack gap='md'>
       <LeftToPay installments={installments} />
-      <TabCards installments={installments} />
+      <AmountCards installments={installments} />
       <div className={classes.columns}>
         <DueNow installments={installments} />
         <AlmostFinished installments={installments} />

@@ -4,7 +4,7 @@ export type NavItem = 'dashboard' | 'payments' | 'add';
 
 export const NAV_PATHS: Record<NavItem, string> = {
   dashboard: '/payments',
-  payments: '/payments/current',
+  payments: '/payments/all',
   add: '/payments/add',
 };
 

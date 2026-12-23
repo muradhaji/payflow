@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { UnstyledButton } from '@mantine/core';
@@ -62,9 +61,6 @@ const LabelFilter = ({
             {t('buttons.selectAll.clear')}
           </UnstyledButton>
         )}
-        <Link to='/labels' className={classes.manage}>
-          {t('components.labels.manage')}
-        </Link>
       </div>
     </div>
   );

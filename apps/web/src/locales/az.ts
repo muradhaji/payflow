@@ -51,6 +51,13 @@ export const az = {
       year: 'Bütün ödənişlər, {{year}}',
       previousYear: 'Əvvəlki il',
       nextYear: 'Növbəti il',
+      cards: {
+        overdue: 'Gecikmiş',
+        month: 'Bu ay',
+        unpaid: 'Qalan',
+        paid: 'Ödənmiş',
+        all: 'Hamısı',
+      },
       due: {
         title: 'İndi ödənilməli',
         empty: 'Bu ay ödəniləcək heç nə qalmayıb.',
@@ -78,11 +85,10 @@ export const az = {
     payments: {
       title: 'Ödənişlər',
       tabs: {
-        overdue: 'Gecikmiş',
-        current: 'Bu ay',
-        remaining: 'Qalan',
-        paid: 'Ödənmiş',
         all: 'Hamısı',
+        remaining: 'Qalan',
+        current: 'Ay üzrə',
+        paid: 'Ödənmiş',
       },
       previousMonth: 'Əvvəlki ay',
       nextMonth: 'Növbəti ay',

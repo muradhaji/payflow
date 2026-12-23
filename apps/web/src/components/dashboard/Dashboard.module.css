@@ -143,12 +143,12 @@
   font-weight: 700;
 }
 
-.card[data-tab='overdue'] {
+.card[data-card='overdue'] {
   background-color: var(--pf-danger-soft);
 }
 
-.card[data-tab='overdue'] .cardTop,
-.card[data-tab='overdue'] .cardTop strong {
+.card[data-card='overdue'] .cardTop,
+.card[data-card='overdue'] .cardTop strong {
   color: var(--pf-danger);
 }
 
