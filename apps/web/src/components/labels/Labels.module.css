@@ -69,8 +69,6 @@
   --pf-quiet: var(--pf-panel);
 
   flex: none;
-  height: 44px;
-  padding-inline: 18px;
 }
 
 .form {
@@ -105,13 +103,14 @@
 }
 
 .swatch {
-  position: relative;
+  composes: tapArea from '../../styles/tapArea.module.css';
+
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--pf-pill);
+  height: var(--pf-pill);
   border: 2.5px solid transparent;
   border-radius: 999px;
 }

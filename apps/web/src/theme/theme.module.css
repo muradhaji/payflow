@@ -1,6 +1,32 @@
-.button[data-size='md'] {
-  --button-height: 48px;
-  --button-padding-x: 22px;
+/* The sizes of everything shaped like a pill (spec 022): --pf-pill-main for a
+   page's main button and those beside it, --pf-pill for the others. */
+:global(:root) {
+  --pf-pill-main: 44px;
+  --pf-pill: 40px;
+  --pf-pill-tab: 36px;
+  --pf-pill-text: 15px;
+}
+
+@media (min-width: 768px) {
+  :global(:root) {
+    --pf-pill-main: 40px;
+    --pf-pill: 36px;
+    --pf-pill-tab: 32px;
+    --pf-pill-text: 14px;
+  }
+}
+
+.button,
+.iconButton {
+  composes: tapArea from '../styles/tapArea.module.css';
+}
+
+/* Mantine would cut the larger area to tap off. */
+@media (max-width: 767.98px) {
+  .button,
+  .iconButton {
+    overflow: visible;
+  }
 }
 
 .panel {
@@ -28,8 +54,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
-  font-size: var(--mantine-font-size-md);
+  min-height: var(--pf-pill-tab);
+  font-size: 14px;
   font-weight: 600;
 }
 

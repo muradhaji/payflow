@@ -169,6 +169,9 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
 
 const PILL = '999px';
 
+const pillHeight = (size: unknown) =>
+  size === 'sm' ? 'var(--pf-pill)' : 'var(--pf-pill-main)';
+
 export const theme = createTheme({
   breakpoints: {
     xs: '576px',
@@ -285,9 +288,24 @@ export const theme = createTheme({
         size: 'md',
         loaderProps: { type: 'dots', color: 'currentColor' },
       },
+      // Two sizes: `md` for main buttons, `sm` for the others. Set here
+      // because Mantine writes its own sizes on the element itself.
+      vars: (_theme: unknown, props: { size?: unknown }) => ({
+        root: {
+          '--button-height': pillHeight(props.size),
+          '--button-padding-x': '16px',
+          '--button-fz': 'var(--pf-pill-text)',
+        },
+      }),
       classNames: { root: classes.button },
     },
-    ActionIcon: { defaultProps: { radius: PILL } },
+    ActionIcon: {
+      defaultProps: { radius: PILL },
+      vars: (_theme: unknown, props: { size?: unknown }) => ({
+        root: { '--ai-size': pillHeight(props.size) },
+      }),
+      classNames: { root: classes.iconButton },
+    },
 
     Input: {
       vars: (_theme: unknown, props: { error?: unknown }) => ({

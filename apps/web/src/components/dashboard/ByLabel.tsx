@@ -56,7 +56,7 @@ const ByLabel = ({ installments }: { installments: Installment[] }) => {
     <Card component='section' p={{ base: 'lg', sm: 'xl' }}>
       <div className={classes.header}>
         <Title order={2}>{t('components.dashboard.byLabel.title')}</Title>
-        <Button component={Link} to='/labels' variant='soft'>
+        <Button component={Link} to='/labels' variant='soft' size='sm'>
           {t('components.labels.manage')}
         </Button>
       </div>

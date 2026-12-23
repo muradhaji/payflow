@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px;
+  padding: 6px;
   border-radius: 999px;
   background-color: var(--pf-bar);
 }
@@ -17,18 +17,18 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 52px;
-  height: 52px;
+  min-width: 48px;
+  height: 44px;
   border-radius: 999px;
   color: var(--pf-on-bar);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 650;
   white-space: nowrap;
 }
 
 .item[data-active] {
-  min-width: 136px;
-  padding: 0 18px;
+  min-width: 120px;
+  padding: 0 14px;
   background-color: var(--pf-on-bar);
   color: var(--pf-bar-active);
 }

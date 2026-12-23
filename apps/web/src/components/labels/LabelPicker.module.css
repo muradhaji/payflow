@@ -6,16 +6,18 @@
 }
 
 .toggle {
+  composes: tapArea from '../../styles/tapArea.module.css';
+
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: var(--pf-pill);
+  padding: 0 12px;
   border: 1.5px dashed var(--pf-field);
   border-radius: 999px;
   background-color: var(--pf-inner);
   color: var(--pf-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -49,8 +51,9 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
-  padding: 6px 12px;
+  min-height: var(--pf-pill);
+  padding: 4px 12px;
+  font-size: var(--pf-pill-text);
   border-radius: 12px;
 }
 
@@ -86,15 +89,16 @@
 }
 
 .manage {
+  composes: tapArea from '../../styles/tapArea.module.css';
+
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--pf-pill);
   padding: 0 10px;
+  font-size: var(--pf-pill-text);
   font-weight: 600;
 }
 
 .done {
   --pf-quiet: var(--pf-panel);
-
-  height: 44px;
 }

@@ -217,11 +217,14 @@
 }
 
 .finished {
+  composes: tapArea from '../../styles/tapArea.module.css';
+
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  min-height: 44px;
+  min-height: var(--pf-pill);
   color: var(--pf-accent);
+  font-size: var(--pf-pill-text);
   font-weight: 600;
 }
 

@@ -16,7 +16,7 @@ function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
 
   const menuButton = (
     <ActionIcon
-      size={48}
+      size='md'
       variant='default'
       className={classes.menuButton}
       aria-label={t(isAuthenticated ? 'nav.account' : 'nav.menu')}
@@ -49,7 +49,7 @@ function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
           </nav>
 
           <Group gap='xs' wrap='nowrap' visibleFrom='sm'>
-            <Button component={Link} to={NAV_PATHS.add} h={48} size='md'>
+            <Button component={Link} to={NAV_PATHS.add}>
               {t('nav.addInstallment')}
             </Button>
             {menuButton}
@@ -60,20 +60,12 @@ function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
           <Button
             component={Link}
             to='/login'
-            h={48}
-            size='md'
             variant='default'
             className={classes.menuButton}
           >
             {t('nav.login')}
           </Button>
-          <Button
-            component={Link}
-            to='/signup'
-            h={48}
-            size='md'
-            visibleFrom='sm'
-          >
+          <Button component={Link} to='/signup' visibleFrom='sm'>
             {t('nav.signup')}
           </Button>
           {menuButton}

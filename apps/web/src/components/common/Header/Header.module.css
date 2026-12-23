@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 48px;
+  min-height: var(--pf-pill-main);
   padding: 14px 4px 10px;
 }
 
@@ -26,9 +26,10 @@
 .segment {
   display: flex;
   align-items: center;
-  min-height: 46px;
-  padding: 0 20px;
+  min-height: var(--pf-pill-tab);
+  padding: 0 14px;
   border-radius: 999px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }

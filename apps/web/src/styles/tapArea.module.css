@@ -1,0 +1,13 @@
+/* On phones, makes the area to tap of a pill 44px high, without changing how
+   the pill looks. Used with `composes`. */
+.tapArea {
+  position: relative;
+}
+
+@media (max-width: 767.98px) {
+  .tapArea::after {
+    position: absolute;
+    inset: min(0px, (100% - 44px) / 2) 0;
+    content: '';
+  }
+}

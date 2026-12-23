@@ -29,11 +29,11 @@
 .noLabel {
   display: inline-flex;
   align-items: center;
-  min-height: 26px;
-  padding: 0 10px;
+  min-height: 22px;
+  padding: 0 8px;
   border-radius: 999px;
   background-color: var(--pf-panel);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 

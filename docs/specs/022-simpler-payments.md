@@ -72,7 +72,7 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 - **Rollback:** promote the previous Vercel deployment and revert the merge. No data changes.
 
 ## Tasks
-- [ ] T1 Smaller pills in the whole app, sizes in the theme, larger area to tap on phones. Browser test.
+- [x] T1 Smaller pills in the whole app, sizes in the theme, larger area to tap on phones. Browser test.
 - [ ] T2 Dashboard: **Almost finished**, and space kept for **By label** while loading. Browser test.
 - [ ] T3 Tabs: the four tabs, **All** first, the redirect from `/payments/overdue`, the dashboard's own list of cards, **Total** on **All**, month and labels in one row, no **Manage labels**. Browser tests.
 - [ ] T4 **By month** with paid payments. Browser tests.

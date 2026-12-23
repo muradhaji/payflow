@@ -235,7 +235,12 @@ const LabelPicker = ({
             >
               {t('components.labels.manage')}
             </Anchor>
-            <Button variant='soft' className={classes.done} onClick={close}>
+            <Button
+              variant='soft'
+              size='sm'
+              className={classes.done}
+              onClick={close}
+            >
               {t('components.labels.picker.done')}
             </Button>
           </div>

@@ -167,8 +167,7 @@ const LabelForm = ({
         <Button
           variant='soft'
           mt={12}
-          h={44}
-          px={16}
+          size='sm'
           leftSection={<IconArrowsShuffle size={20} aria-hidden />}
           onClick={handleRandom}
         >

@@ -50,7 +50,7 @@ const DueNow = ({ installments }: { installments: Installment[] }) => {
         {due.length > 0 && (
           <Button
             variant='strong'
-            px='md'
+            size='sm'
             onClick={markAll}
             loading={isLoading}
           >
