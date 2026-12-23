@@ -57,18 +57,33 @@ test.describe('with installments', () => {
     await expect(page).toHaveURL('/payments/overdue');
   });
 
-  test('lists unfinished installments and links to the finished ones', async ({
+  test('Almost finished shows the 3 installments closest to their end', async ({
     page,
+    api,
   }) => {
-    const installments = page
-      .locator('section')
-      .filter({ has: page.getByRole('heading', { name: 'Installments' }) });
-    await expect(
-      installments.getByRole('link', { name: 'Phone 1 of 4 paid 300.00' })
-    ).toBeVisible();
-    await expect(installments.getByText('Lamp')).toBeHidden();
+    const label = await addLabel(api, 'Home');
+    // As far as Phone (1 of 4), but with less left; then the closest one.
+    await addInstallment(api, {
+      ...{ title: 'Desk', amount: 10, months: 4, from: 0, paid: 1 },
+      labels: [label],
+    });
+    await addInstallment(api, {
+      ...{ title: 'Bed', amount: 900, months: 3, from: -1, paid: 2 },
+    });
+    await page.reload();
 
-    await installments.getByRole('link', { name: '1 finished' }).click();
+    const block = page
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { name: 'Almost finished' }) });
+    await expect(block.getByRole('link')).toHaveText([
+      'See all (4)',
+      /^Bed2 of 3 paid900\.00$/,
+      /^Desk1 of 4 paid30\.00$/,
+      /^Phone1 of 4 paid300\.00$/,
+      '1 finished',
+    ]);
+
+    await block.getByRole('link', { name: 'See all (4)' }).click();
     await expect(page).toHaveURL('/payments/all');
   });
 
@@ -100,7 +115,7 @@ test('without labels there is no By label block', async ({ page, api }) => {
   await addInstallment(api, { title: 'Lamp', amount: 10, months: 2, from: 0 });
   await page.goto('/payments');
   await expect(
-    page.getByRole('heading', { name: 'Installments' })
+    page.getByRole('heading', { name: 'Almost finished' })
   ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'By label' })).toBeHidden();
 });
@@ -145,11 +160,6 @@ test('By label shows what is left per label and opens its payments', async ({
   );
   await expect(block.getByText('Unused')).toBeHidden();
 
-  // The labels are also on the installments.
-  await expect(
-    page.getByRole('link', { name: /^Phone 1 of 4 paid Home Work/ })
-  ).toBeVisible();
-
   await block.getByRole('link', { name: /^No label/ }).click();
   await expect(page.getByText('Total 20.00')).toBeVisible();
   await page.goBack();
@@ -157,4 +167,37 @@ test('By label shows what is left per label and opens its payments', async ({
   await expect(page).toHaveURL(`/payments/remaining?labels=${work}`);
   await expect(page.getByText('Total 300.00')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sofa' })).toBeHidden();
+});
+
+test('By label keeps its place while the labels load', async ({
+  page,
+  api,
+}) => {
+  const home = await addLabel(api, 'Home');
+  await addInstallment(api, {
+    ...{ title: 'Phone', amount: 100, months: 4, from: 0 },
+    labels: [home],
+  });
+  await addInstallment(api, { title: 'Lamp', amount: 10, months: 2, from: 0 });
+
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/api/labels', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/payments');
+
+  const block = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'By label' }) });
+  await expect(block).toBeVisible();
+  // Nothing to click or to read out until the names are there.
+  await expect(block.locator('[inert]')).toBeVisible();
+  const before = await block.boundingBox();
+
+  answer();
+  await expect(block.getByRole('link', { name: /^Home/ })).toBeVisible();
+  await expect(block.locator('[inert]')).toHaveCount(0);
+  expect(await block.boundingBox()).toEqual(before);
 });

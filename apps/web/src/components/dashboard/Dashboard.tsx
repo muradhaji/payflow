@@ -2,7 +2,7 @@ import { Skeleton, Stack } from '@mantine/core';
 
 import { useGetInstallmentsQuery } from '../../api/client';
 
-import ActiveInstallments from './ActiveInstallments';
+import AlmostFinished from './AlmostFinished';
 import ByLabel from './ByLabel';
 import DueNow from './DueNow';
 import FirstInstallment from './FirstInstallment';
@@ -24,7 +24,7 @@ const Dashboard = () => {
       <TabCards installments={installments} />
       <div className={classes.columns}>
         <DueNow installments={installments} />
-        <ActiveInstallments installments={installments} />
+        <AlmostFinished installments={installments} />
       </div>
       <ByLabel installments={installments} />
     </Stack>

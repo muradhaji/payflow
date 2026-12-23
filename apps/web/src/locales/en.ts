@@ -57,9 +57,9 @@ export const en = {
         overdue: 'Overdue since {{date}}',
         date: 'Due {{date}}',
       },
-      installments: {
-        title: 'Installments',
-        seeAll: 'See all',
+      almostFinished: {
+        title: 'Almost finished',
+        seeAll: 'See all ({{count}})',
         finished: '{{count}} finished',
       },
       byLabel: {
