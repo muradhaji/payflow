@@ -1,6 +1,7 @@
 import express from 'express';
 import authRoutes from './routes/auth.routes';
 import installmentRoutes from './routes/installment.routes';
+import labelRoutes from './routes/label.routes';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -44,6 +45,7 @@ app.get('/', (req, res) => {
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/installments', installmentRoutes);
+app.use('/api/labels', labelRoutes);
 
 app.use(errorHandler);
 
