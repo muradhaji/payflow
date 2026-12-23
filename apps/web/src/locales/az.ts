@@ -130,6 +130,7 @@ export const az = {
         search: 'Etiket axtar və ya yarat',
         create: 'Etiket yarat: “{{name}}”',
         remove: 'Etiketi çıxar: {{name}}',
+        none: 'Hələ etiket yoxdur.',
         empty: 'Hələ etiket yoxdur. Yaratmaq üçün ad yazın.',
         done: 'Hazırdır',
       },

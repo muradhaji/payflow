@@ -1,4 +1,10 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -33,6 +39,8 @@ import LabelDot from '../common/Label/LabelDot';
 import classes from './LabelPicker.module.css';
 
 interface LabelPickerProps {
+  /** In front of the chips. */
+  heading?: ReactNode;
   /** Ids of the chosen labels. */
   value: string[];
   onChange: (ids: string[]) => void;
@@ -49,6 +57,7 @@ interface LabelPickerProps {
  * created here gets a random color and is saved at once (spec 021).
  */
 const LabelPicker = ({
+  heading,
   value,
   onChange,
   disabled = false,
@@ -127,6 +136,7 @@ const LabelPicker = ({
   return (
     <>
       <div className={classes.chips}>
+        {heading}
         {chosen.map(({ _id, name, color }) => (
           <LabelChip
             key={_id}
