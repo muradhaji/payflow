@@ -8,9 +8,9 @@ Use a throwaway account, e.g. `smoketest01`, with a password you keep in your pa
 |---|---|---|
 | 1 | Open the [production site](https://payflow-live.vercel.app). The first request may take up to 60 s while the free Render API wakes up. | The home page loads |
 | 2 | Log in, or sign up the first time | The dashboard opens |
-| 3 | Add an installment that starts this month | Its details open, and the dashboard shows it under **Due now** |
+| 3 | Add an installment that starts this month, with a new label | Its details open with the label, and the dashboard shows it under **Due now** and **By label** |
 | 4 | Press **Mark as paid** in **Due now**, then **Undo** | The amount left goes down and up again |
-| 5 | Delete the installment, log out | The home or login page shows |
+| 5 | Delete the installment, delete the label on **Labels**, log out | The home or login page shows |
 
 Now and then also on an iPhone: the browser tests run in Chromium only, and iPhones use Safari's engine.
 

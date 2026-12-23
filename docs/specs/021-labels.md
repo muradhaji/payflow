@@ -1,6 +1,6 @@
 # 021 — Labels
 
-**Status:** approved · **Goal:** G3 · **Affects:** libs, api, web · **Stories:** adds US-LABEL-01 (manage my labels), US-LABEL-02 (label an installment), US-LABEL-03 (filter payments by label) and US-LABEL-04 (see what is left per label) in a new `product/labels.md`; changes [US-DASH-01](../product/dashboard.md#us-dash-01-see-my-totals), [US-INST-01](../product/installments.md#us-inst-01-add-an-installment), [US-INST-03](../product/installments.md#us-inst-03-see-one-installment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) and [US-AUTH-05](../product/auth.md#us-auth-05-delete-my-account)
+**Status:** in progress · **Goal:** G3 · **Affects:** libs, api, web · **Stories:** adds [US-LABEL-01](../product/labels.md#us-label-01-manage-my-labels), [US-LABEL-02](../product/labels.md#us-label-02-label-an-installment), [US-LABEL-03](../product/labels.md#us-label-03-filter-payments-by-label) and [US-LABEL-04](../product/labels.md#us-label-04-see-what-is-left-per-label) in [labels](../product/labels.md); changes [US-DASH-01](../product/dashboard.md#us-dash-01-see-my-totals), [US-INST-01](../product/installments.md#us-inst-01-add-an-installment), [US-INST-03](../product/installments.md#us-inst-03-see-one-installment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) and [US-AUTH-05](../product/auth.md#us-auth-05-delete-my-account)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
