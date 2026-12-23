@@ -133,3 +133,36 @@ test('Payments in the menu opens All', async ({ page }) => {
     .click();
   await expect(page).toHaveURL('/payments/all');
 });
+
+test('By month also shows what is already paid', async ({ page }) => {
+  const main = page.getByRole('main');
+  const selectAll = page.getByRole('button', { name: 'Select all' });
+  const markPaid = page.getByRole('button', { name: /^Mark as paid/ });
+
+  // Last month: Phone is overdue, Lamp is paid.
+  await openTab(page, 'By month');
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await expect(page.getByText('Total 140.00')).toBeVisible();
+  await expect(main.locator('section h2')).toHaveText(['Phone', 'Lamp']);
+  await expect(main.getByRole('checkbox')).toHaveCount(1);
+  await expect(
+    card(page, 'Lamp').getByRole('img', { name: 'Paid' })
+  ).toBeVisible();
+  await expect(card(page, 'Lamp')).toContainText('Paid: ');
+
+  // Select all takes only what can be marked.
+  await selectAll.click();
+  await page.getByRole('button', { name: 'Mark as paid 100.00' }).click();
+  await expect(page.getByText('1 payment marked as paid.')).toBeVisible();
+
+  // Nothing is left to pay in this month, nor in the one before.
+  await expect(main.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByText('Total 140.00')).toBeVisible();
+  await expect(selectAll).toBeHidden();
+  await expect(markPaid).toBeHidden();
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await expect(
+    card(page, 'Phone').getByRole('img', { name: 'Paid' })
+  ).toBeVisible();
+  await expect(markPaid).toBeHidden();
+});

@@ -41,8 +41,15 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
   const { t } = useTranslation();
   const { submit, isLoading } = useSetPaymentsPaid();
 
+  // By month also lists payments that are paid already: nothing to mark there.
+  const toMark = groups
+    .map((group) => ({
+      ...group,
+      payments: group.payments.filter((p) => p.paid !== markPaid),
+    }))
+    .filter(({ payments }) => payments.length > 0);
   // Blocked payments can't be selected, also not with Select all.
-  const open = groups.filter(({ blockedBy }) => !blockedBy);
+  const open = toMark.filter(({ blockedBy }) => !blockedBy);
 
   const {
     isSelected,
@@ -75,12 +82,14 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
             onToggleAll={toggleAll}
           />
         )}
-        <SetPaidButton
-          markPaid={markPaid}
-          amount={selectedPaymentsAmount}
-          loading={isLoading}
-          onClick={handleSubmit}
-        />
+        {toMark.length > 0 && (
+          <SetPaidButton
+            markPaid={markPaid}
+            amount={selectedPaymentsAmount}
+            loading={isLoading}
+            onClick={handleSubmit}
+          />
+        )}
       </div>
 
       <div className={classes.cards}>
@@ -90,7 +99,10 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
           className={utilStyles.radiusMd}
         />
         {groups.map(({ installment, payments, blockedBy }) => {
-          const allSelected = payments.every((p) => isSelected(p._id));
+          const selectable =
+            open.find((group) => group.installment === installment)?.payments ??
+            [];
+          const allSelected = selectable.every((p) => isSelected(p._id));
 
           return (
             <InstallmentPanel
@@ -98,8 +110,7 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
               installment={installment}
               payments={payments}
               action={
-                payments.length > 1 &&
-                !blockedBy && (
+                selectable.length > 1 && (
                   <UnstyledButton
                     className={classes.panelAction}
                     aria-label={`${t(
@@ -121,6 +132,7 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
               <PaymentRows
                 blockedNote={blockedBy && <BlockedNote payment={blockedBy} />}
                 payments={payments}
+                paidIsDone={markPaid}
                 isSelected={isSelected}
                 onToggle={(payment) =>
                   togglePayment({

@@ -20,7 +20,7 @@ export const isListed = (
     case 'remaining':
       return !payment.paid;
     case 'current':
-      return !payment.paid && dayjs(payment.date).isSame(month, 'month');
+      return dayjs(payment.date).isSame(month, 'month');
     case 'paid':
       return payment.paid;
   }
