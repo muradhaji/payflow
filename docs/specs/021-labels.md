@@ -44,7 +44,7 @@ Installments can't be grouped. Someone with purchases for the home, for work and
   { "name": "Home", "nameKey": "home", "color": "#3A9A55" }
   ```
 
-- **`nameKey` is the trimmed name in lowercase.** The server sets it and never sends it. Only the database can stop two equal names that arrive at the same moment, as with usernames.
+- **`nameKey` is the trimmed name in lowercase**, with İ, I, ı and i as one letter, because lowercase alone keeps "İş" and "iş" apart. The server sets it and never sends it. Only the database can stop two equal names that arrive at the same moment, as with usernames.
 - **`color` is always a code** (`#RRGGBB`, uppercase; Murad, 2026-12-23), also for the 8. When it is one of the 8 codes, the app shows the approved colors for it; otherwise it calculates them. Changing how green looks later changes the app, not the saved labels.
 - **`labels` on the installment:** a list of label ids, empty by default. Mongoose fills the default when it reads an older installment, so production needs no migration.
 - **Names have 1 to 30 characters** after trimming.
@@ -71,7 +71,7 @@ Installments can't be grouped. Someone with purchases for the home, for work and
 
 ### Web
 - **Labels** come from the API client ([spec 008](008-api-client.md)) under a new `Label` tag; no new Redux slice. Deleting a label also reloads the installments. Creating one must not: the edit form shows a skeleton while its installment reloads, and what was typed would be lost.
-- **The 8 colors** are `--pf-label-…` roles in `theme.ts`, light and dark. One `LabelChip` component shows every label, from the roles or from the calculation.
+- **The colors of a chip** come from the shared library for both kinds, the approved ones for the 8 and calculated ones for others. One `LabelChip` component shows every label. (Changed in T1: the 8 were planned as roles in `theme.ts`, but then the contrast test could not reach them and a chip would have two ways to get its colors.)
 - **The random color** lives in the label form only: one value, replaced by each click. That is what keeps the maximum at 9.
 - **The label input** creates the label at once with `randomLabelColor()`, then selects it. It stays when the installment form is cancelled: it is a label of the account, not of the form. Enter in the input must not submit the installment form.
 - **Details page:** each change sends the whole installment with its `version` through today's `PUT`. The label controls are disabled until the save is done **and** the new version is loaded; otherwise a quick second click would answer `409`.
@@ -114,7 +114,7 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 - **Rollback:** promote the previous Vercel deployment and revert the web merges. The API can stay. If it is reverted too, saved labels stay in the database unused, and an account deleted meanwhile leaves its labels behind.
 
 ## Tasks
-- [ ] T1 Library: `labelSchema`, optional `labels` in `installmentSchema`, error codes; the 8 codes, `randomLabelColor()` and the color calculation. Tests first.
+- [x] T1 Library: `labelSchema`, optional `labels` in `installmentSchema`, error codes; the 8 codes, `randomLabelColor()` and the color calculation. Tests first.
 - [ ] T2 API: the `Label` model with its unique index, the four routes, duplicate names in the error handler, labels deleted with the account; Swagger. Tests first; they wait for the index (`Label.init()`) before the duplicate test.
 - [ ] T3 API: `labels` on the installment: create, update, the owner check, removal when a label is deleted, with the version; Swagger. Tests first.
 - [ ] T4 Web: labels in the API client, the color roles, `LabelChip`, the Labels page with its form and delete dialog, the account menu item, all texts. Browser tests, accessibility included.

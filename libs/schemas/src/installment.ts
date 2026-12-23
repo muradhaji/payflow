@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { labelIdsSchema } from './label.js';
 import { INSTALLMENT_ERROR_MESSAGES as E } from './messages.js';
 import { hasAtMostTwoDecimals, sumAmounts, toMinorUnits } from './money.js';
 import { REGEX } from './regex.js';
@@ -112,6 +113,8 @@ export const installmentSchema = z
       monthlyPaymentSchema,
       typeError(E.MONTHLY_PAYMENTS_REQUIRED, E.MONTHLY_PAYMENTS_ARRAY)
     ),
+    // Left out on update: the stored ones stay (spec 021).
+    labels: labelIdsSchema.optional(),
   })
   // The checks that compare fields. Each runs as soon as the fields it reads
   // are valid, even if others are not, so a form can show every error at once.
