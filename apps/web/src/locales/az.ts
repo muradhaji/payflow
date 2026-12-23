@@ -62,6 +62,13 @@ export const az = {
         seeAll: 'Hamısına bax',
         finished: '{{count}} bitmiş',
       },
+      byLabel: {
+        title: 'Etiketlər üzrə',
+        description:
+          'Qalan məbləğ. Bir neçə etiketi olan taksit onların hər birində sayılır.',
+        note_one: '{{count}} taksit, {{percent}}% ödənilib',
+        note_other: '{{count}} taksit, {{percent}}% ödənilib',
+      },
       first: {
         title: 'İlk taksitinizi əlavə edin',
         description:

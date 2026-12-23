@@ -3,6 +3,7 @@ import { Skeleton, Stack } from '@mantine/core';
 import { useGetInstallmentsQuery } from '../../api/client';
 
 import ActiveInstallments from './ActiveInstallments';
+import ByLabel from './ByLabel';
 import DueNow from './DueNow';
 import FirstInstallment from './FirstInstallment';
 import LeftToPay from './LeftToPay';
@@ -25,6 +26,7 @@ const Dashboard = () => {
         <DueNow installments={installments} />
         <ActiveInstallments installments={installments} />
       </div>
+      <ByLabel installments={installments} />
     </Stack>
   );
 };

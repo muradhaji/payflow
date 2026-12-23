@@ -62,6 +62,13 @@ export const en = {
         seeAll: 'See all',
         finished: '{{count}} finished',
       },
+      byLabel: {
+        title: 'By label',
+        description:
+          'Left to pay. An installment with more than one label counts under each of them.',
+        note_one: '{{count}} installment, {{percent}}% paid',
+        note_other: '{{count}} installments, {{percent}}% paid',
+      },
       first: {
         title: 'Add your first installment',
         description:
