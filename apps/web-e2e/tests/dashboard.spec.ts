@@ -1,4 +1,4 @@
-import { addInstallment } from '../support/data';
+import { addInstallment, addLabel } from '../support/data';
 import { expect, test } from '../support/test';
 
 test('the first page leads to the form', async ({ page, account }) => {
@@ -93,4 +93,68 @@ test.describe('with installments', () => {
       due.getByRole('button', { name: 'Mark as paid 250.00' })
     ).toBeVisible();
   });
+});
+
+test('without labels there is no By label block', async ({ page, api }) => {
+  await addLabel(api, 'Unused');
+  await addInstallment(api, { title: 'Lamp', amount: 10, months: 2, from: 0 });
+  await page.goto('/payments');
+  await expect(
+    page.getByRole('heading', { name: 'Installments' })
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'By label' })).toBeHidden();
+});
+
+test('By label shows what is left per label and opens its payments', async ({
+  page,
+  api,
+}) => {
+  const home = await addLabel(api, 'Home');
+  const work = await addLabel(api, 'Work', '#0E8FA8');
+  await addLabel(api, 'Unused');
+  await addInstallment(api, {
+    title: 'Phone',
+    amount: 100,
+    months: 4,
+    from: -1,
+    paid: 1,
+    labels: [home, work],
+  });
+  await addInstallment(api, {
+    title: 'Sofa',
+    amount: 50,
+    months: 2,
+    from: 0,
+    labels: [home],
+  });
+  await addInstallment(api, { title: 'Lamp', amount: 10, months: 2, from: 0 });
+  await page.goto('/payments');
+
+  const block = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'By label' }) });
+  // Phone counts under both of its labels: 300 + 100 and 300.
+  await expect(block.getByRole('link', { name: /^Home/ })).toContainText(
+    /400\.00.*2 installments, 20% paid/
+  );
+  await expect(block.getByRole('link', { name: /^Work/ })).toContainText(
+    /300\.00.*1 installment, 25% paid/
+  );
+  await expect(block.getByRole('link', { name: /^No label/ })).toContainText(
+    /20\.00.*1 installment, 0% paid/
+  );
+  await expect(block.getByText('Unused')).toBeHidden();
+
+  // The labels are also on the installments.
+  await expect(
+    page.getByRole('link', { name: /^Phone 1 of 4 paid Home Work/ })
+  ).toBeVisible();
+
+  await block.getByRole('link', { name: /^No label/ }).click();
+  await expect(page.getByText('Total 20.00')).toBeVisible();
+  await page.goBack();
+  await block.getByRole('link', { name: /^Work/ }).click();
+  await expect(page).toHaveURL(`/payments/remaining?labels=${work}`);
+  await expect(page.getByText('Total 300.00')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sofa' })).toBeHidden();
 });

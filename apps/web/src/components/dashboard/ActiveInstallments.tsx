@@ -6,6 +6,7 @@ import { Button, Card, Title } from '@mantine/core';
 import { sumAmounts, type Installment } from '@payflow/schemas';
 
 import Amount from '../common/Amount/Amount';
+import LabelChips from '../common/Label/LabelChips';
 import ProgressRing from '../common/ProgressRing/ProgressRing';
 
 import classes from './Dashboard.module.css';
@@ -32,7 +33,7 @@ const ActiveInstallments = ({
         </Button>
       </div>
 
-      {active.map(({ _id, title, monthlyPayments }) => {
+      {active.map(({ _id, title, labels, monthlyPayments }) => {
         const unpaid = monthlyPayments.filter((p) => !p.paid);
 
         return (
@@ -44,12 +45,14 @@ const ActiveInstallments = ({
             <ProgressRing payments={monthlyPayments} />
             <span className={classes.itemText}>
               <strong>{title}</strong>
-              <span className={classes.itemNote}>
-                {t('components.payments.progress', {
-                  paid: monthlyPayments.length - unpaid.length,
-                  total: monthlyPayments.length,
-                })}
-              </span>
+              <LabelChips ids={labels}>
+                <span className={classes.itemNote}>
+                  {t('components.payments.progress', {
+                    paid: monthlyPayments.length - unpaid.length,
+                    total: monthlyPayments.length,
+                  })}
+                </span>
+              </LabelChips>
             </span>
             <strong>
               <Amount value={sumAmounts(unpaid.map((p) => p.amount))} plain />

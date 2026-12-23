@@ -122,5 +122,5 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 - [x] T5 Web: the label input on the add and edit forms. Browser tests.
 - [x] T6 Web: the labels section on the details page, disabled while saving. Browser test with two quick changes.
 - [x] T7 Web: labels and the filter on the Payments page, the filter in the address. Browser tests.
-- [ ] T8 Web: labels and **By label** on the dashboard. Browser test.
+- [x] T8 Web: labels and **By label** on the dashboard. Browser test.
 - [ ] T9 Add `product/labels.md` and update the other feature files in `product/`, [`architecture.md`](../architecture.md) (API table, entities) and `roadmap.md`; add a label to the smoke test and run it; set status to `done`.
