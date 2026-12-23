@@ -37,3 +37,25 @@
 :global([data-mantine-color-scheme='dark']) .dot {
   background-color: var(--label-dot-dark);
 }
+
+.chip[data-removable] {
+  gap: 8px;
+  height: 44px;
+  padding: 0 0 0 14px;
+  font-size: 15px;
+}
+
+.remove {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: inherit;
+}
+
+.remove:disabled {
+  cursor: default;
+}

@@ -235,6 +235,22 @@ export const apiClient = createApi({
     createLabel: build.mutation<Label, LabelInput>({
       query: (body) => ({ url: API_ENDPOINTS.LABELS, method: 'POST', body }),
       invalidatesTags: ['Label'],
+      // In the list at once, so that it can be chosen before the list is
+      // loaded again.
+      onQueryStarted: async (_body, { dispatch, queryFulfilled }) => {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            apiClient.util.updateQueryData('getLabels', undefined, (labels) => {
+              if (!labels.some(({ _id }) => _id === data._id)) {
+                labels.push(data);
+              }
+            })
+          );
+        } catch {
+          // The caller shows the error.
+        }
+      },
     }),
     updateLabel: build.mutation<Label, { id: string; body: LabelInput }>({
       query: ({ id, body }) => ({

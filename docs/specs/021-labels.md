@@ -119,7 +119,7 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 - [x] T2 API: the `Label` model with its unique index, the four routes, duplicate names in the error handler, labels deleted with the account; Swagger. Tests first; they wait for the index (`Label.init()`) before the duplicate test.
 - [x] T3 API: `labels` on the installment: create, update, the owner check, removal when a label is deleted, with the version; Swagger. Tests first.
 - [x] T4 Web: labels in the API client, the color roles, `LabelChip`, the Labels page with its form and delete dialog, the account menu item, all texts. Browser tests, accessibility included.
-- [ ] T5 Web: the label input on the add and edit forms. Browser tests.
+- [x] T5 Web: the label input on the add and edit forms. Browser tests.
 - [ ] T6 Web: the labels section on the details page, disabled while saving. Browser test with two quick changes.
 - [ ] T7 Web: labels and the filter on the Payments page, the filter in the address. Browser tests.
 - [ ] T8 Web: labels and **By label** on the dashboard. Browser test.

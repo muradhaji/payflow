@@ -1,0 +1,100 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px dashed var(--pf-field);
+  border-radius: 999px;
+  background-color: var(--pf-inner);
+  color: var(--pf-text);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1.5px solid var(--pf-field);
+  border-radius: 20px;
+  background-color: var(--pf-inner);
+}
+
+/* Many labels scroll here instead of pushing the page down. */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 260px;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+
+.option {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+
+.option:hover {
+  background-color: var(--pf-panel);
+}
+
+.option[aria-pressed='true'],
+.option[data-create] {
+  background-color: var(--pf-selected);
+}
+
+.option svg {
+  flex: none;
+  color: var(--pf-accent);
+}
+
+.optionName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--pf-track);
+}
+
+.manage {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-weight: 600;
+}
+
+.done {
+  --pf-quiet: var(--pf-panel);
+
+  height: 44px;
+}

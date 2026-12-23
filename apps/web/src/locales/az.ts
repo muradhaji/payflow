@@ -123,6 +123,16 @@ export const az = {
         edit: 'Etiketi redaktə et: {{name}}',
         delete: 'Etiketi sil: {{name}}',
       },
+      manage: 'Etiketləri idarə et',
+      picker: {
+        optional: 'istəyə bağlı',
+        add: 'Etiket əlavə et',
+        search: 'Etiket axtar və ya yarat',
+        create: 'Etiket yarat: “{{name}}”',
+        remove: 'Etiketi çıxar: {{name}}',
+        empty: 'Hələ etiket yoxdur. Yaratmaq üçün ad yazın.',
+        done: 'Hazırdır',
+      },
       form: {
         new: 'Yeni etiket',
         edit: 'Etiketi redaktə et',
