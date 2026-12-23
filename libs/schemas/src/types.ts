@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type { Currency, updateUserSchema } from './currency.js';
 import type { deleteAccountSchema, loginSchema, signupSchema } from './auth.js';
 import type { installmentSchema, monthlyPaymentSchema } from './installment.js';
+import type { labelSchema } from './label.js';
 import type { setPaymentsPaidSchema } from './payments.js';
 import type { ERROR_MESSAGES, SUCCESS_MESSAGES } from './messages.js';
 
@@ -14,6 +15,7 @@ export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type MonthlyPaymentInput = z.infer<typeof monthlyPaymentSchema>;
 export type InstallmentInput = z.infer<typeof installmentSchema>;
+export type LabelInput = z.infer<typeof labelSchema>;
 export type SetPaymentsPaidInput = z.infer<typeof setPaymentsPaidSchema>;
 
 // Codes, as unions of their exact text (e.g. 'TITLE_REQUIRED').
@@ -50,6 +52,13 @@ export interface MonthlyPayment {
   paidDate: string | null;
 }
 
+// GET, POST and PUT /api/labels.
+export interface Label {
+  _id: string;
+  name: string;
+  color: string;
+}
+
 // GET, POST and PUT /api/installments, and the items of the list and toggle answers.
 export interface Installment {
   _id: string;
@@ -59,6 +68,8 @@ export interface Installment {
   monthCount: number;
   startDate: string;
   monthlyPayments: MonthlyPayment[];
+  // Ids of labels. One that is not in the account's labels is ignored.
+  labels: string[];
   createdAt: string;
   updatedAt: string;
   // Version: increased by every save. Sent back as `version` on update, so
