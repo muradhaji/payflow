@@ -121,6 +121,16 @@ export const en = {
         edit: 'Edit label {{name}}',
         delete: 'Delete label {{name}}',
       },
+      manage: 'Manage labels',
+      picker: {
+        optional: 'optional',
+        add: 'Add label',
+        search: 'Find or create a label',
+        create: 'Create label “{{name}}”',
+        remove: 'Remove label {{name}}',
+        empty: 'No labels yet. Type a name to create one.',
+        done: 'Done',
+      },
       form: {
         new: 'New label',
         edit: 'Edit label',

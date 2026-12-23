@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Controller,
@@ -32,6 +32,7 @@ import { useFormatAmount } from '../../../utils/formatAmount';
 
 import AmountInput from '../../common/Amount/AmountInput';
 import FormMessage from '../../common/FormMessage/FormMessage';
+import LabelPicker from '../../labels/LabelPicker';
 import DateInput from './DateInput';
 
 import classes from './InstallmentForm.module.css';
@@ -74,6 +75,7 @@ const InstallmentForm = ({
 }: InstallmentFormProps) => {
   const { t } = useTranslation();
   const formatAmount = useFormatAmount();
+  const labelsId = useId();
   const sumErrorRef = useRef<HTMLParagraphElement>(null);
 
   const {
@@ -154,6 +156,26 @@ const InstallmentForm = ({
               size='md'
               error={errorText(errors.title)}
             />
+
+            <div role='group' aria-labelledby={labelsId}>
+              <Text id={labelsId} fw={600} pb={8}>
+                {t('components.labels.title')}{' '}
+                <Text span c='dimmed' fw={400}>
+                  {t('components.labels.picker.optional')}
+                </Text>
+              </Text>
+              <Controller
+                control={control}
+                name='labels'
+                render={({ field: { value, onChange } }) => (
+                  <LabelPicker
+                    manageInNewTab
+                    value={value ?? []}
+                    onChange={onChange}
+                  />
+                )}
+              />
+            </div>
 
             <Controller
               control={control}

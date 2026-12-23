@@ -108,6 +108,22 @@ test('labels is accessible', async ({ page, api }) => {
   await checkPage(page);
 });
 
+test('the label input is accessible', async ({ page, api }) => {
+  await addLabel(api, 'W'.repeat(30), '#0E8FA8');
+  await addLabel(api, 'Home');
+  await page.goto('/payments/add');
+  await page.getByRole('button', { name: 'Add label' }).click();
+  await page.getByRole('button', { name: /^WWW/ }).click();
+  await expect(
+    page.getByRole('button', { name: /^Remove label WWW/ })
+  ).toBeVisible();
+  await page.getByLabel('Find or create a label').fill('Hom');
+  await expect(
+    page.getByRole('button', { name: 'Create label “Hom”' })
+  ).toBeVisible();
+  await checkPage(page);
+});
+
 test('the account menu and the dialogs are accessible', async ({
   page,
   api,

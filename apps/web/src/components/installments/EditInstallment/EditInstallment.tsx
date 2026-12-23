@@ -76,7 +76,14 @@ const EditForm = ({ installment }: { installment: Installment }) => {
   const handleSave = async (values: InstallmentFormValues) => {
     const result = await updateInstallment({
       id: installment._id,
-      body: values,
+      body: {
+        ...values,
+        // Unchanged: left out, so the API keeps the stored ones.
+        labels:
+          values.labels?.join() === installment.labels.join()
+            ? undefined
+            : values.labels,
+      },
       version: installment.__v,
     });
 
@@ -102,12 +109,20 @@ const EditForm = ({ installment }: { installment: Installment }) => {
     console.error(result.error);
   };
 
-  const { title, amount, startDate, monthCount, monthlyPayments } = installment;
+  const { title, labels, amount, startDate, monthCount, monthlyPayments } =
+    installment;
 
   return (
     <InstallmentForm
       title={t('components.installments.edit.pageTitle')}
-      defaultValues={{ title, amount, startDate, monthCount, monthlyPayments }}
+      defaultValues={{
+        title,
+        labels,
+        amount,
+        startDate,
+        monthCount,
+        monthlyPayments,
+      }}
       resolver={resolver}
       buildPayments={buildPayments}
       keepWhileIncomplete

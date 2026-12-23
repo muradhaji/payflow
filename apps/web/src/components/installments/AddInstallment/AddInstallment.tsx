@@ -66,6 +66,7 @@ const AddInstallment = () => {
       title={t('components.installments.add.pageTitle')}
       defaultValues={{
         title: '',
+        labels: [],
         startDate: dayjs()
           .add(1, 'month')
           .startOf('month')
