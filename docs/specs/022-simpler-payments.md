@@ -1,6 +1,6 @@
 # 022 — Simpler Payments page
 
-**Status:** approved · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-DASH-01](../product/dashboard.md#us-dash-01-see-my-totals), [US-DASH-02](../product/dashboard.md#us-dash-02-jump-to-a-filtered-list), [US-DASH-03](../product/dashboard.md#us-dash-03-look-at-another-month), [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid), [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment) and [US-LABEL-03](../product/labels.md#us-label-03-filter-payments-by-label)
+**Status:** done · **Goal:** G3 · **Affects:** web · **Stories:** changes [US-DASH-01](../product/dashboard.md#us-dash-01-see-my-totals), [US-DASH-02](../product/dashboard.md#us-dash-02-jump-to-a-filtered-list), [US-DASH-03](../product/dashboard.md#us-dash-03-look-at-another-month), [US-PAY-01](../product/payments.md#us-pay-01-mark-payments-as-paid), [US-PAY-02](../product/payments.md#us-pay-02-undo-a-payment) and [US-LABEL-03](../product/labels.md#us-label-03-filter-payments-by-label)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -77,4 +77,4 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 - [x] T3 Tabs: the four tabs, **All** first, the redirect from `/payments/overdue`, the dashboard's own list of cards, **Total** on **All**, month and labels in one row, no **Manage labels**. Browser tests.
 - [x] T4 **By month** with paid payments. Browser tests.
 - [x] T5 Closed cards and their order on **Unpaid** and **Paid**, with the text about hidden selections. Browser tests.
-- [ ] T6 Update [`dashboard.md`](../product/dashboard.md), [`payments.md`](../product/payments.md), [`labels.md`](../product/labels.md), [`installments.md`](../product/installments.md) and `roadmap.md`; run the smoke test; set status to `done`.
+- [x] T6 Update [`dashboard.md`](../product/dashboard.md), [`payments.md`](../product/payments.md), [`labels.md`](../product/labels.md), [`installments.md`](../product/installments.md) and `roadmap.md`; run the smoke test; set status to `done`.
