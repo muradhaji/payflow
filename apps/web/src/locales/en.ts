@@ -91,6 +91,10 @@ export const en = {
           title: 'No paid payments yet',
           description: 'No payment is marked as paid so far.',
         },
+        noMatch: {
+          title: 'No matching installments',
+          description: 'No installment in this list has the selected labels.',
+        },
         noInstallments: {
           title: 'No installments yet',
           description: 'Add your first one to see its payments here.',
@@ -121,6 +125,7 @@ export const en = {
         edit: 'Edit label {{name}}',
         delete: 'Delete label {{name}}',
       },
+      noLabel: 'No label',
       manage: 'Manage labels',
       picker: {
         optional: 'optional',

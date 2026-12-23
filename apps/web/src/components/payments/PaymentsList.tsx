@@ -38,8 +38,8 @@ interface PaymentsListProps {
 }
 
 /**
- * The payments of a tab, to select and mark. Rendered with a key per tab and
- * month, so the selection starts empty on each.
+ * The payments of a tab, to select and mark. Rendered with a key per tab,
+ * month and filter, so the selection starts empty on each.
  */
 const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
   const { t } = useTranslation();

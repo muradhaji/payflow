@@ -4,23 +4,38 @@ import { Skeleton, Stack, Title } from '@mantine/core';
 
 import { blockingPayment } from '@payflow/schemas';
 
-import { useGetInstallmentsQuery } from '../../api/client';
+import { useGetInstallmentsQuery, useGetLabelsQuery } from '../../api/client';
 
 import EmptyState from '../common/EmptyState/EmptyState';
 import AllInstallments from './AllInstallments';
+import LabelFilter from './LabelFilter';
 import MonthNav from './MonthNav';
 import PaymentsList from './PaymentsList';
 import PaymentTabs from './PaymentTabs';
 import { isListed, type PaymentTab } from './tabs';
+import { useLabelFilter } from './useLabelFilter';
 import { useMonthParam } from './useMonthParam';
 
 /** Every payment of the user, in five tabs (spec 013). */
 const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
   const { t } = useTranslation();
-  const { data: installments = [], isLoading } = useGetInstallmentsQuery();
+  const { data: installments = [], isLoading: installmentsLoading } =
+    useGetInstallmentsQuery();
+  const { data: labels = [], isLoading: labelsLoading } = useGetLabelsQuery();
+  // Also for the labels: before, a filter in the address would not apply.
+  const isLoading = installmentsLoading || labelsLoading;
   const [month, setMonth] = useMonthParam();
 
-  const groups = installments
+  const filter = useLabelFilter(labels);
+  const isFiltered = filter.selected.length > 0;
+  const matching = installments.filter(filter.matches);
+  const usedLabels = labels.filter(
+    ({ _id }) =>
+      filter.selected.includes(_id) ||
+      installments.some((i) => i.labels.includes(_id))
+  );
+
+  const groups = matching
     .map((installment) => ({
       installment,
       payments: installment.monthlyPayments.filter((p) =>
@@ -42,9 +57,11 @@ const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
     if (groups.length === 0) {
       const texts = !installments.length
         ? 'noInstallments'
-        : tab === 'paid'
-          ? 'nothingPaid'
-          : 'caughtUp';
+        : isFiltered
+          ? 'noMatch'
+          : tab === 'paid'
+            ? 'nothingPaid'
+            : 'caughtUp';
       return (
         <EmptyState
           title={t(`components.payments.empty.${texts}.title`)}
@@ -53,11 +70,11 @@ const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
       );
     }
 
-    if (tab === 'all') return <AllInstallments installments={installments} />;
+    if (tab === 'all') return <AllInstallments installments={matching} />;
 
     return (
       <PaymentsList
-        key={`${tab} ${month}`}
+        key={`${tab} ${month} ${filter.selected.join()}`}
         groups={groups}
         markPaid={tab !== 'paid'}
       />
@@ -73,6 +90,14 @@ const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
           month={month}
           onChange={setMonth}
           installments={installments}
+        />
+      )}
+      {!isLoading && usedLabels.length > 0 && (
+        <LabelFilter
+          labels={usedLabels}
+          selected={filter.selected}
+          onToggle={filter.toggle}
+          onClear={filter.clear}
         />
       )}
       {renderContent()}

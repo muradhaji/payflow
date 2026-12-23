@@ -57,8 +57,14 @@ const addData = async (api: APIRequestContext) => {
     from: -2,
     paid: 2,
   });
+  const labels = [
+    await addLabel(api, 'W'.repeat(30), '#0E8FA8'),
+    await addLabel(api, 'Home'),
+    await addLabel(api, 'Work', '#C9C930'),
+  ];
   // A long title and amount, with overdue, due, paid and later months.
   return addInstallment(api, {
+    labels,
     title: 'Apartment renovation with a new kitchen',
     amount: 123456.78,
     months: 5,
@@ -72,6 +78,7 @@ for (const [name, path] of [
   ['overdue', '/overdue'],
   ['this month', '/current'],
   ['unpaid', '/remaining'],
+  ['unpaid without a label', '/remaining?labels=none'],
   ['paid', '/paid'],
   ['all', '/all'],
   ['details', '/details/:id'],
@@ -105,6 +112,17 @@ test('labels is accessible', async ({ page, api }) => {
 
   await page.getByRole('button', { name: /^Delete label 8W/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+  await checkPage(page);
+});
+
+test('a chosen label filter is accessible', async ({ page, api }) => {
+  await addData(api);
+  await page.goto('/payments/remaining');
+  const labels = page.getByRole('group', { name: 'Labels' });
+  await labels.getByRole('button', { name: /^WWW/ }).click();
+  await labels.getByRole('button', { name: 'Work' }).click();
+  await labels.getByRole('button', { name: 'No label' }).click();
+  await expect(labels.getByRole('button', { name: 'Clear' })).toBeVisible();
   await checkPage(page);
 });
 

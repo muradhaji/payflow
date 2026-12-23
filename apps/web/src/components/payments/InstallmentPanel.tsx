@@ -11,6 +11,7 @@ import {
 } from '@payflow/schemas';
 
 import Amount from '../common/Amount/Amount';
+import LabelChips from '../common/Label/LabelChips';
 import ProgressRing from '../common/ProgressRing/ProgressRing';
 
 import classes from './Payments.module.css';
@@ -26,7 +27,7 @@ interface InstallmentPanelProps {
 
 /** An installment with its progress; the title opens its details. */
 const InstallmentPanel = ({
-  installment: { _id, title, monthlyPayments },
+  installment: { _id, title, labels, monthlyPayments },
   payments,
   action,
   children,
@@ -45,9 +46,11 @@ const InstallmentPanel = ({
             <Text component='h2' size='lg' fw={650} lh={1.3}>
               {title}
             </Text>
-            <Text span size='sm' c='dimmed'>
-              {t('components.payments.progress', { paid, total })}
-            </Text>
+            <LabelChips ids={labels}>
+              <Text span size='sm' c='dimmed'>
+                {t('components.payments.progress', { paid, total })}
+              </Text>
+            </LabelChips>
           </span>
         </Link>
 
