@@ -1,0 +1,39 @@
+/* The colors come from the label itself, for both themes (labelStyle.ts). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background-color: var(--label-background-light);
+  color: var(--label-text-light);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--label-dot-light);
+}
+
+:global([data-mantine-color-scheme='dark']) .chip {
+  background-color: var(--label-background-dark);
+  color: var(--label-text-dark);
+}
+
+:global([data-mantine-color-scheme='dark']) .dot {
+  background-color: var(--label-dot-dark);
+}

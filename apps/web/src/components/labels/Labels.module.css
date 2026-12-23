@@ -1,0 +1,154 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+/* On phones the form opens above the list, only when it is asked for. */
+.formPlace {
+  order: -1;
+}
+
+.formPlace[data-open='false'] {
+  display: none;
+}
+
+.listHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 6px 10px 8px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 16px;
+  background-color: var(--pf-inner);
+}
+
+.row[data-editing='true'] {
+  background-color: var(--pf-selected);
+}
+
+.rowText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rowName {
+  display: block;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.edit {
+  --pf-quiet: var(--pf-panel);
+
+  flex: none;
+  height: 44px;
+  padding-inline: 18px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form label {
+  padding-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.colors {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2.5px solid transparent;
+  border-radius: 999px;
+}
+
+.swatch[aria-pressed='true'] {
+  border-color: var(--pf-text);
+}
+
+.randomMark {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background-color: var(--pf-text);
+  color: var(--pf-page);
+}
+
+@media (min-width: 768px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .formPlace {
+    order: 0;
+  }
+
+  .formPlace[data-open='false'] {
+    display: block;
+  }
+
+  .newButton {
+    display: none;
+  }
+}

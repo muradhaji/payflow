@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { APIRequestContext, Page } from '@playwright/test';
 
-import { addInstallment } from '../support/data';
+import { addInstallment, addLabel } from '../support/data';
 import { expect, test } from '../support/test';
 
 // Every page in both themes: readable colors, labels and the other rules of
@@ -85,6 +85,28 @@ for (const [name, path] of [
     await checkPage(page);
   });
 }
+
+// The 8 colors and others from the ends of the range, a long name without
+// spaces, and a random color in the form.
+test('labels is accessible', async ({ page, api }) => {
+  const colors = [
+    ...['#3A9A55', '#2F6FD0', '#6A4BD6', '#C93A7E'],
+    ...['#D04A33', '#E07A2E', '#C99A12', '#6B7886'],
+    ...['#C9C930', '#30C9C9', '#1C1CA8', '#A81CA8'],
+  ];
+  for (const [i, color] of colors.entries()) {
+    await addLabel(api, `${i}${'W'.repeat(28)}`, color);
+  }
+  await page.goto('/labels');
+  await page.getByRole('button', { name: /^Edit label 8W/ }).click();
+  await expect(page.getByRole('heading', { name: 'Edit label' })).toBeVisible();
+  await page.getByRole('button', { name: 'Random', exact: true }).click();
+  await checkPage(page);
+
+  await page.getByRole('button', { name: /^Delete label 8W/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await checkPage(page);
+});
 
 test('the account menu and the dialogs are accessible', async ({
   page,

@@ -145,6 +145,14 @@ function AccountMenu({ opened, onClose }: AccountMenuProps) {
           {isAuthenticated ? (
             <>
               <UnstyledButton
+                component={Link}
+                to='/labels'
+                className={classes.action}
+                onClick={onClose}
+              >
+                {t('components.labels.title')}
+              </UnstyledButton>
+              <UnstyledButton
                 className={classes.action}
                 onClick={() => handleLogout(false)}
               >

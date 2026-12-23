@@ -98,6 +98,7 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 | Delete dialog | It is used by 3 installments. They keep everything else, only this label is removed from them. / No installment uses it. | 3 taksitdə istifadə olunur. Taksitlər olduğu kimi qalır, onlardan yalnız bu etiket silinir. / Heç bir taksitdə istifadə olunmur. |
 | Messages | Label created. / Label saved. / Label deleted. | Etiket yaradıldı. / Etiket yadda saxlanıldı. / Etiket silindi. |
 | Messages | The label could not be saved. / The label could not be deleted. | Etiketi yadda saxlamaq mümkün olmadı. / Etiketi silmək mümkün olmadı. |
+| Errors (added in T4) | This label no longer exists. Reload the page and try again. / The labels could not be loaded. | Bu etiket artıq mövcud deyil. Səhifəni yeniləyib yenidən cəhd edin. / Etiketləri yükləmək mümkün olmadı. |
 | Label input | optional / Add label / Done | istəyə bağlı / Etiket əlavə et / Hazırdır |
 | Label input | Find or create a label / Create label “Travel” | Etiket axtar və ya yarat / Etiket yarat: “Travel” |
 | Label input | No labels yet. Type a name to create one. | Hələ etiket yoxdur. Yaratmaq üçün ad yazın. |
@@ -117,7 +118,7 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 - [x] T1 Library: `labelSchema`, optional `labels` in `installmentSchema`, error codes; the 8 codes, `randomLabelColor()` and the color calculation. Tests first.
 - [x] T2 API: the `Label` model with its unique index, the four routes, duplicate names in the error handler, labels deleted with the account; Swagger. Tests first; they wait for the index (`Label.init()`) before the duplicate test.
 - [x] T3 API: `labels` on the installment: create, update, the owner check, removal when a label is deleted, with the version; Swagger. Tests first.
-- [ ] T4 Web: labels in the API client, the color roles, `LabelChip`, the Labels page with its form and delete dialog, the account menu item, all texts. Browser tests, accessibility included.
+- [x] T4 Web: labels in the API client, the color roles, `LabelChip`, the Labels page with its form and delete dialog, the account menu item, all texts. Browser tests, accessibility included.
 - [ ] T5 Web: the label input on the add and edit forms. Browser tests.
 - [ ] T6 Web: the labels section on the details page, disabled while saving. Browser test with two quick changes.
 - [ ] T7 Web: labels and the filter on the Payments page, the filter in the address. Browser tests.
