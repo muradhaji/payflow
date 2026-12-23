@@ -54,6 +54,10 @@ test('each tab lists its payments and has its own address', async ({
   await openTab(page, 'All');
   await expect(page.getByRole('heading', { name: 'Finished' })).toBeVisible();
   await expect(card(page, 'Lamp')).toContainText('2 of 2 paid');
+  // The cards start right under the total.
+  const total = await page.getByText('Total 480.00').boundingBox();
+  const first = await card(page, 'Phone').boundingBox();
+  expect(first!.y - (total!.y + total!.height)).toBeLessThan(24);
 
   await page.goBack();
   await expect(page).toHaveURL('/payments/paid');
