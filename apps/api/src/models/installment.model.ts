@@ -17,6 +17,7 @@ export interface IInstallment extends Document {
   // A calendar date (spec 006): YYYY-MM-DD.
   startDate: string;
   monthlyPayments: IMonthlyPayment[];
+  labels: mongoose.Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
   // Version, increased by every save (optimisticConcurrency).
@@ -38,6 +39,8 @@ const installmentSchema = new Schema<IInstallment>(
     monthCount: { type: Number, required: true },
     startDate: { type: String, required: true },
     monthlyPayments: [monthlyPaymentSchema],
+    // Installments from before spec 021 have none stored and read as [].
+    labels: [{ type: Schema.Types.ObjectId, ref: 'Label' }],
   },
   // Every save checks and increases __v, so two saves of the same loaded
   // installment cannot overwrite each other (spec 005).

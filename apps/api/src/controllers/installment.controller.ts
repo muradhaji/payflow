@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
+import { Types } from 'mongoose';
 import { IMonthlyPayment, Installment } from '../models/installment.model';
+import { Label } from '../models/label.model';
 import {
   ERROR_MESSAGES,
   isPaidInOrder,
@@ -8,12 +10,34 @@ import {
   type SetPaymentsPaidInput,
 } from '@payflow/schemas';
 
+// The sent labels, each once, or null if one is not a label of the user
+// (spec 021).
+const ownLabels = async (
+  user: Types.ObjectId,
+  sent: string[]
+): Promise<Types.ObjectId[] | null> => {
+  const ids = [...new Set(sent.map((id) => id.toLowerCase()))].map(
+    (id) => new Types.ObjectId(id)
+  );
+  if (ids.length === 0) return ids;
+
+  const found = await Label.countDocuments({ _id: { $in: ids }, user });
+  return found === ids.length ? ids : null;
+};
+
+const unknownLabel = (res: Response): void => {
+  res.status(400).json({ message: ERROR_MESSAGES.LABEL.LABEL_NOT_FOUND });
+};
+
 export const createInstallment = async (
   req: Request,
   res: Response
 ): Promise<void> => {
   try {
     const { title, amount, monthCount, startDate, monthlyPayments } = req.body;
+
+    const labels = await ownLabels(req.user!._id, req.body.labels ?? []);
+    if (!labels) return unknownLabel(res);
 
     // The server owns the paid state (spec 005): every payment starts
     // unpaid with a new id, whatever the request sends besides date and amount.
@@ -26,6 +50,7 @@ export const createInstallment = async (
       monthlyPayments: (monthlyPayments as MonthlyPaymentInput[]).map(
         ({ date, amount }) => ({ date, amount })
       ),
+      labels,
     });
 
     res.status(201).json(installment);
@@ -131,6 +156,13 @@ export const updateInstallment = async (
       .status(400)
       .json({ message: ERROR_MESSAGES.INSTALLMENT.PAID_PAYMENT_LOCKED });
     return;
+  }
+
+  // Left out: the stored ones stay, so an older web app can't remove them.
+  if (req.body.labels) {
+    const labels = await ownLabels(req.user!._id, req.body.labels);
+    if (!labels) return unknownLabel(res);
+    installment.labels = labels;
   }
 
   installment.title = title.trim();

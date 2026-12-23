@@ -66,11 +66,16 @@ const router = express.Router();
  *                       format: date
  *                     amount:
  *                       type: number
+ *               labels:
+ *                 type: array
+ *                 description: Ids of the user's labels
+ *                 items:
+ *                   type: string
  *     responses:
  *       201:
  *         description: Installment created successfully
  *       400:
- *         description: Validation error
+ *         description: Validation error, or a label is not one of the user's (LABEL_NOT_FOUND)
  */
 router.post('/', protect, validate(installmentSchema), createInstallment);
 
@@ -209,11 +214,16 @@ router.get('/:id', protect, checkInstallmentExists, getInstallmentById);
  *                     paidDate:
  *                       type: string
  *                       format: date
+ *               labels:
+ *                 type: array
+ *                 description: Ids of the user's labels; left out, the stored ones stay
+ *                 items:
+ *                   type: string
  *     responses:
  *       200:
  *         description: Installment updated
  *       400:
- *         description: Validation error
+ *         description: Validation error, or a label is not one of the user's (LABEL_NOT_FOUND)
  *       404:
  *         description: Installment not found
  */
