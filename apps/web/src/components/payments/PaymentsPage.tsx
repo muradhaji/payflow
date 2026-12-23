@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Skeleton, Stack, Title } from '@mantine/core';
 
-import { blockingPayment } from '@payflow/schemas';
+import { blockingPayment, type MonthlyPayment } from '@payflow/schemas';
 
 import { useGetInstallmentsQuery, useGetLabelsQuery } from '../../api/client';
 
@@ -54,6 +54,15 @@ const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
         group.payments
       ),
     }));
+
+  // In a month, what is still to pay comes before what is already paid.
+  if (tab === 'current') {
+    const isPaid = (p: MonthlyPayment) => Number(p.paid);
+    groups.forEach(({ payments }) =>
+      payments.sort((a, b) => isPaid(a) - isPaid(b))
+    );
+    groups.sort((a, b) => isPaid(a.payments[0]) - isPaid(b.payments[0]));
+  }
 
   const renderContent = () => {
     if (isLoading) return <Skeleton h={320} radius='xl' />;

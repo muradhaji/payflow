@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Checkbox, Stack, Text } from '@mantine/core';
+import { IconCheck } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 
@@ -17,6 +18,8 @@ interface PaymentRowsProps {
   onToggle: (payment: MonthlyPayment) => void;
   /** Why the payments can't be selected; they then have no checkbox. */
   blockedNote?: ReactNode;
+  /** Paid payments are only shown, with a check mark and no checkbox. */
+  paidIsDone?: boolean;
 }
 
 const DATE_FORMAT = 'D MMM YYYY';
@@ -34,20 +37,43 @@ const PaymentRows = ({
   isSelected,
   onToggle,
   blockedNote,
+  paidIsDone = false,
 }: PaymentRowsProps) => {
   const { t } = useTranslation();
 
   return (
     <Stack gap={4}>
       {payments.map((payment) => {
-        if (blockedNote) {
+        const paidDate = payment.paid && payment.paidDate && (
+          <span className={classes.paidDate}>
+            {t('components.paymentItem.paidLabel', {
+              date: dayjs(payment.paidDate).format(DATE_FORMAT),
+            })}
+          </span>
+        );
+        const isDone = paidIsDone && payment.paid;
+
+        if (isDone || blockedNote) {
           return (
-            <div key={payment._id} className={classes.row} data-blocked>
+            <div key={payment._id} className={classes.row} data-readonly>
+              {isDone && (
+                <span
+                  role='img'
+                  aria-label={t('components.payments.tabs.paid')}
+                  className={classes.done}
+                >
+                  <IconCheck size={18} stroke={2.4} aria-hidden />
+                </span>
+              )}
               <span className={classes.text}>
                 <span className={utilStyles.capitalize}>
                   {dayjs(payment.date).format(DATE_FORMAT)}
                 </span>
-                <span className={classes.note}>{blockedNote}</span>
+                {isDone ? (
+                  paidDate
+                ) : (
+                  <span className={classes.note}>{blockedNote}</span>
+                )}
               </span>
               <Text span fw={650} className={classes.amount}>
                 <Amount value={payment.amount} plain />
@@ -75,13 +101,7 @@ const PaymentRows = ({
                   {t(`components.paymentItem.status.${status}`)}
                 </span>
               )}
-              {payment.paid && payment.paidDate && (
-                <span className={classes.paidDate}>
-                  {t('components.paymentItem.paidLabel', {
-                    date: dayjs(payment.paidDate).format(DATE_FORMAT),
-                  })}
-                </span>
-              )}
+              {paidDate}
             </span>
             <Text span fw={650} className={classes.amount}>
               <Amount value={payment.amount} plain />

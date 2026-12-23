@@ -10,12 +10,12 @@
   transition: background-color 0.2s ease;
 }
 
-.row[data-blocked] {
+.row[data-readonly] {
   color: var(--pf-muted);
   cursor: default;
 }
 
-.row:not([data-blocked]):hover,
+.row:not([data-readonly]):hover,
 .row[data-selected] {
   background-color: var(--pf-selected);
 }
@@ -29,6 +29,15 @@
   justify-content: space-between;
   gap: 0 12px;
   min-width: 0;
+}
+
+/* As wide as a checkbox. */
+.done {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 20px;
+  color: var(--pf-accent);
 }
 
 .status {
