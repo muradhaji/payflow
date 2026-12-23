@@ -17,6 +17,7 @@ import {
 import ConfirmDeleteModal from '../../common/ConfirmDeleteModal/ConfirmDeleteModal';
 import InstallmentNotFound from '../InstallmentNotFound';
 import InstallmentSummary from './InstallmentSummary';
+import LabelsCard from './LabelsCard';
 import PaymentsCard from './PaymentsCard';
 
 import classes from './InstallmentDetails.module.css';
@@ -68,6 +69,7 @@ const InstallmentDetails = () => {
     return (
       <>
         <InstallmentSummary installment={installment} />
+        <LabelsCard installment={installment} />
         <div className={classes.lists}>
           <PaymentsCard
             title={t('components.paymentsCard.unpaid.cardTitle')}

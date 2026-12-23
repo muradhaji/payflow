@@ -128,6 +128,7 @@ export const en = {
         search: 'Find or create a label',
         create: 'Create label “{{name}}”',
         remove: 'Remove label {{name}}',
+        none: 'No labels yet.',
         empty: 'No labels yet. Type a name to create one.',
         done: 'Done',
       },
