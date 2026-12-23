@@ -91,7 +91,10 @@ test('typing after Tab replaces an amount instead of adding to it', async ({
   page,
 }) => {
   await page.getByLabel('Total amount').fill('262.50');
-  await page.getByLabel('Title').focus();
+  // The control before the amount; it can't get focus until the labels load.
+  const addLabel = page.getByRole('button', { name: 'Add label' });
+  await expect(addLabel).toBeEnabled();
+  await addLabel.focus();
 
   // Tab selects the whole field, so the next keys replace it.
   await page.keyboard.press('Tab');
