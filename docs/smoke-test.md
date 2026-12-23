@@ -20,3 +20,4 @@ The results until [spec 017](specs/017-home-and-login.md) are in the [long versi
 
 | Date | After | Result |
 |---|---|---|
+| 2026-12-24 | [spec 021](specs/021-labels.md) | Passed |

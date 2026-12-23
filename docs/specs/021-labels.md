@@ -1,6 +1,6 @@
 # 021 — Labels
 
-**Status:** in progress · **Goal:** G3 · **Affects:** libs, api, web · **Stories:** adds [US-LABEL-01](../product/labels.md#us-label-01-manage-my-labels), [US-LABEL-02](../product/labels.md#us-label-02-label-an-installment), [US-LABEL-03](../product/labels.md#us-label-03-filter-payments-by-label) and [US-LABEL-04](../product/labels.md#us-label-04-see-what-is-left-per-label) in [labels](../product/labels.md); changes [US-DASH-01](../product/dashboard.md#us-dash-01-see-my-totals), [US-INST-01](../product/installments.md#us-inst-01-add-an-installment), [US-INST-03](../product/installments.md#us-inst-03-see-one-installment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) and [US-AUTH-05](../product/auth.md#us-auth-05-delete-my-account)
+**Status:** done · **Goal:** G3 · **Affects:** libs, api, web · **Stories:** adds [US-LABEL-01](../product/labels.md#us-label-01-manage-my-labels), [US-LABEL-02](../product/labels.md#us-label-02-label-an-installment), [US-LABEL-03](../product/labels.md#us-label-03-filter-payments-by-label) and [US-LABEL-04](../product/labels.md#us-label-04-see-what-is-left-per-label) in [labels](../product/labels.md); changes [US-DASH-01](../product/dashboard.md#us-dash-01-see-my-totals), [US-INST-01](../product/installments.md#us-inst-01-add-an-installment), [US-INST-03](../product/installments.md#us-inst-03-see-one-installment), [US-INST-04](../product/installments.md#us-inst-04-edit-an-installment) and [US-AUTH-05](../product/auth.md#us-auth-05-delete-my-account)
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
@@ -123,4 +123,20 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 - [x] T6 Web: the labels section on the details page, disabled while saving. Browser test with two quick changes.
 - [x] T7 Web: labels and the filter on the Payments page, the filter in the address. Browser tests.
 - [x] T8 Web: labels and **By label** on the dashboard. Browser test.
-- [ ] T9 Add `product/labels.md` and update the other feature files in `product/`, [`architecture.md`](../architecture.md) (API table, entities) and `roadmap.md`; add a label to the smoke test and run it; set status to `done`.
+- [x] T9 Add `product/labels.md` and update the other feature files in `product/`, [`architecture.md`](../architecture.md) (API table, entities) and `roadmap.md`; add a label to the smoke test and run it; set status to `done`.
+
+## Retro
+
+**Went well**
+
+- The rules both apps need (names, colors, random colors) went into the library first, so the API and the web app never disagreed about them.
+- The API was live before any page used it, so each web task could be released on its own.
+
+**Changed on purpose**
+
+- The tones of the 8 predefined colors are in the shared library, not in `theme.ts`, next to the calculation for the random ones.
+- İ, I, ı and i count as the same letter when names are compared.
+
+**Next time**
+
+- A browser test that presses Tab should start from the control right before the target. An older test started from the title; after the label input came between them, it passed only while the labels were still loading, and it failed in CI.
