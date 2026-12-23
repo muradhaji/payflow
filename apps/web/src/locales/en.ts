@@ -105,6 +105,48 @@ export const en = {
       blocked: 'Mark {{month}} as paid first',
       paidLabel: 'Paid: {{date}}',
     },
+    labels: {
+      title: 'Labels',
+      description:
+        'Group your installments, for example Home or Work. One installment can have several labels, or none.',
+      loadError: 'The labels could not be loaded.',
+      list: {
+        title: 'Your labels',
+        count_one: '{{count}} label',
+        count_other: '{{count}} labels',
+        usedBy_one: 'Used by {{count}} installment',
+        usedBy_other: 'Used by {{count}} installments',
+        notUsed: 'Not used yet',
+        empty: 'No labels yet. Create one to group your installments.',
+        edit: 'Edit label {{name}}',
+        delete: 'Delete label {{name}}',
+      },
+      form: {
+        new: 'New label',
+        edit: 'Edit label',
+        name: {
+          label: 'Name',
+          placeholder: 'For example Home',
+        },
+        color: 'Colour',
+        random: 'Random',
+        randomColor: 'Random colour',
+        preview: 'Preview',
+        sample: 'Label name',
+        create: 'Create label',
+        save: 'Save changes',
+      },
+      colors: {
+        green: 'Green',
+        blue: 'Blue',
+        violet: 'Violet',
+        pink: 'Pink',
+        red: 'Red',
+        orange: 'Orange',
+        amber: 'Amber',
+        slate: 'Slate',
+      },
+    },
     notFound: {
       title: 'Nothing to see here',
       description: 'This page does not exist or has moved.',
@@ -366,6 +408,21 @@ export const en = {
   },
   notifications: {
     api: {
+      label: {
+        add: {
+          success: 'Label created.',
+        },
+        edit: {
+          success: 'Label saved.',
+        },
+        save: {
+          error: 'The label could not be saved.',
+        },
+        delete: {
+          success: 'Label deleted.',
+          error: 'The label could not be deleted.',
+        },
+      },
       currency: {
         success: 'Currency changed to {{currency}}.',
         error: 'The currency could not be changed.',
@@ -401,6 +458,16 @@ export const en = {
     },
   },
   modals: {
+    label: {
+      delete: {
+        title: 'Delete label {{name}}?',
+        used_one:
+          'It is used by {{count}} installment. That installment keeps everything else, only this label is removed from it.',
+        used_other:
+          'It is used by {{count}} installments. They keep everything else, only this label is removed from them.',
+        notUsed: 'No installment uses it.',
+      },
+    },
     currency: {
       title: 'Change currency to {{currency}}?',
       message:
@@ -478,6 +545,14 @@ export const en = {
       'Paid payments cannot be changed.',
     [ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED]:
       'This installment was changed elsewhere. Reload the page and try again.',
+
+    [ERROR_MESSAGES.LABEL.LABEL_NAME_REQUIRED]: 'Enter a name.',
+    [ERROR_MESSAGES.LABEL.LABEL_NAME_MAX_LENGTH]:
+      `Use at most ${VALIDATION.LABEL.NAME_MAX_LENGTH} characters.`,
+    [ERROR_MESSAGES.LABEL.LABEL_EXISTS]:
+      'A label with this name already exists.',
+    [ERROR_MESSAGES.LABEL.LABEL_NOT_FOUND]:
+      'This label no longer exists. Reload the page and try again.',
 
     [ERROR_MESSAGES.UNKNOWN]:
       'An unknown error occurred. Please try again later.',

@@ -106,6 +106,49 @@ export const az = {
       blocked: 'Əvvəlcə bunu ödəyin: {{month}}',
       paidLabel: 'Ödənib: {{date}}',
     },
+    labels: {
+      title: 'Etiketlər',
+      description:
+        'Taksitlərinizi qruplaşdırın, məsələn: Ev və ya İş. Bir taksitin bir neçə etiketi ola bilər və ya heç biri olmaya bilər.',
+      loadError: 'Etiketləri yükləmək mümkün olmadı.',
+      list: {
+        title: 'Etiketləriniz',
+        count_one: '{{count}} etiket',
+        count_other: '{{count}} etiket',
+        usedBy_one: '{{count}} taksitdə istifadə olunur',
+        usedBy_other: '{{count}} taksitdə istifadə olunur',
+        notUsed: 'Hələ istifadə olunmur',
+        empty:
+          'Hələ etiket yoxdur. Taksitləri qruplaşdırmaq üçün birini yaradın.',
+        edit: 'Etiketi redaktə et: {{name}}',
+        delete: 'Etiketi sil: {{name}}',
+      },
+      form: {
+        new: 'Yeni etiket',
+        edit: 'Etiketi redaktə et',
+        name: {
+          label: 'Ad',
+          placeholder: 'Məsələn, Ev',
+        },
+        color: 'Rəng',
+        random: 'Təsadüfi',
+        randomColor: 'Təsadüfi rəng',
+        preview: 'Görünüş',
+        sample: 'Etiketin adı',
+        create: 'Etiket yarat',
+        save: 'Yadda saxla',
+      },
+      colors: {
+        green: 'Yaşıl',
+        blue: 'Mavi',
+        violet: 'Bənövşəyi',
+        pink: 'Çəhrayı',
+        red: 'Qırmızı',
+        orange: 'Narıncı',
+        amber: 'Kəhrəba',
+        slate: 'Boz-mavi',
+      },
+    },
     notFound: {
       title: 'Burada görünəcək heç nə yoxdur',
       description: 'Bu səhifə mövcud deyil və ya köçürülüb.',
@@ -370,6 +413,21 @@ export const az = {
   },
   notifications: {
     api: {
+      label: {
+        add: {
+          success: 'Etiket yaradıldı.',
+        },
+        edit: {
+          success: 'Etiket yadda saxlanıldı.',
+        },
+        save: {
+          error: 'Etiketi yadda saxlamaq mümkün olmadı.',
+        },
+        delete: {
+          success: 'Etiket silindi.',
+          error: 'Etiketi silmək mümkün olmadı.',
+        },
+      },
       currency: {
         success: 'Valyuta dəyişdirildi: {{currency}}.',
         error: 'Valyutanı dəyişmək mümkün olmadı.',
@@ -405,6 +463,16 @@ export const az = {
     },
   },
   modals: {
+    label: {
+      delete: {
+        title: 'Etiket silinsin: {{name}}?',
+        used_one:
+          '{{count}} taksitdə istifadə olunur. Taksit olduğu kimi qalır, ondan yalnız bu etiket silinir.',
+        used_other:
+          '{{count}} taksitdə istifadə olunur. Taksitlər olduğu kimi qalır, onlardan yalnız bu etiket silinir.',
+        notUsed: 'Heç bir taksitdə istifadə olunmur.',
+      },
+    },
     currency: {
       title: 'Valyuta dəyişdirilsin: {{currency}}?',
       message:
@@ -483,6 +551,13 @@ export const az = {
       'Ödənilmiş ödənişlər dəyişdirilə bilməz.',
     [ERROR_MESSAGES.INSTALLMENT.INSTALLMENT_CHANGED]:
       'Bu taksit başqa yerdə dəyişdirilib. Səhifəni yeniləyib yenidən cəhd edin.',
+
+    [ERROR_MESSAGES.LABEL.LABEL_NAME_REQUIRED]: 'Ad daxil edin.',
+    [ERROR_MESSAGES.LABEL.LABEL_NAME_MAX_LENGTH]:
+      `Ən çox ${VALIDATION.LABEL.NAME_MAX_LENGTH} simvol istifadə edin.`,
+    [ERROR_MESSAGES.LABEL.LABEL_EXISTS]: 'Bu adda etiket artıq var.',
+    [ERROR_MESSAGES.LABEL.LABEL_NOT_FOUND]:
+      'Bu etiket artıq mövcud deyil. Səhifəni yeniləyib yenidən cəhd edin.',
 
     [ERROR_MESSAGES.UNKNOWN]:
       'Naməlum bir xəta baş verdi. Daha sonra yenidən cəhd edin.',

@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 interface ConfirmDeleteModalProps {
   opened: boolean;
-  /** The installment's title. */
   title: string;
+  /** What is lost with it. */
+  message: string;
   onClose: () => void;
   onConfirm: () => void;
   confirmLoading: boolean;
@@ -13,6 +14,7 @@ interface ConfirmDeleteModalProps {
 const ConfirmDeleteModal = ({
   opened,
   title,
+  message,
   onClose,
   onConfirm,
   confirmLoading,
@@ -26,13 +28,13 @@ const ConfirmDeleteModal = ({
       closeButtonProps={{ 'aria-label': t('accountMenu.close') }}
       title={
         <Text fw={700} size='xl' style={{ overflowWrap: 'anywhere' }}>
-          {t('modals.installment.delete.title', { title })}
+          {title}
         </Text>
       }
       centered
     >
       <Text c='dimmed' mb='md'>
-        {t('modals.installment.delete.message')}
+        {message}
       </Text>
 
       <Group grow gap='xs'>

@@ -14,8 +14,8 @@ import {
   useGetInstallmentQuery,
 } from '../../../api/client';
 
+import ConfirmDeleteModal from '../../common/ConfirmDeleteModal/ConfirmDeleteModal';
 import InstallmentNotFound from '../InstallmentNotFound';
-import ConfirmDeleteModal from './ConfirmDeleteModal';
 import InstallmentSummary from './InstallmentSummary';
 import PaymentsCard from './PaymentsCard';
 
@@ -123,7 +123,10 @@ const InstallmentDetails = () => {
 
       <ConfirmDeleteModal
         opened={deleteModalOpened}
-        title={installment?.title ?? ''}
+        title={t('modals.installment.delete.title', {
+          title: installment?.title ?? '',
+        })}
+        message={t('modals.installment.delete.message')}
         onClose={() => setDeleteModalOpened(false)}
         onConfirm={handleDelete}
         confirmLoading={deleteLoading}

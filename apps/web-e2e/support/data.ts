@@ -22,12 +22,14 @@ interface InstallmentData {
   from: number;
   /** How many months, from the first, are paid. */
   paid?: number;
+  /** Ids of labels. */
+  labels?: string[];
 }
 
 /** Adds an installment through the API and answers its id. */
 export const addInstallment = async (
   api: APIRequestContext,
-  { title, amount, months, from, paid = 0 }: InstallmentData
+  { title, amount, months, from, paid = 0, labels }: InstallmentData
 ): Promise<string> => {
   const monthlyPayments = Array.from({ length: months }, (_, i) => ({
     date: `${monthFromNow(from + i)}-05`,
@@ -40,6 +42,7 @@ export const addInstallment = async (
       monthCount: months,
       startDate: monthlyPayments[0].date,
       monthlyPayments,
+      labels,
     },
   });
   expect(created.status()).toBe(201);
@@ -62,3 +65,26 @@ export const addInstallment = async (
   }
   return installment._id;
 };
+
+/** Adds a label through the API and answers its id. */
+export const addLabel = async (
+  api: APIRequestContext,
+  name: string,
+  color = '#3A9A55'
+): Promise<string> => {
+  const created = await api.post('/api/labels', { data: { name, color } });
+  expect(created.status()).toBe(201);
+  return ((await created.json()) as { _id: string })._id;
+};
+
+export interface StoredLabel {
+  _id: string;
+  name: string;
+  color: string;
+}
+
+/** The labels of the account, as the API answers them. */
+export const storedLabels = async (
+  api: APIRequestContext
+): Promise<StoredLabel[]> =>
+  (await (await api.get('/api/labels')).json()) as StoredLabel[];

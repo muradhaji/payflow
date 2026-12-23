@@ -13,6 +13,7 @@ import NotFound from './components/common/NotFound/NotFound';
 
 import Dashboard from './components/dashboard/Dashboard';
 
+import LabelsPage from './components/labels/LabelsPage';
 import PaymentsPage from './components/payments/PaymentsPage';
 import { PAYMENT_TABS } from './components/payments/tabs';
 
@@ -75,6 +76,14 @@ function App() {
                     element={<InstallmentDetails />}
                   ></Route>
                 </Route>
+                <Route
+                  path='/labels'
+                  element={
+                    <PrivateRoute>
+                      <LabelsPage />
+                    </PrivateRoute>
+                  }
+                />
                 <Route path='*' element={<NotFound />} />
               </Route>
             </Routes>

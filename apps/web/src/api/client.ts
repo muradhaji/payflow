@@ -10,6 +10,8 @@ import {
   type AuthResponse,
   type DeleteAccountInput,
   type Installment,
+  type Label,
+  type LabelInput,
   type LoginInput,
   type MessageResponse,
   type SetPaymentsPaidInput,
@@ -115,7 +117,7 @@ export interface UpdateInstallmentArgs {
 export const apiClient = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Installment'],
+  tagTypes: ['Installment', 'Label'],
   endpoints: (build) => ({
     // Auth
     signup: build.mutation<AuthResponse, SignupInput>({
@@ -223,6 +225,33 @@ export const apiClient = createApi({
         })),
       ],
     }),
+
+    // Labels (spec 021). Creating or changing one doesn't touch the
+    // installments: loading them again would reset an open edit form.
+    getLabels: build.query<Label[], void>({
+      query: () => API_ENDPOINTS.LABELS,
+      providesTags: ['Label'],
+    }),
+    createLabel: build.mutation<Label, LabelInput>({
+      query: (body) => ({ url: API_ENDPOINTS.LABELS, method: 'POST', body }),
+      invalidatesTags: ['Label'],
+    }),
+    updateLabel: build.mutation<Label, { id: string; body: LabelInput }>({
+      query: ({ id, body }) => ({
+        url: `${API_ENDPOINTS.LABELS}/${id}`,
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: ['Label'],
+    }),
+    // The API also removes it from the installments.
+    deleteLabel: build.mutation<MessageResponse, string>({
+      query: (id) => ({
+        url: `${API_ENDPOINTS.LABELS}/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Label', 'Installment'],
+    }),
   }),
 });
 
@@ -238,4 +267,8 @@ export const {
   useUpdateInstallmentMutation,
   useDeleteInstallmentMutation,
   useSetPaymentsPaidMutation,
+  useGetLabelsQuery,
+  useCreateLabelMutation,
+  useUpdateLabelMutation,
+  useDeleteLabelMutation,
 } = apiClient;

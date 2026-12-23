@@ -11,4 +11,5 @@ export const API_ENDPOINTS = {
     ROOT: '/api/installments',
     PAYMENTS: '/api/installments/payments',
   },
+  LABELS: '/api/labels',
 };
