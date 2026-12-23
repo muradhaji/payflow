@@ -39,7 +39,7 @@ const MonthNav = ({ month, onChange, installments }: MonthNavProps) => {
     <Group gap={8} wrap='nowrap'>
       <ActionIcon
         variant='soft'
-        size={48}
+        size='sm'
         aria-label={t('components.payments.previousMonth')}
         onClick={() => step(-1)}
         disabled={month <= first}
@@ -62,7 +62,7 @@ const MonthNav = ({ month, onChange, installments }: MonthNavProps) => {
 
       <ActionIcon
         variant='soft'
-        size={48}
+        size='sm'
         aria-label={t('components.payments.nextMonth')}
         onClick={() => step(1)}
         disabled={month >= last}

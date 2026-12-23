@@ -95,7 +95,7 @@ const InstallmentDetails = () => {
           component={Link}
           to={BACK}
           variant='soft'
-          size={48}
+          size='sm'
           aria-label={t('components.installments.details.back')}
         >
           <IconChevronLeft size={22} />
@@ -107,12 +107,14 @@ const InstallmentDetails = () => {
               component={Link}
               to={`/payments/edit/${installment._id}`}
               variant='soft'
+              size='sm'
             >
               {t('buttons.installment.edit.label')}
             </Button>
             <Button
               variant='light'
               color='danger'
+              size='sm'
               onClick={() => setDeleteModalOpened(true)}
             >
               {t('buttons.installment.delete.label')}

@@ -16,7 +16,7 @@ export const SelectAllButton = ({
 
   return (
     <Tooltip label={t('buttons.selectAll.tooltip')}>
-      <Button px='md' variant='soft' onClick={onToggleAll}>
+      <Button size='sm' variant='soft' onClick={onToggleAll}>
         {t(
           isAllSelected ? 'buttons.selectAll.clear' : 'buttons.selectAll.label'
         )}
@@ -49,7 +49,7 @@ export const SetPaidButton = ({
   return (
     <Tooltip label={t(`buttons.${texts}.tooltip`)}>
       <Button
-        px='md'
+        size='sm'
         variant={markPaid ? 'strong' : 'filled'}
         color={markPaid ? undefined : 'danger'}
         onClick={onClick}

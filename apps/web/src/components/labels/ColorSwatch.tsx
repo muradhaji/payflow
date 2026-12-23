@@ -29,7 +29,7 @@ const ColorSwatch = ({
     aria-pressed={selected}
     onClick={onSelect}
   >
-    <LabelDot color={color} size={31} />
+    <LabelDot color={color} size={24} />
     {isRandom && (
       <span className={classes.randomMark}>
         <IconArrowsShuffle size={12} stroke={2.4} aria-hidden />

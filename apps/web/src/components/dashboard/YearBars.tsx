@@ -55,7 +55,7 @@ const YearBars = ({ payments }: { payments: MonthlyPayment[] }) => {
         <h2>{t('components.dashboard.year', { year })}</h2>
         <ActionIcon
           className={classes.yearButton}
-          size={44}
+          size='sm'
           aria-label={t('components.dashboard.previousYear')}
           disabled={index === 0}
           onClick={() => setChosen(years[index - 1])}
@@ -64,7 +64,7 @@ const YearBars = ({ payments }: { payments: MonthlyPayment[] }) => {
         </ActionIcon>
         <ActionIcon
           className={classes.yearButton}
-          size={44}
+          size='sm'
           aria-label={t('components.dashboard.nextYear')}
           disabled={index === years.length - 1}
           onClick={() => setChosen(years[index + 1])}

@@ -1,7 +1,8 @@
 /* Scrolls sideways, on phones up to the edges of the screen. */
 .scroll {
-  margin-inline: -16px;
-  padding-inline: 16px;
+  /* 2px for the area to tap, which is higher than the pills. */
+  margin: -2px -16px;
+  padding: 2px 16px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -16,20 +17,22 @@
 .title {
   padding-right: 4px;
   color: var(--pf-muted);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .option {
+  composes: tapArea from '../../styles/tapArea.module.css';
+
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: var(--pf-pill);
+  padding: 0 12px;
   border: 1.5px solid transparent;
   border-radius: 999px;
   background-color: var(--pf-panel);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -65,8 +68,9 @@
 .manage {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--pf-pill);
   padding: 0 10px;
+  font-size: var(--pf-pill-text);
   font-weight: 600;
   white-space: nowrap;
 }

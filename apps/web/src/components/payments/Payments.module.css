@@ -14,12 +14,14 @@
 }
 
 .tab {
+  composes: tapArea from '../../styles/tapArea.module.css';
+
   display: flex;
   align-items: center;
-  min-height: 46px;
-  padding: 0 12px;
+  min-height: var(--pf-pill-tab);
+  padding: 0 14px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -31,7 +33,7 @@
 
 .month {
   min-width: 160px;
-  height: 48px;
+  height: var(--pf-pill);
   border: 0;
   font-size: var(--mantine-font-size-lg);
   font-weight: 700;
@@ -123,11 +125,6 @@
   .tabs {
     margin-inline: 0;
     padding-inline: 0;
-  }
-
-  .tab {
-    padding: 0 20px;
-    font-size: 16px;
   }
 
   .total {

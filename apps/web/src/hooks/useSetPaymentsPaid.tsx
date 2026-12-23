@@ -72,9 +72,7 @@ export const useSetPaymentsPaid = () => {
           {text}
           <Button
             variant='soft'
-            size='compact-md'
-            mih={44}
-            px='md'
+            size='sm'
             flex='none'
             onClick={() => {
               hideNotification(id);

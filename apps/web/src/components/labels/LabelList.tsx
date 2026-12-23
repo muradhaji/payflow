@@ -64,6 +64,7 @@ const LabelList = ({
               </div>
               <Button
                 variant='soft'
+                size='sm'
                 className={classes.edit}
                 aria-label={t('components.labels.list.edit', {
                   name: label.name,
@@ -75,7 +76,7 @@ const LabelList = ({
               <ActionIcon
                 variant='subtle'
                 color='danger'
-                size={44}
+                size='sm'
                 aria-label={t('components.labels.list.delete', {
                   name: label.name,
                 })}

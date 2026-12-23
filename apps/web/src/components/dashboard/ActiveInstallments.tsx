@@ -28,7 +28,7 @@ const ActiveInstallments = ({
     <Card component='section' p={{ base: 'lg', sm: 'xl' }}>
       <div className={classes.sectionHeader}>
         <Title order={2}>{t('components.dashboard.installments.title')}</Title>
-        <Button component={Link} to='/payments/all' variant='soft'>
+        <Button component={Link} to='/payments/all' variant='soft' size='sm'>
           {t('components.dashboard.installments.seeAll')}
         </Button>
       </div>
