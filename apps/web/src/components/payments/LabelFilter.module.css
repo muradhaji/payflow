@@ -64,27 +64,20 @@
   border-radius: 999px;
 }
 
-.clear,
-.manage {
+.clear {
   display: inline-flex;
   align-items: center;
   min-height: var(--pf-pill);
   padding: 0 10px;
   font-size: var(--pf-pill-text);
   font-weight: 600;
-  white-space: nowrap;
-}
-
-.clear {
   text-decoration: underline;
-}
-
-.manage {
-  color: var(--pf-accent);
+  white-space: nowrap;
 }
 
 @media (min-width: 768px) {
   .scroll {
+    min-width: 0;
     margin-inline: 0;
     padding-inline: 0;
   }

@@ -29,24 +29,25 @@ test.beforeEach(async ({ page, api }) => {
     from: -2,
     paid: 2,
   });
-  await page.goto('/payments/overdue');
+  await page.goto('/payments/remaining');
 });
 
 test('each tab lists its payments and has its own address', async ({
   page,
 }) => {
   for (const [tab, path, total, count] of [
-    ['Overdue', 'overdue', '100.00', 1],
-    ['This month', 'current', '100.00', 1],
+    ['All', 'all', '480.00', 0],
     ['Unpaid', 'remaining', '300.00', 3],
+    ['By month', 'current', '100.00', 0],
     ['Paid', 'paid', '180.00', 3],
   ] as const) {
     await openTab(page, tab);
     await expect(page).toHaveURL(`/payments/${path}`);
     await expect(page.getByText(`Total ${total}`)).toBeVisible();
-    // This month's payment is blocked by the overdue one: no checkbox.
+    // Nothing to tick on All; this month's payment is blocked by the overdue
+    // one.
     await expect(page.getByRole('main').getByRole('checkbox')).toHaveCount(
-      tab === 'This month' ? 0 : count
+      count
     );
   }
 
@@ -61,7 +62,7 @@ test('each tab lists its payments and has its own address', async ({
 test('the month is part of the address and survives a reload', async ({
   page,
 }) => {
-  await openTab(page, 'This month');
+  await openTab(page, 'By month');
   await page.getByRole('button', { name: 'Next month' }).click();
 
   const next = `/payments/current?month=${monthFromNow(1)}`;
@@ -105,18 +106,26 @@ test('mark as paid, undo, and mark as unpaid', async ({ page }) => {
 test('a blocked payment names the month to pay first and leads there', async ({
   page,
 }) => {
-  await openTab(page, 'This month');
+  await openTab(page, 'By month');
   await expect(page.getByRole('button', { name: 'Select all' })).toBeHidden();
 
   await page
     .getByRole('link', { name: `Mark ${monthName(-1)} as paid first` })
     .click();
-  await expect(page).toHaveURL('/payments/overdue');
-  await page.getByRole('main').getByRole('checkbox').check();
+  await expect(page).toHaveURL('/payments/remaining');
+  await page.getByRole('main').getByRole('checkbox').first().check();
   await page.getByRole('button', { name: 'Mark as paid 100.00' }).click();
-  await expect(page.getByText('All caught up')).toBeVisible();
+  await expect(page.getByText('1 payment marked as paid.')).toBeVisible();
 
   // Not blocked any more.
-  await openTab(page, 'This month');
+  await openTab(page, 'By month');
   await expect(page.getByRole('main').getByRole('checkbox')).toHaveCount(1);
+});
+
+test('Payments in the menu opens All', async ({ page }) => {
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Payments' })
+    .click();
+  await expect(page).toHaveURL('/payments/all');
 });

@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 
 const FORMAT = 'YYYY-MM';
 
-// The month of the This month tab, kept in the address (?month=2027-01) so
+// The month of the By month tab, kept in the address (?month=2027-01) so
 // that it survives a reload and the Back button. Without one, or with an
 // impossible one, it is the current month.
 export const useMonthParam = (): [string, (month: string) => void] => {

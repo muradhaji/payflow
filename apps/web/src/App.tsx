@@ -14,6 +14,7 @@ import NotFound from './components/common/NotFound/NotFound';
 import Dashboard from './components/dashboard/Dashboard';
 
 import LabelsPage from './components/labels/LabelsPage';
+import OverdueRedirect from './components/payments/OverdueRedirect';
 import PaymentsPage from './components/payments/PaymentsPage';
 import { PAYMENT_TABS } from './components/payments/tabs';
 
@@ -68,6 +69,7 @@ function App() {
                       element={<PaymentsPage tab={tab} />}
                     />
                   ))}
+                  <Route path='overdue' element={<OverdueRedirect />} />
 
                   <Route path='add' element={<AddInstallment />}></Route>
                   <Route path='edit/:id' element={<EditInstallment />}></Route>

@@ -41,6 +41,13 @@
   text-transform: capitalize;
 }
 
+/* The month and the labels: in one row, on phones one under the other. */
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -125,6 +132,12 @@
   .tabs {
     margin-inline: 0;
     padding-inline: 0;
+  }
+
+  .filters {
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
   }
 
   .total {

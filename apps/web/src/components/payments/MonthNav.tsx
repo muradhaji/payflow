@@ -18,7 +18,7 @@ interface MonthNavProps {
 }
 
 /**
- * The month of the This month tab: one month back or forward, or any month
+ * The month of the By month tab: one month back or forward, or any month
  * from the picker. It goes from the first to the last month with a payment,
  * and always includes the current one.
  */
@@ -36,7 +36,7 @@ const MonthNav = ({ month, onChange, installments }: MonthNavProps) => {
     onChange(dayjs(month).add(by, 'month').format(FORMAT));
 
   return (
-    <Group gap={8} wrap='nowrap'>
+    <Group gap={8} wrap='nowrap' flex='none'>
       <ActionIcon
         variant='soft'
         size='sm'

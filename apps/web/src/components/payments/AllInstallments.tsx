@@ -5,6 +5,7 @@ import { Title } from '@mantine/core';
 import type { Installment } from '@payflow/schemas';
 
 import InstallmentPanel from './InstallmentPanel';
+import Total from './Total';
 
 import classes from './Payments.module.css';
 
@@ -20,7 +21,7 @@ const Panels = ({ installments }: { installments: Installment[] }) => (
   </div>
 );
 
-/** The All tab: no payments, and the finished installments at the end. */
+/** The All tab: the full price of each, nothing to tick, and the finished installments at the end. */
 const AllInstallments = ({ installments }: { installments: Installment[] }) => {
   const { t } = useTranslation();
 
@@ -30,6 +31,7 @@ const AllInstallments = ({ installments }: { installments: Installment[] }) => {
 
   return (
     <>
+      <Total payments={installments.flatMap((i) => i.monthlyPayments)} />
       {active.length > 0 && <Panels installments={active} />}
       {finished.length > 0 && (
         <>

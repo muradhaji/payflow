@@ -15,7 +15,7 @@ const BlockedNote = ({ payment }: { payment: MonthlyPayment }) => {
   const date = dayjs(payment.date);
 
   const to = date.isBefore(dayjs(), 'month')
-    ? '/payments/overdue'
+    ? '/payments/remaining'
     : `/payments/current?month=${date.format('YYYY-MM')}`;
 
   return (

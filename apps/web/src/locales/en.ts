@@ -51,6 +51,13 @@ export const en = {
       year: 'All payments in {{year}}',
       previousYear: 'Previous year',
       nextYear: 'Next year',
+      cards: {
+        overdue: 'Overdue',
+        month: 'This month',
+        unpaid: 'Unpaid',
+        paid: 'Paid',
+        all: 'All',
+      },
       due: {
         title: 'Due now',
         empty: 'Nothing is due this month.',
@@ -78,11 +85,10 @@ export const en = {
     payments: {
       title: 'Payments',
       tabs: {
-        overdue: 'Overdue',
-        current: 'This month',
-        remaining: 'Unpaid',
-        paid: 'Paid',
         all: 'All',
+        remaining: 'Unpaid',
+        current: 'By month',
+        paid: 'Paid',
       },
       previousMonth: 'Previous month',
       nextMonth: 'Next month',

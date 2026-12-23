@@ -75,8 +75,7 @@ const addData = async (api: APIRequestContext) => {
 
 for (const [name, path] of [
   ['dashboard', ''],
-  ['overdue', '/overdue'],
-  ['this month', '/current'],
+  ['by month', '/current'],
   ['unpaid', '/remaining'],
   ['unpaid without a label', '/remaining?labels=none'],
   ['paid', '/paid'],

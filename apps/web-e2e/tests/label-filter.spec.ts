@@ -74,7 +74,7 @@ test('the filter stays with the tab, the month, a reload and Back', async ({
   await filter(page, 'Work').click();
   await expectCards(page, ['Phone']);
 
-  await openTab(page, 'This month');
+  await openTab(page, 'By month');
   await expectCards(page, ['Phone']);
   await page.getByRole('button', { name: 'Next month' }).click();
   await expect(page).toHaveURL(new RegExp(`month=${monthFromNow(1)}`));
@@ -87,13 +87,16 @@ test('the filter stays with the tab, the month, a reload and Back', async ({
     .click();
   await expectCards(page, ['Phone']);
 
+  // The total of All is the full price of the installments it shows.
   await openTab(page, 'All');
   await expectCards(page, ['Phone']);
+  await expect(page.getByText('Total 300.00')).toBeVisible();
   await page.reload();
   await expectCards(page, ['Phone']);
 
   await filter(page, 'Clear').click();
   await expectCards(page, ['Phone', 'Sofa', 'Lamp']);
+  await expect(page.getByText('Total 480.00')).toBeVisible();
   await page.goBack();
   await expectCards(page, ['Phone']);
 });
@@ -133,4 +136,25 @@ test('without labels there is no filter', async ({ page, api }) => {
   await page.reload();
   await expectCards(page, ['Phone', 'Sofa', 'Lamp']);
   await expect(page.getByRole('group', { name: 'Labels' })).toBeHidden();
+});
+
+test('the old address of Overdue opens Unpaid with the filter', async ({
+  page,
+}) => {
+  await page.goto(`/payments/overdue?labels=${home}`);
+  await expect(page).toHaveURL(`/payments/remaining?labels=${home}`);
+  await expectCards(page, ['Phone', 'Sofa']);
+});
+
+test('the month and the labels share a row on a computer', async ({
+  page,
+  isMobile,
+}) => {
+  await openTab(page, 'By month');
+  const month = page.getByRole('button', { name: 'Next month' });
+  const top = async (locator: typeof month) => (await locator.boundingBox())!.y;
+  await expect(filter(page, 'Home')).toBeVisible();
+  expect((await top(filter(page, 'Home'))) === (await top(month))).toBe(
+    !isMobile
+  );
 });

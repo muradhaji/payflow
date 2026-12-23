@@ -53,8 +53,9 @@ test.describe('with installments', () => {
     await expect(card('Paid 31%')).toContainText('180.00');
     await expect(card('All 100%')).toContainText('580.00');
 
+    // There is no Overdue tab: Unpaid starts with those payments.
     await card('Overdue 17%').click();
-    await expect(page).toHaveURL('/payments/overdue');
+    await expect(page).toHaveURL('/payments/remaining');
   });
 
   test('Almost finished shows the 3 installments closest to their end', async ({

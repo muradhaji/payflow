@@ -2,15 +2,9 @@ import dayjs from 'dayjs';
 
 import type { MonthlyPayment } from '@payflow/schemas';
 
-// The tabs of the Payments page (spec 013), in order. Each name is also the
-// tab's address: /payments/overdue, /payments/current, …
-export const PAYMENT_TABS = [
-  'overdue',
-  'current',
-  'remaining',
-  'paid',
-  'all',
-] as const;
+// The tabs of the Payments page (spec 022), in order. Each name is also the
+// tab's address: /payments/all, /payments/remaining, …
+export const PAYMENT_TABS = ['all', 'remaining', 'current', 'paid'] as const;
 
 export type PaymentTab = (typeof PAYMENT_TABS)[number];
 
@@ -21,15 +15,13 @@ export const isListed = (
   month: string
 ): boolean => {
   switch (tab) {
-    case 'overdue':
-      return !payment.paid && dayjs(payment.date).isBefore(dayjs(), 'month');
-    case 'current':
-      return !payment.paid && dayjs(payment.date).isSame(month, 'month');
-    case 'remaining':
-      return !payment.paid;
-    case 'paid':
-      return payment.paid;
     case 'all':
       return true;
+    case 'remaining':
+      return !payment.paid;
+    case 'current':
+      return !payment.paid && dayjs(payment.date).isSame(month, 'month');
+    case 'paid':
+      return payment.paid;
   }
 };

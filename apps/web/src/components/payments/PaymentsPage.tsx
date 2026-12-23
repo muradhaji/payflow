@@ -16,7 +16,9 @@ import { isListed, type PaymentTab } from './tabs';
 import { useLabelFilter } from './useLabelFilter';
 import { useMonthParam } from './useMonthParam';
 
-/** Every payment of the user, in five tabs (spec 013). */
+import classes from './Payments.module.css';
+
+/** Every payment of the user, in four tabs (spec 022). */
 const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
   const { t } = useTranslation();
   const { data: installments = [], isLoading: installmentsLoading } =
@@ -34,6 +36,8 @@ const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
       filter.selected.includes(_id) ||
       installments.some((i) => i.labels.includes(_id))
   );
+
+  const hasFilter = !isLoading && usedLabels.length > 0;
 
   const groups = matching
     .map((installment) => ({
@@ -85,20 +89,24 @@ const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
     <Stack gap='md'>
       <Title order={1}>{t('components.payments.title')}</Title>
       <PaymentTabs active={tab} />
-      {tab === 'current' && (
-        <MonthNav
-          month={month}
-          onChange={setMonth}
-          installments={installments}
-        />
-      )}
-      {!isLoading && usedLabels.length > 0 && (
-        <LabelFilter
-          labels={usedLabels}
-          selected={filter.selected}
-          onToggle={filter.toggle}
-          onClear={filter.clear}
-        />
+      {(tab === 'current' || hasFilter) && (
+        <div className={classes.filters}>
+          {tab === 'current' && (
+            <MonthNav
+              month={month}
+              onChange={setMonth}
+              installments={installments}
+            />
+          )}
+          {hasFilter && (
+            <LabelFilter
+              labels={usedLabels}
+              selected={filter.selected}
+              onToggle={filter.toggle}
+              onClear={filter.clear}
+            />
+          )}
+        </div>
       )}
       {renderContent()}
     </Stack>

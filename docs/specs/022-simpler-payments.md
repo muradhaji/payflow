@@ -74,7 +74,7 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 ## Tasks
 - [x] T1 Smaller pills in the whole app, sizes in the theme, larger area to tap on phones. Browser test.
 - [x] T2 Dashboard: **Almost finished**, and space kept for **By label** while loading. Browser test.
-- [ ] T3 Tabs: the four tabs, **All** first, the redirect from `/payments/overdue`, the dashboard's own list of cards, **Total** on **All**, month and labels in one row, no **Manage labels**. Browser tests.
+- [x] T3 Tabs: the four tabs, **All** first, the redirect from `/payments/overdue`, the dashboard's own list of cards, **Total** on **All**, month and labels in one row, no **Manage labels**. Browser tests.
 - [ ] T4 **By month** with paid payments. Browser tests.
 - [ ] T5 Closed cards and their order on **Unpaid** and **Paid**, with the text about hidden selections. Browser tests.
 - [ ] T6 Update [`dashboard.md`](../product/dashboard.md), [`payments.md`](../product/payments.md), [`labels.md`](../product/labels.md), [`installments.md`](../product/installments.md) and `roadmap.md`; run the smoke test; set status to `done`.
