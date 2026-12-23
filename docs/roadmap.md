@@ -27,5 +27,6 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [018](specs/018-browser-tests.md) | Browser tests: the app's main flows, readable colors and accessibility rules, checked on every pull request | G3 Frontend | done |
 | [019](specs/019-tide-colours.md) | Tide colours: softer teal colours in light and dark, and new app icons | G3 Frontend | done |
 | 020 | Close Atlas `0.0.0.0/0`: only the API's hosts may reach the database (options in [`architecture.md`](architecture.md#known-issues)) | G2 Backend | planned |
+| [021](specs/021-labels.md) | Labels: group installments with colored labels, filter payments by them and see what is left per label | G3 Frontend | planned |
 
 **Later:** generate the API docs from the shared schemas, replacing today's hand-written Swagger comments; mobile app (Expo); staging environment; move the API from CommonJS to native ESM (today it loads the ESM shared library through Node 22's `require(esm)`, see [spec 004](specs/004-shared-schemas.md#how)).
