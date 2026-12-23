@@ -92,6 +92,10 @@ export const az = {
           description:
             'İndiyədək heç bir ödəniş ödənilmiş kimi qeyd edilməyib.',
         },
+        noMatch: {
+          title: 'Uyğun taksit yoxdur',
+          description: 'Bu siyahıda seçilmiş etiketləri olan taksit yoxdur.',
+        },
         noInstallments: {
           title: 'Hələ taksit yoxdur',
           description: 'Ödənişləri burada görmək üçün ilk taksiti əlavə edin.',
@@ -123,6 +127,7 @@ export const az = {
         edit: 'Etiketi redaktə et: {{name}}',
         delete: 'Etiketi sil: {{name}}',
       },
+      noLabel: 'Etiketsiz',
       manage: 'Etiketləri idarə et',
       picker: {
         optional: 'istəyə bağlı',

@@ -14,7 +14,12 @@ export const useMonthParam = (): [string, (month: string) => void] => {
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(param) ? param : current;
 
   const setMonth = (next: string) =>
-    setParams(next === current ? {} : { month: next });
+    setParams((params) => {
+      const changed = new URLSearchParams(params);
+      if (next === current) changed.delete('month');
+      else changed.set('month', next);
+      return changed;
+    });
 
   return [month, setMonth];
 };

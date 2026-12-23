@@ -4,11 +4,14 @@ import dayjs from 'dayjs';
 
 import type { MonthlyPayment } from '@payflow/schemas';
 
+import { useKeepLabelFilter } from './useLabelFilter';
+
 import classes from './Payments.module.css';
 
 /** Names the month to mark first, with a link to the tab that lists it. */
 const BlockedNote = ({ payment }: { payment: MonthlyPayment }) => {
   const { t } = useTranslation();
+  const keepFilter = useKeepLabelFilter();
   const date = dayjs(payment.date);
 
   const to = date.isBefore(dayjs(), 'month')
@@ -16,7 +19,7 @@ const BlockedNote = ({ payment }: { payment: MonthlyPayment }) => {
     : `/payments/current?month=${date.format('YYYY-MM')}`;
 
   return (
-    <Link to={to} className={classes.blockedLink}>
+    <Link to={keepFilter(to)} className={classes.blockedLink}>
       {t('components.paymentItem.blocked', { month: date.format('MMMM') })}
     </Link>
   );

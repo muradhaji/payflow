@@ -1,0 +1,87 @@
+/* Scrolls sideways, on phones up to the edges of the screen. */
+.scroll {
+  margin-inline: -16px;
+  padding-inline: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+}
+
+.title {
+  padding-right: 4px;
+  color: var(--pf-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background-color: var(--pf-panel);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.option[aria-pressed='true'] {
+  border-color: var(--pf-text);
+  background-color: var(--pf-selected);
+}
+
+/* A chosen label has its own colors (labelStyle.ts). */
+.option[data-label][aria-pressed='true'] {
+  border-color: var(--label-text-light);
+  background-color: var(--label-background-light);
+  color: var(--label-text-light);
+}
+
+:global([data-mantine-color-scheme='dark'])
+  .option[data-label][aria-pressed='true'] {
+  border-color: var(--label-text-dark);
+  background-color: var(--label-background-dark);
+  color: var(--label-text-dark);
+}
+
+.noDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--pf-muted);
+  border-radius: 999px;
+}
+
+.clear,
+.manage {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.clear {
+  text-decoration: underline;
+}
+
+.manage {
+  color: var(--pf-accent);
+}
+
+@media (min-width: 768px) {
+  .scroll {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
