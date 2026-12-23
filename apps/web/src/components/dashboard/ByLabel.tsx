@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Card, Text, Title } from '@mantine/core';
+import { Button, Card, Skeleton, Text, Title } from '@mantine/core';
 
 import { sumAmounts, type Installment } from '@payflow/schemas';
 
@@ -20,7 +20,16 @@ import classes from './ByLabel.module.css';
  */
 const ByLabel = ({ installments }: { installments: Installment[] }) => {
   const { t } = useTranslation();
-  const { data: labels = [] } = useGetLabelsQuery();
+  const { data, isLoading } = useGetLabelsQuery();
+
+  // While the labels load, nameless ones keep the place of the block.
+  const labels = isLoading
+    ? [...new Set(installments.flatMap((i) => i.labels))].map((_id) => ({
+        _id,
+        name: '\u00a0',
+        color: '#6B7886',
+      }))
+    : (data ?? []);
 
   const used = labels
     .map((label) => ({
@@ -64,35 +73,39 @@ const ByLabel = ({ installments }: { installments: Installment[] }) => {
         {t('components.dashboard.byLabel.description')}
       </Text>
 
-      <div className={classes.groups}>
+      <div className={classes.groups} inert={isLoading}>
         {groups.map(({ id, label, own, left, percent }) => (
-          <Link
-            key={id}
-            to={labelPath(id)}
-            className={classes.group}
-            style={label ? labelStyle(label.color) : undefined}
-            data-label={label ? true : undefined}
-          >
-            {label ? (
-              <LabelChip name={label.name} color={label.color} />
-            ) : (
-              <span className={classes.noLabel}>
-                {t('components.labels.noLabel')}
+          <Skeleton key={id} visible={isLoading} radius={20}>
+            <Link
+              to={labelPath(id)}
+              className={classes.group}
+              style={label ? labelStyle(label.color) : undefined}
+              data-label={label ? true : undefined}
+            >
+              {label ? (
+                <LabelChip name={label.name} color={label.color} />
+              ) : (
+                <span className={classes.noLabel}>
+                  {t('components.labels.noLabel')}
+                </span>
+              )}
+              <strong className={classes.amount}>
+                <Amount value={left} />
+              </strong>
+              <span className={classes.note}>
+                {t('components.dashboard.byLabel.note', {
+                  count: own.length,
+                  percent,
+                })}
               </span>
-            )}
-            <strong className={classes.amount}>
-              <Amount value={left} />
-            </strong>
-            <span className={classes.note}>
-              {t('components.dashboard.byLabel.note', {
-                count: own.length,
-                percent,
-              })}
-            </span>
-            <span aria-hidden className={classes.track}>
-              <span className={classes.bar} style={{ width: `${percent}%` }} />
-            </span>
-          </Link>
+              <span aria-hidden className={classes.track}>
+                <span
+                  className={classes.bar}
+                  style={{ width: `${percent}%` }}
+                />
+              </span>
+            </Link>
+          </Skeleton>
         ))}
       </div>
     </Card>

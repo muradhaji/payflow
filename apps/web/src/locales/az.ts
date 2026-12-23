@@ -57,9 +57,9 @@ export const az = {
         overdue: 'Gecikib: {{date}}',
         date: 'Ödəniş tarixi: {{date}}',
       },
-      installments: {
-        title: 'Taksitlər',
-        seeAll: 'Hamısına bax',
+      almostFinished: {
+        title: 'Bitməyə az qalıb',
+        seeAll: 'Hamısına bax ({{count}})',
         finished: '{{count}} bitmiş',
       },
       byLabel: {
