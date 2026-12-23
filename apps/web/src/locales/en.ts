@@ -94,6 +94,13 @@ export const en = {
       nextMonth: 'Next month',
       total: 'Total',
       progress: '{{paid}} of {{total}} paid',
+      more_one: '{{count}} more payment',
+      more_other: '{{count}} more payments',
+      moreSelected_one: '{{count}} more payment, selected',
+      moreSelected_other: '{{count}} more payments, selected',
+      moreSomeSelected_one: '{{count}} more payment, {{selected}} selected',
+      moreSomeSelected_other: '{{count}} more payments, {{selected}} selected',
+      fewer: 'Show fewer',
       finished: 'Finished',
       empty: {
         caughtUp: {

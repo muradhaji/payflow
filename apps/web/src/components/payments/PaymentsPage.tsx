@@ -55,14 +55,15 @@ const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
       ),
     }));
 
-  // In a month, what is still to pay comes before what is already paid.
-  if (tab === 'current') {
-    const isPaid = (p: MonthlyPayment) => Number(p.paid);
-    groups.forEach(({ payments }) =>
-      payments.sort((a, b) => isPaid(a) - isPaid(b))
-    );
-    groups.sort((a, b) => isPaid(a.payments[0]) - isPaid(b.payments[0]));
-  }
+  // By month: what is still to pay, then what is paid. Paid: the latest
+  // payment first. Otherwise the oldest first.
+  const inOrder = (a: MonthlyPayment, b: MonthlyPayment) =>
+    tab === 'current'
+      ? Number(a.paid) - Number(b.paid)
+      : (tab === 'paid' ? -1 : 1) * a.date.localeCompare(b.date);
+  groups.forEach(({ payments }) => payments.sort(inOrder));
+  // The cards in the order of their first payment.
+  groups.sort((a, b) => inOrder(a.payments[0], b.payments[0]));
 
   const renderContent = () => {
     if (isLoading) return <Skeleton h={320} radius='xl' />;
@@ -87,7 +88,9 @@ const PaymentsPage = ({ tab }: { tab: PaymentTab }) => {
 
     return (
       <PaymentsList
-        key={`${tab} ${month} ${filter.selected.join()}`}
+        key={tab}
+        selectionKey={`${month} ${filter.selected.join()}`}
+        tab={tab}
         groups={groups}
         markPaid={tab !== 'paid'}
       />

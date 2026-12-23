@@ -125,6 +125,23 @@ test('a chosen label filter is accessible', async ({ page, api }) => {
   await checkPage(page);
 });
 
+test('an open and a closed card with selected payments are accessible', async ({
+  page,
+  api,
+}) => {
+  await addData(api);
+  await page.goto('/payments/remaining');
+  await page.getByRole('button', { name: 'Select all', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: /^2 more payments, selected/ })
+  ).toBeVisible();
+  await checkPage(page);
+
+  await page.getByRole('button', { name: /^2 more payments/ }).click();
+  await expect(page.getByRole('main').getByRole('checkbox')).toHaveCount(4);
+  await checkPage(page);
+});
+
 test('the label input is accessible', async ({ page, api }) => {
   await addLabel(api, 'W'.repeat(30), '#0E8FA8');
   await addLabel(api, 'Home');

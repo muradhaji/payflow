@@ -37,15 +37,15 @@ test('each tab lists its payments and has its own address', async ({
 }) => {
   for (const [tab, path, total, count] of [
     ['All', 'all', '480.00', 0],
-    ['Unpaid', 'remaining', '300.00', 3],
+    ['Unpaid', 'remaining', '300.00', 2],
     ['By month', 'current', '100.00', 0],
-    ['Paid', 'paid', '180.00', 3],
+    ['Paid', 'paid', '180.00', 2],
   ] as const) {
     await openTab(page, tab);
     await expect(page).toHaveURL(`/payments/${path}`);
     await expect(page.getByText(`Total ${total}`)).toBeVisible();
     // Nothing to tick on All; this month's payment is blocked by the overdue
-    // one.
+    // one; the other two hide a payment each.
     await expect(page.getByRole('main').getByRole('checkbox')).toHaveCount(
       count
     );
@@ -83,6 +83,7 @@ test('the month is part of the address and survives a reload', async ({
 
 test('mark as paid, undo, and mark as unpaid', async ({ page }) => {
   await openTab(page, 'Unpaid');
+  await page.getByRole('button', { name: '1 more payment: Phone' }).click();
   const boxes = page.getByRole('main').getByRole('checkbox');
 
   // A later month also takes the earlier unpaid ones (spec 007).

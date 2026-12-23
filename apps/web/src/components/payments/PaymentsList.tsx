@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LoadingOverlay, UnstyledButton } from '@mantine/core';
@@ -14,7 +15,9 @@ import {
 } from '../common/SelectionActions/SelectionActions';
 import BlockedNote from './BlockedNote';
 import InstallmentPanel from './InstallmentPanel';
+import MoreButton from './MoreButton';
 import Total from './Total';
+import { shownWhenClosed, type PaymentTab } from './tabs';
 
 import classes from './Payments.module.css';
 import utilStyles from '../../styles/utils.module.css';
@@ -27,17 +30,23 @@ export interface PaymentGroup {
   blockedBy: MonthlyPayment | null;
 }
 
-interface PaymentsListProps {
+interface SelectableListProps {
+  tab: PaymentTab;
   groups: PaymentGroup[];
   /** The paid state the button sets. */
   markPaid: boolean;
+  /** Ids of the installments whose cards show all their payments. */
+  openCards: string[];
+  onToggleCard: (id: string) => void;
 }
 
-/**
- * The payments of a tab, to select and mark. Rendered with a key per tab,
- * month and filter, so the selection starts empty on each.
- */
-const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
+const SelectableList = ({
+  tab,
+  groups,
+  markPaid,
+  openCards,
+  onToggleCard,
+}: SelectableListProps) => {
   const { t } = useTranslation();
   const { submit, isLoading } = useSetPaymentsPaid();
 
@@ -102,6 +111,12 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
           const selectable =
             open.find((group) => group.installment === installment)?.payments ??
             [];
+          const isOpen = openCards.includes(installment._id);
+          // Only hidden: Select all and the sums still count them.
+          const hidden = payments.slice(
+            shownWhenClosed(tab, payments) ?? payments.length
+          );
+
           const allSelected = selectable.every((p) => isSelected(p._id));
 
           return (
@@ -131,7 +146,11 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
             >
               <PaymentRows
                 blockedNote={blockedBy && <BlockedNote payment={blockedBy} />}
-                payments={payments}
+                payments={
+                  isOpen
+                    ? payments
+                    : payments.slice(0, payments.length - hidden.length)
+                }
                 paidIsDone={markPaid}
                 isSelected={isSelected}
                 onToggle={(payment) =>
@@ -142,11 +161,51 @@ const PaymentsList = ({ groups, markPaid }: PaymentsListProps) => {
                   })
                 }
               />
+              {hidden.length > 0 && (
+                <MoreButton
+                  title={installment.title}
+                  isOpen={isOpen}
+                  hidden={hidden.length}
+                  hiddenSelected={
+                    hidden.filter((p) => isSelected(p._id)).length
+                  }
+                  onClick={() => onToggleCard(installment._id)}
+                />
+              )}
             </InstallmentPanel>
           );
         })}
       </div>
     </>
+  );
+};
+
+interface PaymentsListProps extends Omit<
+  SelectableListProps,
+  'openCards' | 'onToggleCard'
+> {
+  /** The selection starts empty when this changes: a month or a filter. */
+  selectionKey: string;
+}
+
+/**
+ * The payments of a tab, to select and mark. Rendered with a key per tab;
+ * opened cards stay open until the tab changes.
+ */
+const PaymentsList = ({ selectionKey, ...props }: PaymentsListProps) => {
+  const [openCards, setOpenCards] = useState<string[]>([]);
+
+  return (
+    <SelectableList
+      key={selectionKey}
+      {...props}
+      openCards={openCards}
+      onToggleCard={(id) =>
+        setOpenCards((ids) =>
+          ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]
+        )
+      }
+    />
   );
 };
 

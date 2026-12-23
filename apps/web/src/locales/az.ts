@@ -94,6 +94,13 @@ export const az = {
       nextMonth: 'Növbəti ay',
       total: 'Cəmi',
       progress: '{{paid}}/{{total}} ödənilib',
+      more_one: 'Daha {{count}} ödəniş',
+      more_other: 'Daha {{count}} ödəniş',
+      moreSelected_one: 'Daha {{count}} ödəniş, seçilib',
+      moreSelected_other: 'Daha {{count}} ödəniş, seçilib',
+      moreSomeSelected_one: 'Daha {{count}} ödəniş, seçilib: {{selected}}',
+      moreSomeSelected_other: 'Daha {{count}} ödəniş, seçilib: {{selected}}',
+      fewer: 'Daha az göstər',
       finished: 'Bitmiş',
       empty: {
         caughtUp: {
