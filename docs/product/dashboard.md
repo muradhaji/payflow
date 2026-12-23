@@ -5,29 +5,31 @@ The **Dashboard** (`/payments`) shows totals and links to the tabs of the **Paym
 ## US-DASH-01 See my totals
 As a user, I can see at a glance how much I have left to pay. *(New layout since [spec 014](../specs/014-dashboard.md).)*
 - A teal panel shows **Left to pay**: the sum of all unpaid payments of all installments. Below it, how much is paid of the total.
-- **Installments** lists those that are not finished, each with its labels, its progress and what is left of it. **See all** and the number of finished ones open the **All** tab.
+- **Almost finished** shows the 3 unfinished installments with the highest paid share, each with its progress and what is left of it. When equal, the one with less left comes first. **See all (7)**, with the number of unfinished ones, and the number of finished ones open the **All** tab. *(Since [spec 022](../specs/022-simpler-payments.md); before, it listed all unfinished ones.)*
 - **By label** shows what is left per label (see [US-LABEL-04](labels.md#us-label-04-see-what-is-left-per-label)).
 
 ## US-DASH-02 Jump to a filtered list
 As a user, I can open a list of exactly the payments I care about.
-- The dashboard has one card per tab of **Payments**, each showing its amount and its share of the total in whole percent:
+- The dashboard has five cards that open a tab of **Payments**, each showing its amount and its share of the total in whole percent:
 
-| Card | Tab of **Payments** | Shows |
+| Card | Its amount | Opens |
 |---|---|---|
-| Overdue | `/payments/overdue` | Unpaid payments from **previous** months |
-| This month | `/payments/current` | Unpaid payments of this month; on the tab, of the selected month |
-| Unpaid | `/payments/remaining` | All unpaid payments |
-| Paid | `/payments/paid` | All paid payments |
-| All | `/payments/all` | All installments (see [US-INST-02](installments.md#us-inst-02-see-all-my-installments)) |
+| Overdue | Unpaid payments from **previous** months | **Unpaid** (`/payments/remaining`), where they come first |
+| This month | Unpaid payments of this month | **By month** (`/payments/current`) |
+| Unpaid | All unpaid payments | **Unpaid** (`/payments/remaining`) |
+| Paid | All paid payments | **Paid** (`/payments/paid`) |
+| All | All payments | **All** (`/payments/all`, see [US-INST-02](installments.md#us-inst-02-see-all-my-installments)) |
 
 - The **Overdue** card is hidden when nothing is overdue.
-- **Payments** is one page with five tabs: **Overdue**, **This month**, **Unpaid**, **Paid** and **All**. Each tab has its own address. *(Since [spec 013](../specs/013-payments-page.md); before, they were five pages.)*
-- A tab shows the total of its payments and one card per installment: its progress ("5 of 12 paid"), the sum and the matching payments as rows. From here I can mark payments as paid or unpaid (see [Payments](payments.md)).
+- **Payments** is one page with four tabs: **All**, which the menu opens, **Unpaid**, **By month** and **Paid**. Each tab has its own address. The address of the former **Overdue** tab opens **Unpaid**. *(Since [spec 022](../specs/022-simpler-payments.md); before, there were five tabs.)*
+- A tab shows the total of its payments and one card per installment: its progress ("5 of 12 paid"), the sum and, except on **All**, the matching payments as rows. From here I can mark payments as paid or unpaid (see [Payments](payments.md)).
+- On **Unpaid** a card shows the overdue payments and the next one, on **Paid** the latest one. **6 more payments** opens the rest, **Show fewer** closes it. The cards are in the order of the first payment they show: the oldest first on **Unpaid**, the latest first on **Paid**. *(Since [spec 022](../specs/022-simpler-payments.md).)*
 - Above the list I can filter by label (see [US-LABEL-03](labels.md#us-label-03-filter-payments-by-label)).
 - An empty tab says so, e.g. "All caught up".
 
 ## US-DASH-03 Look at another month
-As a user, on **This month** I can pick another month and see its unpaid payments.
+As a user, on **By month** I can pick a month and see all its payments.
+- Unpaid payments come first. Paid ones have a check mark and their paid date and can't be selected. *(Since [spec 022](../specs/022-simpler-payments.md); before, the tab was named **This month** and listed only unpaid ones.)*
 - Arrows go one month back or forward, and a month picker goes to any month. They cover the months from my first to my last payment, and the current month.
 - The month is part of the address, so it survives a reload and the Back button. *(Since [spec 013](../specs/013-payments-page.md).)*
 
@@ -51,7 +53,7 @@ As a new user, I see what to do first: a message and an **Add installment** butt
 - "This month" is the current month in the browser's local time.
 
 ## Known bugs
-- **(bug)** The tab is named "This month" but can show any month.
+None known right now.
 
 ## Other pages
 - **Home** (`/`): what PayFlow does in one sentence, **Get started** (opens Sign up, or the dashboard when logged in) and **View other projects** (an external link to the author's site). *(New layout since [spec 017](../specs/017-home-and-login.md).)*
