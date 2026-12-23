@@ -3,7 +3,7 @@
 A **label** groups installments, for example "Home" or "Work". It has a name and a color and belongs to the account. An installment can have none, one or several. *(Added in [spec 021](../specs/021-labels.md).)*
 
 ## US-LABEL-01 Manage my labels
-As a user, I can add, rename, recolor and delete labels on the **Labels** page, which opens from the account menu.
+As a user, I can add, rename, recolor and delete labels on the **Labels** page, which opens from the account menu and from **Manage labels** on the dashboard and in the label list of the forms.
 - The page lists my labels, oldest first, with how many installments use each.
 - A new label starts with the first of the 8 predefined colors that no label has yet.
 - **Random** adds one random color before the 8 and selects it. Clicking again replaces it, so there are never more than 9. It stays while the form is open, also when I choose another color. A label saved with a random color shows it first when I edit it.
@@ -46,4 +46,4 @@ As a user, I can see on the dashboard, under **By label**, how much is left to p
 | Labels | `/labels` | "Labels" |
 
 - On larger screens the form is beside the list. On phones it opens above it with **New label** or **Edit**.
-- Labels also show on the dashboard's **Installments** and on the cards of **Payments**.
+- Labels also show on the cards of **Payments**.

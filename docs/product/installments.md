@@ -15,6 +15,7 @@ As a user, I can add an installment, and the app creates the monthly schedule fo
 ## US-INST-02 See all my installments
 As a user, I can see all my installments as cards, newest first, in the **All** tab of **Payments**.
 - Each card shows the title, its progress ("5 of 12 paid", with a ring) and the total amount. Installments with every payment paid are in their own group, **Finished**, at the end. *(Since [spec 013](../specs/013-payments-page.md).)*
+- Above the cards is the **Total**: the full price of the installments shown, so it follows the label filter. *(Since [spec 022](../specs/022-simpler-payments.md).)*
 - Clicking a card's title opens its details.
 - With no installments, I see "No installments yet".
 
