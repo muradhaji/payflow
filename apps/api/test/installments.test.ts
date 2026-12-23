@@ -38,6 +38,7 @@ const installmentShape = (user: TestUser, body = installmentPayload()) => ({
     paid: false,
     paidDate: null,
   })),
+  labels: [],
   createdAt: expect.any(String),
   updatedAt: expect.any(String),
   __v: expect.any(Number),

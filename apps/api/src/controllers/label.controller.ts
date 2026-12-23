@@ -8,6 +8,7 @@ import {
   type LabelInput,
 } from '@payflow/schemas';
 
+import { Installment } from '../models/installment.model';
 import { Label, type ILabel } from '../models/label.model';
 
 // A name that exists already is refused by the unique index; the error
@@ -76,6 +77,13 @@ export const deleteLabel = async (
     : null;
   if (!label) return notFound(res);
 
+  // First out of the installments, then the label itself: if the second step
+  // fails, the label is still there and can be deleted again. The version goes
+  // up as with every save, so an edit form opened before has to reload.
+  await Installment.updateMany(
+    { user: req.user!._id, labels: label._id },
+    { $pull: { labels: label._id }, $inc: { __v: 1 } }
+  );
   await label.deleteOne();
 
   res.status(200).json({ message: SUCCESS_MESSAGES.LABEL.LABEL_DELETED });

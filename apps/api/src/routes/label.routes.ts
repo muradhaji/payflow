@@ -110,7 +110,7 @@ router.put('/:id', protect, validate(labelSchema), updateLabel);
  * @swagger
  * /labels/{id}:
  *   delete:
- *     summary: Delete a label
+ *     summary: Delete a label and remove it from all installments
  *     tags: [Labels]
  *     security:
  *       - cookieAuth: []
