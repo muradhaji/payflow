@@ -5,7 +5,8 @@ The **Dashboard** (`/payments`) shows totals and links to the tabs of the **Paym
 ## US-DASH-01 See my totals
 As a user, I can see at a glance how much I have left to pay. *(New layout since [spec 014](../specs/014-dashboard.md).)*
 - A teal panel shows **Left to pay**: the sum of all unpaid payments of all installments. Below it, how much is paid of the total.
-- **Installments** lists those that are not finished, each with its progress and what is left of it. **See all** and the number of finished ones open the **All** tab.
+- **Installments** lists those that are not finished, each with its labels, its progress and what is left of it. **See all** and the number of finished ones open the **All** tab.
+- **By label** shows what is left per label (see [US-LABEL-04](labels.md#us-label-04-see-what-is-left-per-label)).
 
 ## US-DASH-02 Jump to a filtered list
 As a user, I can open a list of exactly the payments I care about.
@@ -22,6 +23,7 @@ As a user, I can open a list of exactly the payments I care about.
 - The **Overdue** card is hidden when nothing is overdue.
 - **Payments** is one page with five tabs: **Overdue**, **This month**, **Unpaid**, **Paid** and **All**. Each tab has its own address. *(Since [spec 013](../specs/013-payments-page.md); before, they were five pages.)*
 - A tab shows the total of its payments and one card per installment: its progress ("5 of 12 paid"), the sum and the matching payments as rows. From here I can mark payments as paid or unpaid (see [Payments](payments.md)).
+- Above the list I can filter by label (see [US-LABEL-03](labels.md#us-label-03-filter-payments-by-label)).
 - An empty tab says so, e.g. "All caught up".
 
 ## US-DASH-03 Look at another month

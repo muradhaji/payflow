@@ -1,6 +1,6 @@
 # Architecture
 
-_How PayFlow is built and deployed today. Updated: 2026-12-12 (end of [spec 018](specs/018-browser-tests.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
+_How PayFlow is built and deployed today. Updated: 2026-12-23 ([spec 021](specs/021-labels.md)). The pre-monorepo review is in [`archive/assessment-2026-11.md`](archive/assessment-2026-11.md)._
 
 ## What it does
 
@@ -87,7 +87,8 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 ## Entities
 
 - **User**: `username` (unique, 6–20 chars, `[a-z0-9]`), `password` (bcrypt hash), `currency` (ISO 4217 code, see [Currency](#currency-spec-012)).
-- **Installment**: `user`, `title` (3–50, saved trimmed), `amount` (at most 2 decimals), `monthCount` (whole number), `startDate` (`YYYY-MM-DD` string), `monthlyPayments[]`, timestamps.
+- **Installment**: `user`, `title` (3–50, saved trimmed), `amount` (at most 2 decimals), `monthCount` (whole number), `startDate` (`YYYY-MM-DD` string), `monthlyPayments[]`, `labels[]` (ids; older ones have none stored and read as `[]`), timestamps.
+- **Label** ([below](#labels-spec-021)): `user`, `name` (1–30, saved trimmed), `nameKey` (the name for comparing, never sent), `color` (`#RRGGBB`). Unique index on `user` and `nameKey`.
 - **MonthlyPayment** (embedded): `date` (`YYYY-MM-DD` string), `amount` (at most 2 decimals), `paid`, `paidDate` (a moment in time, set by the server).
 
 ## API
@@ -102,6 +103,8 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 | GET, POST | `/api/installments` | login cookie |
 | PATCH | `/api/installments/payments` (set paid state) | login cookie |
 | GET, PUT, DELETE | `/api/installments/:id` | login cookie |
+| GET, POST | `/api/labels` | login cookie |
+| PUT, DELETE | `/api/labels/:id` | login cookie |
 
 **API docs:** Swagger UI at [`/api-docs`](https://payflow-api-gpwu.onrender.com/api-docs), built at startup from JSDoc comments in `src/routes/*.ts`.
 
@@ -127,7 +130,7 @@ Login and sign-up set both cookies and answer only `_id`, `username` and `curren
 ## Web data fetching (spec 008)
 
 Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](../apps/web/src/api/client.ts). How it was built: [spec 008](specs/008-api-client.md#how).
-- **Endpoints:** sign-up, login, delete account; list, one, create, update and delete installments; set payments paid. Request and response types come from `@payflow/schemas`.
+- **Endpoints:** sign-up, login, delete account; list, one, create, update and delete installments; set payments paid; list, create, update and delete labels. Request and response types come from `@payflow/schemas`.
 - **Cache:** the list and each installment are cached under the `Installment` tag (`LIST` and the id). Mutations invalidate what they change, so every page refetches by itself. An update invalidates only on success, so a failed save keeps what the user typed. The edit form always loads the installment fresh, because its `__v` is the version it sends.
 - **Errors:** every failure becomes `{ status, code }`, the API's error code or `UNKNOWN`; pages show it with `apiErrorMessage` or the `apiErrorMessages.*` texts.
 - **Login:** the client calls `/api` on the web app's own address, so the browser sends the `httpOnly` login cookie by itself ([spec 009](specs/009-cookie-auth.md)). The auth state keeps only the user (persisted, version 1); login and sign-up set it through matchers in the auth slice. `signOut` calls `POST /api/auth/logout` (or `/logout-all` for **Log out on all devices**), then clears the user, resets the cache and purges the persisted state. The login form sends `remember` from its **Remember me** box (unchecked by default).
@@ -144,7 +147,7 @@ Every request goes through one RTK Query client, [`apps/web/src/api/client.ts`](
 - **Button variants** on top of Mantine's: `soft` (quiet actions) and `strong` (the main action on selected payments).
 - **Shell:** `Layout` holds the header, the page, the footer, the phone bottom bar (below 768 px) and the account menu. Every route renders inside it.
 - **Shared components** in `components/common/`: `EmptyState`, `Amount` and `AmountInput`, `PaymentRows`, `SelectionActions`, `ProgressRing`, and `Hero` with `HeroAmount`: the teal panel with a page's main number, which shrinks to fit.
-- **Payments page** ([spec 013](specs/013-payments-page.md)), in `components/payments/`: one `PaymentsPage` behind five routes, one per tab (`tabs.ts` decides which payments a tab lists). The month of **This month** lives in the address (`useMonthParam`). The list is mounted with a key per tab and month, so a selection never outlives what is on the screen.
+- **Payments page** ([spec 013](specs/013-payments-page.md)), in `components/payments/`: one `PaymentsPage` behind five routes, one per tab (`tabs.ts` decides which payments a tab lists). The month of **This month** lives in the address (`useMonthParam`). The label filter does too (`useLabelFilter`), and links between the tabs keep it. The list is mounted with a key per tab, month and filter, so a selection never outlives what is on the screen.
 - **Dashboard** ([spec 014](specs/014-dashboard.md)), in `components/dashboard/`: the teal panel, the cards, **Due now** and the installments, each computing its numbers from the installments query. The cards use the same rule as the tabs (`tabs.ts`), so their amounts always match.
 - **Add and edit form** ([spec 016](specs/016-installment-form.md)): one `InstallmentForm`; each page gives it the starting values, the rules (a Zod resolver), how to build the schedule and what saving does.
 - **Log in and Sign up** ([spec 017](specs/017-home-and-login.md)) share `AuthPage`, which also sends a logged-in user to the dashboard.
@@ -176,6 +179,16 @@ How it was built: [spec 006](specs/006-dates-and-money.md#how).
 - **The list** is `CURRENCIES` in `libs/schemas/src/currency.ts`: code and sign, in menu order. The API validates with it (`CURRENCY_INVALID`) and the web app builds its menu and signs from it. A new sign must exist in one of the web app's fonts; otherwise the currency shows its code.
 - **Without cents** (`hasCents`, e.g. JPY): `splitAmount`, `buildSchedule` and `rebuildSchedule` take the currency and split a whole total into whole amounts. The API keeps "at most 2 decimals" for every currency.
 - **The web app** stores the user, with the currency, in the auth slice and reloads it at start with `GET /api/auth/me`, so changes from other devices arrive. `useCurrency` reads it.
+
+## Labels (spec 021)
+
+How it was built: [spec 021](specs/021-labels.md#how).
+
+- **Names:** `labelNameKey` in the library decides when two names are the same. The API stores its result as `nameKey`, and the unique index refuses the second (`400 LABEL_EXISTS`), also when both arrive together. The web app uses the same function to warn while typing.
+- **Colors** (`libs/schemas/src/labelColor.ts`): a label stores one code, also for the 8 predefined colors. `labelTones` gives the background, text and dot for each theme: the approved ones for the 8, and for any other code calculated ones with readable text. `randomLabelColor` is the only generator. In the web app, `LabelChip`, `LabelChips` and `LabelDot` show them.
+- **On an installment:** `POST` and `PUT /api/installments` take an optional `labels`; each has to be a label of the user (`400 LABEL_NOT_FOUND`). Left out on `PUT`, the stored ones stay.
+- **Deleting a label** first removes it from the installments, which raises their `__v`, then deletes it. There is no transaction: after a failure the label is still there and can be deleted again. The web app ignores ids without a label.
+- **Cache:** labels have their own tag. Creating one does not reload the installments, because that would reset an open edit form; deleting one does.
 
 ## Payment state (spec 005)
 

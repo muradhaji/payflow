@@ -7,6 +7,7 @@ As a user, I can add an installment, and the app creates the monthly schedule fo
 - I enter a **title**, a **total amount**, a **start date** (default: the 1st of next month) and the **number of months** (default: 1).
 - The schedule appears as I type: one payment per month, on the same day of the month as the start date.
 - The total is split evenly, rounded down to the cent, and the leftover cents go to the **last** payment. Example: 100 ₼ over 3 months gives 33.33, 33.33 and 33.34. In a currency without cents, a whole total is split into whole amounts: ¥1,000 gives 333, 333 and 334.
+- I can choose **labels**, or create them (see [US-LABEL-02](labels.md#us-label-02-label-an-installment)).
 - I can change each payment's amount, and its date within the same month.
 - I can only save if the payments add up exactly to the total. While they don't, I see "Monthly payments add up to X, but the total is Y." above them. *(Checked while typing since [spec 016](../specs/016-installment-form.md).)*
 - On success I am taken to the installment's details. **Cancel** leaves without saving, to the **All** tab of **Payments**.
@@ -20,12 +21,13 @@ As a user, I can see all my installments as cards, newest first, in the **All** 
 ## US-INST-03 See one installment
 As a user, I can open an installment and see what is left of it. *(New layout since [spec 015](../specs/015-installment-details.md).)*
 - A teal panel shows the title, the amount left, the total amount, the start date and how many payments are paid ("5/12").
-- Below it are two lists: **Remaining** and **Paid** payments (see [Payments](payments.md)).
+- Below it are its **Labels**, which I can change right there (see [US-LABEL-02](labels.md#us-label-02-label-an-installment)).
+- Then come two lists: **Remaining** and **Paid** payments (see [Payments](payments.md)).
 - It has a Back button to the **All** tab, **Edit** and **Delete**.
 - An address without an installment says "Installment not found".
 
 ## US-INST-04 Edit an installment
-As a user, I can change an installment's title, total amount and number of months.
+As a user, I can change an installment's title, labels, total amount and number of months.
 - The first date cannot be changed; the form says so.
 - Paid payments are locked: their date and amount cannot be changed, they cannot be removed, and editing cannot mark a payment paid or unpaid. The server enforces this ("Paid payments cannot be changed.") and keeps each paid date as stored (since [spec 005](../specs/005-payment-state.md)).
 - Changing the total or the number of months rebuilds the **unpaid** payments: the remaining amount is split evenly over the remaining months, using the same rounding as [US-INST-01](installments.md#us-inst-01-add-an-installment). The paid payments are the first months (they are paid in order, see [US-PAY-01](payments.md#us-pay-01-mark-payments-as-paid)) and stay as they are; unpaid payments keep their IDs. Opening the form without changing the total or the number of months keeps the schedule as saved, including amounts set by hand.

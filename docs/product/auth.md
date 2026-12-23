@@ -34,14 +34,14 @@ As a user, I can log out from the account menu.
 - **Log out on all devices** in the account menu ends every login of my account, on every device. *(Added in [spec 010](../specs/010-refresh-tokens.md).)*
 
 ## US-AUTH-05 Delete my account
-As a user, I can delete my account and all my installments.
+As a user, I can delete my account with all my installments and labels.
 - I open **Delete account** from the account menu, and a dialog asks for my password.
 - On success I see a confirmation and I am logged out. **This cannot be undone.**
 - With a wrong password I see "Incorrect password." and nothing is deleted.
 
 ## US-AUTH-06 Private pages
 As a visitor, I cannot see payment pages without logging in.
-- Every page under `/payments` sends a logged-out visitor to **Log in**.
+- Every page under `/payments`, and `/labels`, sends a logged-out visitor to **Log in**.
 
 ## US-AUTH-07 Protection against password guessing
 As a user, my account is protected from someone trying many passwords. *(Added in [002/T6](../specs/002-backend-hardening.md#tasks).)*
