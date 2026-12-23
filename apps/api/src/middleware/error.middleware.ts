@@ -17,6 +17,12 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     return;
   }
 
+  // A label name the account already has (unique index on the label model).
+  if (err?.code === 11000 && err?.keyPattern?.nameKey) {
+    res.status(400).json({ message: ERROR_MESSAGES.LABEL.LABEL_EXISTS });
+    return;
+  }
+
   // Two saves of the same loaded installment: the second one loses
   // (optimisticConcurrency on the installment model).
   if (err?.name === 'VersionError') {

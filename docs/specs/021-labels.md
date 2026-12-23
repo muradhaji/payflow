@@ -115,7 +115,7 @@ English from the mockup, Azerbaijani proposed by Claude and accepted with the sp
 
 ## Tasks
 - [x] T1 Library: `labelSchema`, optional `labels` in `installmentSchema`, error codes; the 8 codes, `randomLabelColor()` and the color calculation. Tests first.
-- [ ] T2 API: the `Label` model with its unique index, the four routes, duplicate names in the error handler, labels deleted with the account; Swagger. Tests first; they wait for the index (`Label.init()`) before the duplicate test.
+- [x] T2 API: the `Label` model with its unique index, the four routes, duplicate names in the error handler, labels deleted with the account; Swagger. Tests first; they wait for the index (`Label.init()`) before the duplicate test.
 - [ ] T3 API: `labels` on the installment: create, update, the owner check, removal when a label is deleted, with the version; Swagger. Tests first.
 - [ ] T4 Web: labels in the API client, the color roles, `LabelChip`, the Labels page with its form and delete dialog, the account menu item, all texts. Browser tests, accessibility included.
 - [ ] T5 Web: the label input on the add and edit forms. Browser tests.

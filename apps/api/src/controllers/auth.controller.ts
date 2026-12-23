@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 
 import { User, type IUser } from '../models/user.model';
 import { Installment } from '../models/installment.model';
+import { Label } from '../models/label.model';
 
 import { RefreshToken } from '../models/refreshToken.model';
 import { generateToken } from '../utils/generateToken';
@@ -171,6 +172,7 @@ export const deleteMe = async (req: Request, res: Response): Promise<void> => {
     }
 
     await Installment.deleteMany({ user: req.user!._id });
+    await Label.deleteMany({ user: req.user!._id });
 
     await User.findByIdAndDelete(req.user!._id);
     await RefreshToken.deleteMany({ user: req.user!._id });
