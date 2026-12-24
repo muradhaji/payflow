@@ -22,3 +22,4 @@ The results until [spec 017](specs/017-home-and-login.md) are in the [long versi
 |---|---|---|
 | 2026-12-24 | [spec 021](specs/021-labels.md) | Passed |
 | 2026-12-24 | [spec 022](specs/022-simpler-payments.md) | Passed |
+| 2026-12-25 | [spec 020](specs/020-atlas-network-access.md), after closing the database | Passed |

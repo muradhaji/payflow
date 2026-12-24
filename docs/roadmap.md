@@ -26,7 +26,7 @@ Goals run in order: **G1**, then **G2**, then **G3**.
 | [017](specs/017-home-and-login.md) | Home, login, sign-up, not found and the delete account dialog: the last pages of the [approved design](specs/011-design-system.md#the-approved-design) | G3 Frontend | done |
 | [018](specs/018-browser-tests.md) | Browser tests: the app's main flows, readable colors and accessibility rules, checked on every pull request | G3 Frontend | done |
 | [019](specs/019-tide-colours.md) | Tide colours: softer teal colours in light and dark, and new app icons | G3 Frontend | done |
-| [020](specs/020-atlas-network-access.md) | Close the database to the open internet: Atlas accepts only Render's addresses, the CI machine during its tests and Murad's computer | G2 Backend | approved |
+| [020](specs/020-atlas-network-access.md) | Close the database to the open internet: Atlas accepts only Render's addresses, the CI machine during its tests and Murad's computer | G2 Backend | in progress |
 | [021](specs/021-labels.md) | Labels: group installments with colored labels, filter payments by them and see what is left per label | G3 Frontend | done |
 | [022](specs/022-simpler-payments.md) | Simpler Payments page: four tabs, short cards that open, paid payments in **By month**, the installments closest to their end on the dashboard, smaller buttons and tabs | G3 Frontend | done |
 
