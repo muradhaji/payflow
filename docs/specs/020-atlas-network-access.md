@@ -1,12 +1,12 @@
 # 020 — Close the database to the open internet
 
-**Status:** approved · **Goal:** G2 · **Affects:** infra (Atlas, GitHub Actions) · **Stories:** none change
+**Status:** in progress · **Goal:** G2 · **Affects:** infra (Atlas, GitHub Actions) · **Stories:** none change
 
 <!-- Link every spec, story and finding you mention; see "Links" in docs/README.md. -->
 
 ## Why
 - **Anyone on the internet can try to log in to the database.** The Atlas access list contains `0.0.0.0/0`, which means every address. Only the database passwords and TLS protect the data, so one leaked connection string is enough to read or delete everything in production.
-- It was opened on purpose in [spec 002](002-backend-hardening.md#retro), because the addresses of three users keep changing: GitHub's CI machines, Render and Murad's computer. It has been a [known issue](../architecture.md#known-issues) since.
+- It was opened on purpose in [spec 002](002-backend-hardening.md#retro), because the addresses of three users keep changing: GitHub's CI machines, Render and Murad's computer. It was a known issue until this spec.
 
 ## What
 - **`0.0.0.0/0` is gone.** The access list holds only:
@@ -56,7 +56,7 @@
 3. Wait until Atlas reports it `ACTIVE`, at most 2 minutes, then stop with a clear message.
 
 - **Try again on errors:** Atlas [does not accept additions at the same time](https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/operation/operation-creategroupaccesslistentry), and `test` and `browser` start together. Up to 5 tries with a growing, random pause.
-- **No removal at the end**, unlike the first idea in [Known issues](../architecture.md#known-issues). The end time also works when a run is cancelled or crashes, and one job can't remove an address another job still needs. The cost is an entry that lives up to 30 minutes; both jobs get a time limit of 20 minutes, so none outlives its entry.
+- **No removal at the end**, unlike the first idea. The end time also works when a run is cancelled or crashes, and one job can't remove an address another job still needs. The cost is an entry that lives up to 30 minutes; both jobs get a time limit of 20 minutes, so none outlives its entry.
 - **An own script** instead of a ready-made action: about 60 lines, and no stranger's code gets the key.
 
 **The order matters: `0.0.0.0/0` goes last.** While it is there, every step can be tried without breaking anything. CI and production are only truly proven once it is gone, so:

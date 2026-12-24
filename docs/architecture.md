@@ -74,7 +74,17 @@ MongoDB Atlas, one cluster (AWS us-west-2, Oregon), one database per environment
 
 Each environment has its own Atlas user. The tests use `payflow-ci`, which has `readWrite` on `payflow-test` only, so the CI secret cannot read other data.
 
-Atlas only accepts connections from IP addresses on its access list, currently `0.0.0.0/0` (see [Known issues](#known-issues)).
+**Who may connect** ([spec 020](specs/020-atlas-network-access.md)): Atlas refuses every address that is not on its access list (Network Access → IP Access List), even with the right password. The list is for the whole project, so it covers all three databases:
+
+| Who | Entry | How long |
+|---|---|---|
+| The API on Render | `74.220.48.0/24` and `74.220.56.0/24`, comment `Render Oregon` | permanent |
+| CI | the address of the machine, added by the job ([how](ci.md#access-to-the-database)) | 30 minutes, then Atlas deletes it |
+| A developer's computer | its current address, added by hand ([how](#local-development)) | up to 7 days |
+
+- **Never add `0.0.0.0/0`** (every address), except for a short time as the way back when production is down: add it, wait until it is active, restart `payflow-api` on Render.
+- **If the API can't connect after a start** ("MongoDB connection error" in Render's logs), first compare the list with `payflow-api` → Connect → Outbound in Render. Render may have changed its ranges.
+- Render's ranges are shared by its customers in the region, so the database passwords still matter.
 
 ## Local development
 
@@ -83,6 +93,7 @@ Atlas only accepts connections from IP addresses on its access list, currently `
 3. The web app needs no `.env`: the Vite dev server forwards `/api` to the API (`apps/web/vite.config.ts`), as Vercel does in production. Keep `COOKIE_SECURE=false` in `apps/api/.env` (from `.env.example`), or Safari drops the login cookie on `http://localhost`.
 4. `npm run dev` starts the web app on http://localhost:5173 and the API on http://localhost:5050. Port 5000 is taken by AirPlay Receiver on macOS.
 5. API tests: add `MONGO_URI_TEST` (the `payflow-ci` connection string) to `apps/api/.env`, then run `npx nx test @payflow/api`.
+6. Let your computer in: in Atlas, Network Access → IP Access List → Add IP Address → Add Current IP Address, as a temporary entry. Do it again after a week or on another network. Without it, the API and the tests stop after some seconds with `MongooseServerSelectionError` or a TLS error; that is Atlas refusing the address, not a bug.
 
 ## Entities
 
@@ -237,11 +248,5 @@ Still open (details in the [assessment findings](archive/assessment-2026-11.md#4
 
 - The API and `libs/schemas` have no lint setup (no ESLint config or `lint` script), so `nx affected -t lint` checks only the web app.
 - `npm audit`: 4 moderate findings in `i18next` and `swagger-jsdoc` (and their dependencies); fixes need major upgrades.
-- **Atlas Network Access allows all IP addresses (`0.0.0.0/0`).** Three things connect from changing IPs: local development, GitHub Actions runners (the API tests from [spec 003](specs/003-api-contract-tests.md)), and Render (the free plan has no single fixed outbound IP). The protection today is the database users: password, TLS, and each user limited to its own database. Ways to close it later:
-  1. **Allow the runner's IP only during CI:** a CI step adds the runner's IP through the Atlas Admin API before the tests and removes it afterwards. Needs an Atlas API key as a second GitHub secret. Works on the free cluster. Best fit for PayFlow.
-  2. **Self-hosted runner** with a fixed IP: allow only that IP. Costs a machine to maintain.
-  3. **GitHub larger runners with static IPs:** allow their IP range. Paid.
-
-  Any of these goes together with allowing only Render's published outbound IP ranges for production, and the developer's current IP (the Atlas "Add current IP address" button) for local development.
 
 Fixed in [spec 002](specs/002-backend-hardening.md): [C1, H1, H4, M6](archive/assessment-2026-11.md#4-findings) (crash on async errors, critical/high dependencies, no login limit and username leak, open CORS and no security headers), and no shared formatting. Fixed in [spec 003](specs/003-api-contract-tests.md): no automated API tests. Fixed in [spec 004](specs/004-shared-schemas.md): rules and types copied in both apps, a `null` monthly payment answering `500`, and `0` answering "required" instead of "too low". Fixed in [spec 005](specs/005-payment-state.md): [H2, H3](archive/assessment-2026-11.md#4-findings) (client-controlled paid state, the toggle that flipped payments, lost updates) and a `null` toggle item answering `500`. Fixed in [spec 007](specs/007-ordered-payments.md): payments paid out of order, which broke the edit form's rebuild; rebuilt unpaid payments getting new ids; the card header checkbox; the web build's hook warnings. Fixed in [spec 010](specs/010-refresh-tokens.md): logins that could not be ended from the server, and no way to log out other devices. Fixed in [spec 009](specs/009-cookie-auth.md): the login token readable by page scripts in `localStorage` (now an `httpOnly` cookie). Fixed in [spec 008](specs/008-api-client.md): an expired login leaving the app looking logged in, the previous user's installments staying in memory after logout, and the token stored twice. Fixed in [spec 006](specs/006-dates-and-money.md): [M1, M2](archive/assessment-2026-11.md#4-findings) (calendar dates stored as moments, float money) and the installment input quirks (impossible dates, float totals, untrimmed titles, fractional month counts).

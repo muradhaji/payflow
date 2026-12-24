@@ -22,8 +22,8 @@ flowchart LR
 |---|---|---|
 | `quality` | `npm run format:check` (Prettier), `npm run docs:links` (every link and heading link in `docs/`) | whole repo, every time |
 | `build` | `npx nx affected -t lint build` | only the apps a change touches |
-| `test` | `npx nx affected -t test` | only the apps a change touches; gets the `MONGO_URI_TEST` secret |
-| `browser` | `npx nx affected -t e2e` ([browser tests](architecture.md#browser-tests-spec-018)) | when the web app, the API or the library is affected; gets the `MONGO_URI_TEST` secret; keeps the report of a failed run for 7 days |
+| `test` | `npx nx affected -t test` | only the apps a change touches; [opens the database](#access-to-the-database) for itself first; gets the `MONGO_URI_TEST` secret |
+| `browser` | `npx nx affected -t e2e` ([browser tests](architecture.md#browser-tests-spec-018)) | when the web app, the API or the library is affected; [opens the database](#access-to-the-database) for itself first; gets the `MONGO_URI_TEST` secret; keeps the report of a failed run for 7 days |
 | `ci-ok` | waits for the others, fails unless all of them succeeded | the **only required check** in the ruleset |
 
 The four jobs run **in parallel**, each on its own fresh machine, so each one checks out the code and runs `npm ci` itself. The npm cache keeps that fast. The whole run takes about as long as the slowest job.
@@ -65,9 +65,24 @@ flowchart LR
 - **Render** waits for the checks on `main` (`autoDeployTrigger: checksPass` in [`render.yaml`](../render.yaml)), so a failing test also stops an API deploy.
 - **Vercel** builds on its own, independent of CI; its "Ignored Build Step" skips commits that don't affect the web app.
 
+## Access to the database
+
+Atlas refuses unknown addresses ([spec 020](specs/020-atlas-network-access.md)), and every CI machine has a new one. So `test` and `browser` run [`allow-runner-ip.mjs`](../.github/scripts/allow-runner-ip.mjs) right before their tests, and only when there are tests to run:
+
+1. It asks for the machine's own address.
+2. It adds the address to the Atlas access list for 30 minutes, with the comment `CI <run id>`.
+3. It waits until Atlas reports the entry as active, usually 20 to 50 seconds.
+
+Atlas deletes the entry by itself, so nothing is left behind when a run is cancelled. Both jobs stop after 20 minutes, so none outlives its entry.
+
 ## Secrets
 
 - `MONGO_URI_TEST`: repository secret (Settings → Secrets and variables → Actions). The connection string of the Atlas user `payflow-ci`, which can read and write `payflow-test` only. Only the jobs `test` and `browser` receive it.
+- `ATLAS_CLIENT_ID` and `ATLAS_CLIENT_SECRET`: repository secrets. The Atlas service account `payflow-ci-network` with the role Project Network Access Manager: it can change the access list, but can't read data. Only the step that opens the database receives them. The Atlas project they belong to is in the variable `ATLAS_PROJECT_ID`, which is not secret.
+- **The Atlas secret expires after a year.** The current one expires on 2027-12-25, so renew it before 2027-12-20. Without it `test` and `browser` fail, and changes to the apps can't be merged:
+  1. In Atlas, open the project's service accounts, then `payflow-ci-network`, and generate a new client secret for 365 days. The old one keeps working for at most 7 days.
+  2. In GitHub (Settings → Secrets and variables → Actions), update `ATLAS_CLIENT_SECRET`.
+  3. Re-run a failed job, or the `test` job of an earlier run that ran tests, and update the dates above.
 - Pull requests from forks get no secrets, so their API and browser tests would fail. Only Murad opens pull requests.
 
 ## Common changes
@@ -78,5 +93,7 @@ flowchart LR
 | Add a job | Add it to `ci.yml` **and** to `needs:` of `ci-ok`, or it is not part of the gate. Update this file. |
 | Add a browser test | Add it to `apps/web-e2e/tests/` ([how](architecture.md#browser-tests-spec-018)). |
 | `browser` fails | Download `playwright-report` from the run's page; it shows every step with pictures. |
-| `test` fails with "bad auth" or a timeout | Atlas refused the connection or the secret is wrong: check Network Access and the `MONGO_URI_TEST` secret, then re-run the job. |
+| `test` or `browser` fails with "Atlas access: …" | The machine could not add its address. The message says why: for `401` or `403`, [renew the Atlas secret](#secrets); otherwise re-run the job. |
+| `test` fails with "bad auth" | The `MONGO_URI_TEST` secret is wrong. |
+| `test` or `browser` fails with a timeout to the database | Look in Atlas whether the job's entry (`CI <run id>`) was there and active, then re-run the job. |
 | Change the required check | Settings → Rules → Rulesets → `protect-main`. The new check must have run once before it can be selected. |
