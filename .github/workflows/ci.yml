@@ -57,6 +57,7 @@ jobs:
   # Tests of the apps a change affects (today: the API contract tests).
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20 # shorter than the 30 minutes of its Atlas entry
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,7 +72,22 @@ jobs:
 
       - uses: nrwl/nx-set-shas@v5
 
-      - run: npx nx affected -t test
+      # Without tests to run, the database stays closed.
+      - id: affected
+        run: |
+          projects=$(npx nx show projects --affected --withTarget=test)
+          echo "run=$([ -n "$projects" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      # Atlas refuses unknown addresses (spec 020). Only this step gets the key.
+      - if: steps.affected.outputs.run == 'true'
+        run: node .github/scripts/allow-runner-ip.mjs
+        env:
+          ATLAS_CLIENT_ID: ${{ secrets.ATLAS_CLIENT_ID }}
+          ATLAS_CLIENT_SECRET: ${{ secrets.ATLAS_CLIENT_SECRET }}
+          ATLAS_PROJECT_ID: ${{ vars.ATLAS_PROJECT_ID }}
+
+      - if: steps.affected.outputs.run == 'true'
+        run: npx nx affected -t test
         env:
           # API contract tests (spec 003): the payflow-ci user, which can
           # access only the payflow-test database. Only this job and browser
@@ -82,6 +98,7 @@ jobs:
   # affects either of them.
   browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 20 # shorter than the 30 minutes of its Atlas entry
     steps:
       - uses: actions/checkout@v7
         with:
@@ -104,6 +121,14 @@ jobs:
 
       - if: steps.affected.outputs.run == 'true'
         run: npx playwright install --with-deps --only-shell chromium
+
+      # As in the test job.
+      - if: steps.affected.outputs.run == 'true'
+        run: node .github/scripts/allow-runner-ip.mjs
+        env:
+          ATLAS_CLIENT_ID: ${{ secrets.ATLAS_CLIENT_ID }}
+          ATLAS_CLIENT_SECRET: ${{ secrets.ATLAS_CLIENT_SECRET }}
+          ATLAS_PROJECT_ID: ${{ vars.ATLAS_PROJECT_ID }}
 
       - if: steps.affected.outputs.run == 'true'
         run: npx nx affected -t e2e
