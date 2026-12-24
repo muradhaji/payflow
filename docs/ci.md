@@ -79,10 +79,10 @@ Atlas deletes the entry by itself, so nothing is left behind when a run is cance
 
 - `MONGO_URI_TEST`: repository secret (Settings → Secrets and variables → Actions). The connection string of the Atlas user `payflow-ci`, which can read and write `payflow-test` only. Only the jobs `test` and `browser` receive it.
 - `ATLAS_CLIENT_ID` and `ATLAS_CLIENT_SECRET`: repository secrets. The Atlas service account `payflow-ci-network` with the role Project Network Access Manager: it can change the access list, but can't read data. Only the step that opens the database receives them. The Atlas project they belong to is in the variable `ATLAS_PROJECT_ID`, which is not secret.
-- **The Atlas secret expires after a year.** The current one was made on 2026-12-24, so renew it before 2027-12-20. Without it `test` and `browser` fail, and changes to the apps can't be merged:
+- **The Atlas secret expires after a year.** The current one expires on 2027-12-25, so renew it before 2027-12-20. Without it `test` and `browser` fail, and changes to the apps can't be merged:
   1. In Atlas, open the project's service accounts, then `payflow-ci-network`, and generate a new client secret for 365 days. The old one keeps working for at most 7 days.
   2. In GitHub (Settings → Secrets and variables → Actions), update `ATLAS_CLIENT_SECRET`.
-  3. Re-run a failed job, or the `test` job of an earlier run that ran tests, and update the dates here.
+  3. Re-run a failed job, or the `test` job of an earlier run that ran tests, and update the dates above.
 - Pull requests from forks get no secrets, so their API and browser tests would fail. Only Murad opens pull requests.
 
 ## Common changes
