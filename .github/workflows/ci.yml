@@ -11,8 +11,8 @@ permissions:
   actions: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.run_id }}
+  cancel-in-progress: false
 
 # Four jobs run in parallel; ci-ok waits for all of them. Only ci-ok is a
 # required check in the ruleset, so jobs can be added or renamed here
